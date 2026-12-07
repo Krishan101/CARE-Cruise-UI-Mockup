@@ -2,6 +2,8 @@
 
 Legend: `[ ]` todo, `[~]` in progress, `[x]` done. Each phase ends with a **review gate**: nothing in the next phase starts until you approve.
 
+**Git:** the mockup lives in its own GitHub repo. Every phase ends with one commit pushed straight to `master` (decided 7 Dec 2026).
+
 ---
 
 ## Phase 0: Planning
