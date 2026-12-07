@@ -19,7 +19,6 @@ export function ForbiddenPage({ what, cap }: { what: string; cap: Capability }) 
   return (
     <div className="mx-auto flex max-w-xl flex-col items-start gap-4 py-16">
       <span className="flex size-10 items-center justify-center rounded-md bg-warning-soft"><ShieldAlert className="size-5 text-ink" aria-hidden /></span>
-      <p className="font-mono text-xs text-muted">403, no access</p>
       <h1 className="text-lg font-medium text-ink">{what} needs a different permission level</h1>
       <p className="text-base text-ink-2">
         You are signed in as {session ? ROLE_LABEL[session.role] : "a staff member"}. {what} is available to {joinOr(rolesWith(cap))}. Ask a CARE admin to change your permission level if you need it.
@@ -36,7 +35,6 @@ export function NotFoundPage({ standalone }: { standalone?: boolean }) {
   const body = (
     <div className={cn("flex max-w-xl flex-col items-start gap-4", standalone ? "" : "mx-auto py-16")}>
       <span className="flex size-10 items-center justify-center rounded-md bg-paper-3"><Compass className="size-5 text-ink-2" aria-hidden /></span>
-      <p className="font-mono text-xs text-muted">404, page not found</p>
       <h1 className={cn(standalone ? "font-display text-h2" : "text-lg font-medium", "text-ink")}>Nothing is charted at this address</h1>
       <p className="text-base text-ink-2">There is no page at <code className="rounded-xs bg-paper-3 px-1.5 py-0.5 font-mono text-sm text-ink">{loc.pathname}</code>. It may have moved, or the link has a typo.</p>
       <div className="flex gap-2">

@@ -3,7 +3,7 @@ import * as React from "react";
 import { Popover as P, Tooltip as T, DropdownMenu as M } from "radix-ui";
 import { cn } from "@/lib/cn";
 
-const panel = "anim-pop z-(--z-dropdown) rounded-md border border-rule bg-surface shadow-overlay";
+const panel = "anim-pop z-(--z-popover) rounded-md border border-rule bg-surface shadow-overlay";
 
 export const Popover = P.Root;
 export const PopoverTrigger = P.Trigger;
@@ -36,7 +36,7 @@ export function MenuItem({ className, tone, ...props }: React.ComponentProps<typ
   return (
     <M.Item
       className={cn(
-        "flex h-8 cursor-default items-center gap-2.5 rounded-xs px-2.5 text-base outline-none select-none data-[highlighted]:bg-paper-2 data-[disabled]:opacity-55",
+        "flex min-h-8 cursor-default items-center gap-2.5 rounded-xs px-2.5 py-1.5 text-base outline-none select-none data-[highlighted]:bg-paper-2 data-[disabled]:opacity-55",
         "[&_svg]:size-4 [&_svg]:text-muted",
         tone === "danger" ? "text-danger [&_svg]:text-danger" : "text-ink",
         className,

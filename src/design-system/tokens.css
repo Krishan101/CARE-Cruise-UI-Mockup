@@ -124,6 +124,8 @@
   --z-sticky: 200;
   --z-sticky-nav: 300;
   --z-modal: 400;
+  /* Portalled selects, menus and popovers: above sticky headers and inside drawers and dialogs */
+  --z-popover: 450;
   --z-toast: 500;
   --z-tooltip: 600;
 

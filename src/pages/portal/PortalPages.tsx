@@ -343,8 +343,8 @@ export function ProfilePage() {
             <KeyValues className="mt-4" items={[["Date of birth", date(p.dateOfBirth)], ["Nationality", p.nationality], ["Gender", titleCase(p.gender)]]} />
           </section>
           <section className={card}>
-            <h2 className="text-md font-medium text-ink">Sign-in</h2>
-            <p className="mt-1 text-sm text-muted">Username</p>
+            <h2 className="font-display text-h3 text-ink">Sign-in</h2>
+            <p className="mt-4 text-sm text-muted">Username</p>
             <p className="text-base text-ink">{acct?.username}</p>
             <Button className="mt-4" variant="secondary" onClick={() => setPw(true)}><KeyRound aria-hidden />Change password</Button>
           </section>

@@ -85,7 +85,7 @@ function Overview({ groupId, onTab }: { groupId: number; onTab: (t: string) => v
   const members = db.groupMembers.filter((m) => m.groupId === groupId);
   const cabins = db.stateroomBookings.filter((b) => b.groupId === groupId && b.status === "ACTIVE");
   const placed = members.filter((m) => db.cabinOccupancy.some((o) => o.passengerId === m.passengerId && cabins.some((c) => c.stateroomId === o.stateroomId && c.tripId === o.tripId))).length;
-  const todo = [
+  const todo = g.status === "CANCELLED" ? [st.balance < 0 && ["payments", `Refund ${money(-st.balance)}`]].filter(Boolean) as [string, string][] : [
     members.length === 0 && ["members", "Add the group's members"],
     cabins.length === 0 && ["cabins", "Book at least one cabin"],
     cabins.length > 0 && placed < members.length && ["cabins", `Put ${members.length - placed} guest${members.length - placed === 1 ? "" : "s"} in a cabin`],
@@ -109,7 +109,7 @@ function Overview({ groupId, onTab }: { groupId: number; onTab: (t: string) => v
           <h2 className="text-md font-medium text-ink">Still to do</h2>
           {todo.length ? (
             <ul className="mt-3 list-none space-y-2 p-0">{todo.map(([t, label]) => <li key={label}><button type="button" onClick={() => onTab(t)} className="text-left text-base text-sea hover:underline">{label}</button></li>)}</ul>
-          ) : <p className="mt-2 text-base text-ink-2">Nothing. Everyone has a cabin and the balance is paid.</p>}
+          ) : <p className="mt-2 text-base text-ink-2">{g.status === "CANCELLED" ? "Nothing. The group is cancelled and settled." : "Nothing. Everyone has a cabin and the balance is paid."}</p>}
         </section>
       </div>
     </div>

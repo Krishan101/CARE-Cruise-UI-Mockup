@@ -131,7 +131,7 @@ function TripEditor() {
 
       <div className="grid grid-cols-12 gap-8">
         <div className="col-span-9">
-          <section className="rounded-md border border-rule bg-surface p-6">
+          <section className="rounded-md border border-rule bg-surface px-6 pt-6 pb-2">
             <div className="grid grid-cols-2 gap-x-4">
               <Field id="trip-name" label="Trip name" error={tried && !name.trim() ? "Enter a trip name." : undefined}><Input value={name} onChange={(e) => setName(e.target.value)} disabled={readOnly} placeholder="Caribbean Loop" /></Field>
               <Field id="trip-ship" label="Ship" helper={hasBookings ? "Locked: this trip has bookings" : willLock ? "Scheduling this trip locks the ship's layout" : undefined} error={tried && !shipId ? "Choose a ship." : overlap ?? undefined}>
@@ -167,10 +167,10 @@ function TripEditor() {
           <div className="sticky top-20 flex flex-col gap-4">
             <section className="rounded-md border border-rule bg-surface p-5" aria-labelledby="sum-h">
               <h2 id="sum-h" className="text-md font-medium text-ink">Derived from the calls</h2>
-              <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 text-base">
+              <dl className="mt-3 grid grid-cols-3 gap-x-4 gap-y-2.5 text-base [&>dd]:col-span-2">
                 <dt className="text-ink-2">Starts</dt><dd className="text-ink">{summary.startPortId ? portName(summary.startPortId) : "Not set"}</dd>
                 <dt className="text-ink-2">Ends</dt><dd className="text-ink">{summary.endPortId ? portName(summary.endPortId) : "Not set"}</dd>
-                <dt className="text-ink-2">Dates</dt><dd className="text-ink tabular-nums">{summary.startDate && summary.endDate ? dateRange(summary.startDate, summary.endDate) : "Not set"}</dd>
+                <dt className="text-ink-2">Dates</dt><dd className="whitespace-nowrap text-ink tabular-nums">{summary.startDate && summary.endDate ? dateRange(summary.startDate, summary.endDate) : "Not set"}</dd>
                 <dt className="text-ink-2">Nights</dt><dd className="text-xl font-medium text-ink tabular-nums">{summary.nights}</dd>
                 <dt className="text-ink-2">Port calls</dt><dd className="text-ink tabular-nums">{rows.length}</dd>
               </dl>
@@ -191,7 +191,7 @@ function TripEditor() {
             {trip && !readOnly ? (
               <div className="flex flex-col gap-2">
                 {trip.status === "DRAFT" ? <Button variant="secondary" disabled={st!.priced === 0} onClick={() => save("ON_SALE")}>Save and put on sale</Button> : null}
-                <Button asChild variant="ghost"><Link to={`/staff/pricing?trip=${trip.tripId}`}>Price this trip's cabins</Link></Button>
+                <Button asChild variant="secondary"><Link to={`/staff/pricing?trip=${trip.tripId}`}>Price this trip's cabins</Link></Button>
               </div>
             ) : null}
           </div>

@@ -54,5 +54,5 @@ export const portalNav: NavItem[] = [
 export const allStaffItems = staffNav.flatMap((s) => s.items);
 /** Find the nav item for a path, longest match first. */
 export function itemFor(path: string, items: NavItem[] = allStaffItems): NavItem | undefined {
-  return [...items].sort((a, b) => b.to.length - a.to.length).find((i) => path === i.to || path.startsWith(i.to + "/"));
+  return [...items].sort((a, b) => b.to.length - a.to.length).find((i) => path === i.to || (i.to !== "/staff" && i.to !== "/portal" && path.startsWith(i.to + "/")));
 }

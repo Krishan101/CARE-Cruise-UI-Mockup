@@ -75,17 +75,17 @@ export function TripsPage() {
           <Table>
             <THead><tr>
               <SortTh dir={sort.dirFor("name")} onSort={() => sort.toggle("name")}>Trip</SortTh>
-              <Th className="w-64">Route</Th>
+              <Th className="w-56">Route</Th>
               <SortTh dir={sort.dirFor("start")} onSort={() => sort.toggle("start")}>Dates</SortTh>
-              <SortTh align="right" dir={sort.dirFor("nights")} onSort={() => sort.toggle("nights")}>Nights</SortTh>
-              <Th align="right">Priced</Th><Th align="right">Booked</Th><Th>Status</Th><Th className="w-12"><span className="sr-only">Actions</span></Th>
+              <SortTh align="right" className="w-24" dir={sort.dirFor("nights")} onSort={() => sort.toggle("nights")}>Nights</SortTh>
+              <Th align="right" className="w-28">Priced</Th><Th align="right" className="w-24">Booked</Th><Th>Status</Th><Th className="w-12"><span className="sr-only">Actions</span></Th>
             </tr></THead>
             <TBody>
               {rows.map((t) => {
                 const s = tripSummary(t.tripId); const st = tripStats(t);
                 return (
                   <Tr key={t.tripId} muted={t.status === "CANCELLED"} className="cursor-pointer" onClick={() => nav(`/staff/trips/${t.tripId}`)}>
-                    <Td><RowAction to={`/staff/trips/${t.tripId}`} className="block">{t.tripName}</RowAction><span className="block text-sm text-muted">{shipOf(t.shipId).shipName}, {portName(s.startPortId)} to {portName(s.endPortId)}</span></Td>
+                    <Td><RowAction to={`/staff/trips/${t.tripId}`} className="block">{t.tripName}</RowAction><span className="block text-sm whitespace-nowrap text-muted">{shipOf(t.shipId).shipName}, {s.startPortId === s.endPortId ? `round trip from ${portName(s.startPortId)}` : `${portName(s.startPortId)} to ${portName(s.endPortId)}`}</span></Td>
                     <Td><RouteLine stops={routeFromTrip(t.tripId)} variant="inline" draw={false} /></Td>
                     <Td className="whitespace-nowrap">{dateRange(s.startDate, s.endDate)}</Td>
                     <Td align="right">{s.nights}</Td>

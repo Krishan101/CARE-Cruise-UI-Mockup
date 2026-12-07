@@ -250,7 +250,7 @@ Default, hover, focus-visible, active (pressed), disabled, loading, invalid, and
 
 | Component | Spec |
 |---|---|
-| Table | Full width, horizontal hairlines only, no outer border, sentence-case heads that never wrap, numbers right-aligned in tabular figures, sticky header, row hover = paper-2, selected row = paper-3 + sea left edge, keyboard focus distinct from selection. |
+| Table | Full width, horizontal hairlines only, no outer border, sentence-case heads that never wrap. **Alignment:** names, text, dates, identifiers (cabin numbers, references) and status tags left; quantities and money (counts, ages, nights, prices, totals) right, in tabular figures, in a compact column (min 128px) so figures sit together under their heading while text columns take the spare width; a non-numeric value in a number column ("None", "Free") follows the column. First and last cells get 16 and 20px inner padding so nothing touches the frame, sticky header, row hover = paper-2, selected row = paper-3 + sea left edge, keyboard focus distinct from selection. |
 | Drawer | Right side, 480px (forms) or 720px (detail). Default editor for catalog rows and quick edits. Modal is the last resort. |
 | Dialog | Confirmations and destructive actions only. Cancellation dialog has a required reason field and lists consequences (cabins released, refund due). |
 | Tabs | Underline indicator moved by transform. State lives in the URL. |

@@ -103,15 +103,20 @@ export function RouteLine({ stops, variant = "card", draw = true, tone = "light"
       </div>
 
       {variant !== "inline" ? (() => {
-        // Labels that would collide with the previous one drop to a second row.
-        const minGap = (variant === "hero" ? 84 : 72) / Math.max(width, 200);
-        const lastX = [-1, -1];
+        // Labels that would collide with the previous one drop to a second row. Extents are estimated from the
+        // label's length (names and dates), so long names such as "Fort Lauderdale" are spaced by their width.
+        const charW = variant === "hero" ? 8.6 : 7.6;
+        const gap = 14;
+        const lastEnd = [-Infinity, -Infinity];
         // In narrow spaces (side panels), label only the first and last port; the marks still show every call.
         const narrow = width < 320;
         const rows = xs.map((x, i) => {
           if (narrow) return i === 0 || i === n - 1 ? 0 : -1;
-          const r = x - lastX[0] >= minGap ? 0 : 1;
-          lastX[r] = x;
+          const px = x * Math.max(width, 200);
+          const w = Math.max(stops[i].name.length, 6) * charW;
+          const [a, b] = i === 0 ? [px, px + w] : i === n - 1 ? [px - w, px] : [px - w / 2, px + w / 2];
+          const r = a >= lastEnd[0] + gap ? 0 : 1;
+          lastEnd[r] = b;
           return r;
         });
         const rowH = variant === "hero" ? 44 : 36;
@@ -121,7 +126,7 @@ export function RouteLine({ stops, variant = "card", draw = true, tone = "light"
             {stops.map((s, i) => {
               if (rows[i] < 0) return null;
               const left = (pts[i][0] / W) * 100;
-              const align = i === 0 ? "translate-x-0 text-left" : i === n - 1 && rows[i] === 0 ? "-translate-x-full text-right" : "-translate-x-1/2 text-center";
+              const align = i === 0 ? "translate-x-0 text-left" : i === n - 1 ? "-translate-x-full text-right" : "-translate-x-1/2 text-center";
               return (
                 <div key={i} className={cn("absolute whitespace-nowrap", align)} style={{ left: `${left}%`, top: rows[i] * rowH }}>
                   <div className={cn(variant === "hero" ? "text-md" : "text-sm", "font-medium", labelCls, current === i && "underline decoration-2 underline-offset-4")}>{s.name}</div>

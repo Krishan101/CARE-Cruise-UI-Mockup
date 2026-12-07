@@ -139,11 +139,12 @@ export function PassengerPicker({ tripId, exclude = [], onPick, label = "Find a 
               <li key={p.passengerId}>
                 <button type="button" disabled={disabled} onClick={() => { onPick(p.passengerId); setQ(""); }}
                   className={cn("flex w-full items-center justify-between gap-4 px-4 py-2.5 text-left", disabled ? "cursor-not-allowed" : "hover:bg-paper-2")}>
-                  <span className="min-w-0">
-                    <span className={cn("block text-base", disabled ? "text-muted" : "font-medium text-ink")}>{p.firstName} {p.lastName}<span className="ml-2 text-sm font-normal text-muted">age {ageOn(p.dateOfBirth, start)}{start ? " at sailing" : ""}</span></span>
-                    <span className="block truncate text-sm text-muted">{p.email}, {p.phone}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className={cn("block text-base", disabled ? "text-muted" : "font-medium text-ink")}>{p.firstName} {p.lastName}<span className="ml-2 text-sm font-normal whitespace-nowrap text-muted">age {ageOn(p.dateOfBirth, start)}{start ? " at sailing" : ""}</span></span>
+                    <span className="block truncate text-sm text-muted">{p.email}</span>
+                    {clash ? <span className="mt-0.5 block text-xs text-danger">{clash}</span> : null}
                   </span>
-                  {taken ? <span className="flex items-center gap-1 text-sm text-success"><Check className="size-4" aria-hidden />Added</span> : clash ? <span className="max-w-56 text-right text-xs text-danger">{clash}</span> : <span className="text-sm text-sea">Add</span>}
+                  {taken ? <span className="flex shrink-0 items-center gap-1 text-sm text-success"><Check className="size-4" aria-hidden />Added</span> : clash ? null : <span className="shrink-0 text-sm text-sea">Add</span>}
                 </button>
               </li>
             );

@@ -114,7 +114,7 @@ function DemoAccounts({ onPick }: { onPick: (login: string) => void }) {
               const key = d.login.split("@")[0];
               return (
                 <li key={d.login}>
-                  <button type="button" onClick={() => onPick(d.login)} className="flex w-full items-center justify-between gap-4 rounded-xs px-1 py-2 text-left hover:bg-paper-2">
+                  <button type="button" onClick={() => onPick(d.login)} className="-mx-1 flex w-full items-center justify-between gap-4 rounded-xs px-1 py-2 text-left hover:bg-paper-2">
                     <span className="min-w-0">
                       <span className="block truncate font-mono text-sm text-ink">{d.login}</span>
                       <span className="block text-xs text-muted">{"error" in r ? d.note : `${ROLE_LABEL[r.role]}${d.note !== ROLE_LABEL[r.role] ? `, ${d.note.toLowerCase().replace(/^passenger, /, "")}` : ""}`}</span>

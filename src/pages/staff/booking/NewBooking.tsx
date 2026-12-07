@@ -24,7 +24,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "@/components/ui/toaster";
 import { cn } from "@/lib/cn";
 
-const STEPS = ["Voyage", "Lead passenger", "Group", "Cabins", "Who sleeps where", "Packages", "Entertainment", "Payment", "Review"] as const;
+const STEPS = ["Voyage", "Lead passenger", "Group", "Cabins", "Rooming", "Packages", "Entertainment", "Payment", "Review"] as const;
 const GROUP_TYPES = ["FAMILY", "FRIENDS", "COUPLE", "SOLO", "OTHER"];
 
 interface Draft {
@@ -109,12 +109,12 @@ export function NewBookingPage() {
 
   const onSale = db.trips.filter((t) => t.status === "ON_SALE");
   return (
-    // Fill the viewport so the action bar sits at the bottom even on short steps
-    <div className="flex flex-col" style={{ minHeight: "calc(100vh - var(--topbar-h) - 4rem)" }}>
+    // The action bar is fixed to the bottom of the window, so the page keeps room for it
+    <div className="pb-24">
       <PageHeader title="New booking" context={d.tripId ? `${db.trips.find((t) => t.tripId === d.tripId)?.tripName}, ${dateRange(s?.startDate, s?.endDate)}, ${fmtNights(nights)}` : "Nine steps. Nothing is saved until you confirm on the last one."} />
       <Stepper step={step} blockers={blockers} onGo={(i) => { if (i <= step || blockers.slice(0, i).every((b) => !b)) { setStep(i); setTried(false); } }} />
 
-      <div className="mt-8 flex-1">
+      <div className="mt-8">
         {step === 0 ? (
           onSale.length === 0 ? <EmptyState title="No voyages are on sale" body="A trip planner has to price cabins and put a trip on sale first." /> : (
             <div className="grid grid-cols-3 gap-4" role="radiogroup" aria-label="Voyage">
@@ -133,7 +133,7 @@ export function NewBookingPage() {
                       pickTrip(n.tripId);
                       (e.currentTarget.parentElement?.children[(i + step + onSale.length) % onSale.length] as HTMLElement | undefined)?.focus();
                     }}
-                    className={cn("rounded-md border bg-surface p-5 text-left transition-[border-color,box-shadow] duration-(--dur-short) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus", selected ? "border-navy-700 ring-1 ring-navy-700" : "border-rule hover:border-rule-strong")}>
+                    className={cn("flex flex-col justify-start rounded-md border bg-surface p-5 text-left transition-[border-color,box-shadow] duration-(--dur-short) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus", selected ? "border-navy-700 ring-1 ring-navy-700" : "border-rule hover:border-rule-strong")}>
                     <div className="flex items-start justify-between gap-3"><p className="text-md font-medium text-ink">{t.tripName}</p>{selected ? <Check className="size-4 text-sea" aria-hidden /> : null}</div>
                     <p className="text-base text-ink-2">{shipOf(t.shipId).shipName}, {dateRange(ts.startDate, ts.endDate)}</p>
                     <p className="text-sm text-muted tabular-nums">{fmtNights(ts.nights)}, {free} cabins free</p>
@@ -157,7 +157,7 @@ export function NewBookingPage() {
         {step === 2 ? (
           <div className="grid grid-cols-2 gap-8">
             <div className="flex flex-col gap-4">
-              <section className="rounded-md border border-rule bg-surface p-6">
+              <section className="rounded-md border border-rule bg-surface px-6 pt-6 pb-2">
                 <div className="grid grid-cols-2 gap-x-4">
                   <Field id="g-name" label="Group name" error={tried && !d.groupName.trim() ? "Name the group." : undefined}
                     helper={d.tripId && db.guestGroups.some((g) => g.tripId === d.tripId && g.status === "ACTIVE" && g.groupName.toLowerCase() === d.groupName.trim().toLowerCase()) ? "Another group on this voyage has this name. Add something to tell them apart." : undefined}><Input value={d.groupName} onChange={(e) => set({ groupName: e.target.value })} /></Field>
@@ -259,8 +259,8 @@ export function NewBookingPage() {
         {tried && blockers[step] ? <p role="alert" className="mt-4 text-base text-danger">{blockers[step]}</p> : null}
       </div>
 
-      <footer className="sticky bottom-0 z-(--z-sticky) -mx-8 mt-10 -mb-8 border-t border-rule bg-surface">
-        <div className="flex h-16 items-center justify-between px-8">
+      <footer className="fixed right-0 bottom-0 left-(--shell-left) z-(--z-sticky) border-t border-rule bg-surface">
+        <div className="mx-auto flex h-16 max-w-app items-center justify-between px-8">
           <Button variant="ghost" disabled={step === 0} onClick={() => { setStep((x) => x - 1); setTried(false); }}><ArrowLeft aria-hidden />Back</Button>
           <p className="text-sm text-muted">Step {step + 1} of {STEPS.length}{d.tripId ? <>, estimate <Money value={est.total} tween className="font-medium text-ink" /></> : null}</p>
           {step < STEPS.length - 1

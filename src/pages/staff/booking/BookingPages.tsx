@@ -42,7 +42,7 @@ export function BookingDashboard() {
         <Stat label="Outstanding" value={<Money value={balances.reduce((a, x) => a + x.st.balance, 0)} />} compare={`${balances.length} groups with a balance`} />
         <Stat label="Entertainment check-ins to do" value={pendingCheckins} compare="Guests on reservations" />
       </StatRow>
-      <div className="mt-8 grid grid-cols-3 gap-6">
+      <div className="mt-8 grid grid-cols-3 items-start gap-6">
         <section className="col-span-2 rounded-md border border-rule bg-surface p-6" aria-labelledby="occ-h">
           <div className="flex items-baseline justify-between"><h2 id="occ-h" className="text-md font-medium text-ink">Cabins booked by voyage</h2><span className="text-sm text-muted">Booked of offered cabins</span></div>
           <ul className="mt-5 list-none space-y-5 p-0">
@@ -244,7 +244,7 @@ function CheckInRow({ reservationId, passengerId, catalogFee, at }: { reservatio
   const override = !bad && Number(fee) !== catalogFee;
   return (
     <li className="flex items-center gap-6 px-5 py-3">
-      <span className="flex-1 text-base text-ink">{l.name}</span>
+      <span className="w-72 shrink-0 truncate text-base text-ink">{l.name}</span>
       {row.checkedInAt ? (
         <>
           <span className="text-sm text-ink-2 tabular-nums">Checked in {dateTime(row.checkedInAt)}{row.feeAppliedUsd ? `, ${money(row.feeAppliedUsd)} charged` : ", no fee"}</span>
@@ -254,7 +254,7 @@ function CheckInRow({ reservationId, passengerId, catalogFee, at }: { reservatio
         <>
           <div className="w-36"><InputAddon before="$" inputMode="decimal" value={fee} onChange={(e) => setFee(e.target.value)} aria-label={`Fee for ${l.name}`} aria-invalid={bad || undefined} /></div>
           <span className="w-40 text-xs text-muted">{bad ? <span className="text-danger">Enter an amount</span> : override ? `Catalog fee ${money(catalogFee)}` : catalogFee ? "Catalog fee" : "Included"}</span>
-          <Button size="sm" variant="secondary" disabled={bad} onClick={() => mutate(() => { row.checkedInAt = at ?? `${TODAY_ISO}T${new Date().toTimeString().slice(0, 5)}`; row.feeAppliedUsd = Number(fee) || undefined; })}><Check aria-hidden />Check in</Button>
+          <Button variant="secondary" disabled={bad} onClick={() => mutate(() => { row.checkedInAt = at ?? `${TODAY_ISO}T${new Date().toTimeString().slice(0, 5)}`; row.feeAppliedUsd = Number(fee) || undefined; })}><Check aria-hidden />Check in</Button>
         </>
       )}
     </li>

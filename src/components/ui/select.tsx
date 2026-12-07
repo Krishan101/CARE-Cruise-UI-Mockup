@@ -31,7 +31,7 @@ export function SelectContent({ className, children, ...props }: React.Component
       <S.Content
         position="popper"
         sideOffset={4}
-        className={cn("anim-pop z-(--z-dropdown) max-h-80 min-w-(--radix-select-trigger-width) overflow-hidden rounded-md border border-rule bg-surface p-1 shadow-overlay", className)}
+        className={cn("anim-pop z-(--z-popover) max-h-80 min-w-(--radix-select-trigger-width) overflow-hidden rounded-md border border-rule bg-surface p-1 shadow-overlay", className)}
         {...props}
       >
         <S.Viewport>{children}</S.Viewport>

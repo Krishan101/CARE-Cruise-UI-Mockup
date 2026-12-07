@@ -115,7 +115,7 @@ function CommandMenu({ open, onOpenChange, items }: { open: boolean; onOpenChang
             className="h-12 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-muted"
           />
         </div>
-        <ul id="cmd-list" role="listbox" className="max-h-80 list-none overflow-y-auto p-1.5">
+        <ul id="cmd-list" role="listbox" className="max-h-84 list-none overflow-y-auto p-1.5">
           {results.length === 0 ? <li className="px-3 py-6 text-center text-sm text-muted">No screen matches "{q}"</li> : null}
           {results.map((i, n) => (
             <li key={i.to} id={`cmd-${n}`} role="option" aria-selected={n === active}
@@ -153,7 +153,8 @@ export function StaffShell() {
   const detail = recordName(loc.pathname);
 
   return (
-    <div className="flex min-h-dvh bg-paper">
+    // --shell-left lets full-width fixed bars (the booking wizard's action bar) start at the sidebar's edge
+    <div className="flex min-h-dvh bg-paper" style={{ "--shell-left": collapsed ? "var(--sidebar-w-collapsed)" : "var(--sidebar-w)" } as React.CSSProperties}>
       <aside className={cn("sticky top-0 flex h-dvh shrink-0 flex-col border-r border-rule bg-paper-2",
         collapsed ? "w-(--sidebar-w-collapsed)" : "w-(--sidebar-w)")} aria-label="Staff navigation">
         <div className={cn("flex h-14 shrink-0 items-center border-b border-rule", collapsed ? "justify-center" : "px-4")}>
@@ -242,14 +243,14 @@ function PortalFrame() {
                   ); })}
                 </MenuContent>
               </Menu>
-            ) : <span className="text-sm text-ink-2">{current.trip.tripName}, {dateRange(t?.startDate, t?.endDate)}</span>
+            ) : <span className="px-2 text-sm text-ink-2">{current.trip.tripName}, {dateRange(t?.startDate, t?.endDate)}</span>
           ) : null}
           <div className="ml-auto flex items-center gap-4"><RoleSwitcher /><AccountMenu /></div>
         </div>
-        <nav aria-label="Portal" className="mx-auto flex max-w-site gap-1 px-8">
+        <nav aria-label="Portal" className="mx-auto flex max-w-site gap-6 px-10">
           {portalNav.map((i) => (
             <NavLink key={i.to} to={i.to} end={i.to === "/portal"}
-              className={({ isActive }) => cn("relative -mb-px flex h-11 items-center gap-2 border-b-2 px-2 text-base transition-colors duration-(--dur-short)",
+              className={({ isActive }) => cn("relative -mb-px flex h-11 items-center gap-2 border-b-2 text-base transition-colors duration-(--dur-short)",
                 isActive ? "border-brass-ink text-ink" : "border-transparent text-ink-2 hover:text-ink")}>
               <i.icon className="size-4 text-muted" aria-hidden />{i.label}
             </NavLink>

@@ -111,7 +111,7 @@ export function DeckMap({ cabins, onToggle, surface = "staff", title, className,
     <div ref={rootRef} className={cn("flex gap-6", stack && "flex-col gap-4", className)}>
       <div className="min-w-0 flex-1">
         {title ? <div className="mb-3">{title}</div> : null}
-        <div className="overflow-x-auto"><div className="relative pt-12 pr-24 pb-12 pl-6" style={{ minWidth: (sideCols + 4) * 28 + (sideCols + 3) * 6 + 136 }}>
+        <div className="overflow-x-auto"><div className="relative pt-12 pr-20 pb-12 pl-6" style={{ minWidth: (sideCols + 4) * 28 + (sideCols + 3) * 6 + 120 }}>
           {/* Hull outline: flat stern left, bow right. The bow is a fixed 120px so the forward cabins keep the same
               clearance from the curve at every width; the straight hull stretches. */}
           <div className="absolute inset-x-0 top-8 bottom-8 flex" aria-hidden>
@@ -122,7 +122,7 @@ export function DeckMap({ cabins, onToggle, surface = "staff", title, className,
             </svg>
           </div>
           <span className="absolute top-0 left-2 text-xs text-muted">Stern</span>
-          <span className="absolute top-0 right-2 text-xs text-muted">Bow</span>
+          <span className="absolute top-0 right-6 text-xs text-muted">Bow</span>
           <span className="absolute bottom-0 left-1/2 -translate-x-1/2 text-xs text-muted">Starboard side, right</span>
           <span className="absolute top-0 left-1/2 -translate-x-1/2 text-xs text-muted">Port side, left</span>
           <div

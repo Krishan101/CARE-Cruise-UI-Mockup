@@ -69,7 +69,7 @@ export function ShipsPage() {
                   <Td align="right">{new Set(rooms.map((r) => r.deckNumber)).size}</Td>
                   <Td align="right">{db.entertainmentUnits.filter((u) => u.shipId === s.shipId).length}</Td>
                   <Td align="right">{db.restaurants.filter((r) => r.shipId === s.shipId).length}</Td>
-                  <Td>{by.length ? <span className="inline-flex items-center gap-1.5 text-sm text-ink-2"><Lock className="size-3.5" aria-hidden />Locked by {by.map((t) => t.tripName).join(", ")}</span> : <span className="inline-flex items-center gap-1.5 text-sm text-success"><Unlock className="size-3.5" aria-hidden />Editable</span>}</Td>
+                  <Td>{by.length ? <><span className="inline-flex items-center gap-1.5 text-sm whitespace-nowrap text-ink-2" title={by.map((t) => t.tripName).join(", ")}><Lock className="size-3.5" aria-hidden />Locked by {by.length === 1 ? by[0].tripName : `${by.length} trips`}</span></> : <span className="inline-flex items-center gap-1.5 text-sm text-success"><Unlock className="size-3.5" aria-hidden />Editable</span>}</Td>
                   <Td align="right"><Button asChild size="sm" variant="ghost"><Link to={`/staff/ships/${s.shipId}`} onClick={(e) => e.stopPropagation()}>{by.length ? "View" : "Edit"}<ArrowRight aria-hidden /></Link></Button></Td>
                 </Tr>
               );

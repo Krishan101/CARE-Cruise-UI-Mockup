@@ -46,7 +46,8 @@ export function CabinPicker({ tripId, value, onChange, groupId }: { tripId: numb
   const nightly = value.reduce((a, id) => a + (prices.get(id)?.pricePerNightUsd ?? 0), 0);
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between gap-4">
+      {/* Tabs and the running total each get a row, so neither wraps in the narrow booking sheet */}
+      <div className="mb-4 flex flex-col items-start gap-3">
         <div role="tablist" aria-label="Deck" className="flex flex-wrap gap-1 rounded-sm bg-paper-2 p-1">
           {decks.map((d) => {
             const free = rooms.filter((r) => r.deckNumber === d && prices.has(r.stateroomId) && !bookedBy.has(r.stateroomId)).length;
@@ -186,7 +187,7 @@ export function PackageMatrix({ tripId, members, value, onChange, readOnly }: { 
           </Tr>
         </TBody>
       </Table>
-      <p className="border-t border-rule px-3 py-2.5 text-sm text-muted">Whole trip, per guest aged 5 or over. Ages are checked on {date(tripSummary(tripId).startDate)}, the day the trip starts. {readOnly ? "Read only for a cancelled group." : "Hover a greyed box to see why."}</p>
+      <p className="border-t border-rule px-4 py-2.5 text-sm text-muted">Whole trip, per guest aged 5 or over. Ages are checked on {date(tripSummary(tripId).startDate)}, the day the trip starts. {readOnly ? "Read only for a cancelled group." : "Hover a greyed box to see why."}</p>
     </div>
   );
 }

@@ -45,6 +45,7 @@ export function Button({ className, variant, size, asChild, loading, children, d
   return (
     <Comp
       data-slot="button"
+      data-variant={variant ?? "secondary"}
       type={asChild ? undefined : type}
       className={cn(buttonVariants({ variant, size }), className)}
       disabled={disabled || loading}

@@ -40,7 +40,7 @@ export function DesignSystemPage() {
         <Logo size="sm" />
         <Separator vertical className="h-6" />
         <span className="text-base text-ink-2">Design system</span>
-        <span className="ml-auto text-sm text-muted">Phase 3 build, provisional data</span>
+        <span className="ml-auto text-sm text-muted">Living style guide, sample data</span>
       </header>
       <div className="mx-auto flex max-w-app gap-12 px-8">
         <nav aria-label="Sections" className="sticky top-14 h-dvh max-h-screen w-48 shrink-0 overflow-y-auto py-8">
@@ -156,6 +156,9 @@ function ButtonSection() {
           <Button variant="danger"><Trash2 aria-hidden />Cancel booking</Button>
           <Button variant="link">Open trip</Button>
           <Button variant="primary" loading={loading} onClick={() => { setLoading(true); setTimeout(() => setLoading(false), 1600); }}>{loading ? "Saving" : "Save, then load"}</Button>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="w-20 text-sm text-muted">Disabled</span>
           <Button variant="primary" disabled>Book cabin</Button>
           <Button variant="secondary" disabled>Add guest</Button>
         </div>
@@ -413,7 +416,7 @@ function BedSection() {
         <Panel label="Inside, 8003"><BedMeter beds={2} used={2} /></Panel>
         <Panel label="Studio, 7004, one guest too many"><BedMeter beds={1} used={2} /><p className="mt-3 text-sm text-danger">This cabin sleeps 1 guest aged 5 or over. Move one guest to another cabin or book a larger cabin.</p></Panel>
       </div>
-      <div className="mt-6 flex items-center gap-2 text-sm text-muted"><Search className="size-4" aria-hidden />More patterns arrive with each screen phase.</div>
+      <div className="mt-6 flex items-center gap-2 text-sm text-muted"><Search className="size-4" aria-hidden />Each screen in the app uses these patterns. Open any of them from the staff app or the portal.</div>
     </Section>
   );
 }

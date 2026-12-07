@@ -128,7 +128,8 @@ function StaffDrawer({ id, onClose, selfId }: { id: number | "new" | null; onClo
     else if (existing && acct) { setFirst(existing.firstName); setLast(existing.lastName); setUsername(acct.username); setLevel(existing.permissionLevel); setActive(acct.isActive); setPw(""); }
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const suggested = `${first}.${last}`.toLowerCase().replace(/[^a-z.]/g, "");
+  // Suggest a username only once both names are typed
+  const suggested = first.trim() && last.trim() ? `${first}.${last}`.toLowerCase().replace(/[^a-z.]/g, "") : "";
   const uname = (username || (isNew ? suggested : "")).trim().toLowerCase();
   const taken = db.userAccounts.some((u) => u.username.toLowerCase() === uname && u.accountId !== id);
   const errs = {
@@ -168,8 +169,8 @@ function StaffDrawer({ id, onClose, selfId }: { id: number | "new" | null; onClo
               <Field id="sa-first" label="First name" error={tried ? errs.first : undefined}><Input value={first} onChange={(e) => setFirst(e.target.value)} autoComplete="off" /></Field>
               <Field id="sa-last" label="Last name" error={tried ? errs.last : undefined}><Input value={last} onChange={(e) => setLast(e.target.value)} autoComplete="off" /></Field>
             </div>
-            <Field id="sa-user" label="Username" helper={isNew && !username ? `Suggested: ${suggested || "first.last"}` : "Used to sign in"} error={tried || (username && taken) ? errs.username : undefined}>
-              <Input value={username} placeholder={isNew ? suggested : undefined} onChange={(e) => setUsername(e.target.value)} className="font-mono" autoComplete="off" />
+            <Field id="sa-user" label="Username" helper={isNew && !username ? (suggested ? `Suggested: ${suggested}` : "Usually first.last") : "Used to sign in"} error={tried || (username && taken) ? errs.username : undefined}>
+              <Input value={username} placeholder={isNew ? suggested || "first.last" : undefined} onChange={(e) => setUsername(e.target.value)} className="font-mono" autoComplete="off" />
             </Field>
             <fieldset disabled={isSelf} className="flex flex-col gap-2 disabled:opacity-100">
               <legend className="mb-1.5 text-sm font-medium text-ink">Permission level</legend>

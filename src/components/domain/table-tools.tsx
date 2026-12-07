@@ -29,7 +29,7 @@ export function TableFrame({ children, footer }: { children: React.ReactNode; fo
   return (
     <div className="overflow-hidden rounded-md border border-rule bg-surface">
       {children}
-      {footer ? <div className="border-t border-rule px-3 py-2.5 text-sm text-muted">{footer}</div> : null}
+      {footer ? <div className="border-t border-rule px-4 py-2.5 text-sm text-muted">{footer}</div> : null}
     </div>
   );
 }
@@ -59,7 +59,7 @@ export function KeyValues({ items, className }: { items: [React.ReactNode, React
 /** The keyboard handle for a clickable row: the row's name as a real button or link. The row's own click still
  *  works for the mouse; this gives keyboard and screen-reader users the same action (design.md 7). */
 export function RowAction({ children, onClick, to, className }: { children: React.ReactNode; onClick?: () => void; to?: string; className?: string }) {
-  const cls = cn("rounded-xs text-left font-medium text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus", className);
+  const cls = cn("rounded-xs text-left font-medium whitespace-nowrap text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus", className);
   if (to) return <Link to={to} className={cls} onClick={(e) => e.stopPropagation()}>{children}</Link>;
   return <button type="button" className={cls} onClick={(e) => { e.stopPropagation(); onClick?.(); }}>{children}</button>;
 }

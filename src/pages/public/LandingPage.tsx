@@ -175,9 +175,9 @@ function VoyageScroll() {
               {reduce ? null : (
                 <div className="mb-8 flex items-end justify-between gap-6">
                   <div>
-                    <p className="font-mono text-xs text-mist">Call {seg.segmentSequence} of {segs.length}</p>
-                    <motion.p key={port.portId + "-" + idx} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }} className="mt-1 font-display text-h2 text-harbor">{port.city}</motion.p>
+                    <motion.p key={port.portId + "-" + idx} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }} className="font-display text-h2 text-harbor">{port.city}</motion.p>
                     <p className="text-base text-mist">{port.portName}, {port.country}</p>
+                    <p className="mt-1 text-sm text-mist tabular-nums">Call {seg.segmentSequence} of {segs.length}</p>
                   </div>
                   <dl className="grid grid-cols-3 gap-8 text-right">
                     <div><dt className="text-sm text-mist">Day</dt><dd className="text-xl text-harbor tabular-nums">{day} of {t.nights + 1}</dd></div>
@@ -197,8 +197,10 @@ function VoyageScroll() {
 
 // ---------- upcoming voyages ----------
 function Upcoming() {
+  // The pinned voyage section above ends with half a screen of its own space, so the top padding is small
+  const reduce = useReducedMotion();
   return (
-    <section id="upcoming" aria-labelledby="up-title" className="bg-harbor py-32">
+    <section id="upcoming" aria-labelledby="up-title" className={cn("bg-harbor pb-32", reduce ? "pt-32" : "pt-0")}>
       <div className="mx-auto max-w-site px-10">
         <Reveal><h2 id="up-title" className="font-display text-h2 text-ink">{onSale.length === 3 ? "Three" : onSale.length} voyages open for booking</h2></Reveal>
         <ul className="mt-12 list-none border-t border-rule p-0">
@@ -252,7 +254,8 @@ function Staterooms() {
             <p className="max-w-sm text-body text-mist">Every bed counts a guest aged 5 or over. Children under 5 share without needing one.</p>
           </div>
         </div>
-        <motion.div ref={track} style={{ x: reduce ? 0 : x }} className={cn("mt-12 flex gap-6 pl-10 pr-10", reduce ? "overflow-x-auto pb-4" : "w-max")}
+        {/* The strip starts on the page container's left edge (the same gutter as the heading above) */}
+        <motion.div ref={track} style={{ x: reduce ? 0 : x, paddingLeft: "max(calc((100vw - var(--container-site)) / 2 + 2.5rem), 2.5rem)" }} className={cn("mt-12 flex gap-6 pr-10", reduce ? "overflow-x-auto pb-4" : "w-max")}
           >
           {db.stateroomTypes.map((t, i) => {
             const from = minPrice(FEATURED, t.stateroomTypeId);
@@ -396,7 +399,7 @@ function AgentContact() {
             <Field id="c-voyage" label="Voyage">
               <Select name="voyage" defaultValue={String(FEATURED)}>
                 <SelectTrigger id="c-voyage"><SelectValue /></SelectTrigger>
-                <SelectContent>{onSale.map((t) => <SelectItem key={t.tripId} value={String(t.tripId)}>{t.tripName}, {dateRange(tripSummary(t.tripId).startDate, tripSummary(t.tripId).endDate)}</SelectItem>)}</SelectContent>
+                <SelectContent>{onSale.map((t) => <SelectItem key={t.tripId} value={String(t.tripId)}>{t.tripName}, {dateRange(tripSummary(t.tripId).startDate, tripSummary(t.tripId).endDate).replace(/ \d{4}$/, "")}</SelectItem>)}</SelectContent>
               </Select>
             </Field>
             <Field id="c-guests" label="Guests sailing"><Input name="guests" type="number" inputMode="numeric" min={1} defaultValue={2} className="tabular-nums" /></Field>
@@ -421,7 +424,7 @@ function Footer() {
     <footer className="bg-harbor">
       <div className="marquee relative overflow-hidden border-y border-rule py-8" data-paused={paused}>
         <div className="marquee-track flex w-max gap-16 pr-16" aria-hidden>{row}{row}</div>
-        <div className="absolute inset-y-0 right-0 flex items-center bg-harbor pr-6 pl-4">
+        <div className="absolute inset-y-0 right-0 flex items-center border-l border-rule bg-harbor pr-10 pl-6">
           <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Play port names" : "Pause port names"}
             className="inline-flex size-9 items-center justify-center rounded-full border border-rule-strong bg-surface text-ink-2 hover:text-ink">
             {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
