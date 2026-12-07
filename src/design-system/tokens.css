@@ -1,0 +1,157 @@
+/* CARE Cruise design tokens. Source of truth: design.md.
+ * Tailwind v4: everything in @theme becomes a CSS variable AND a utility
+ * (bg-paper, text-ink-2, rounded-md, shadow-card, ease-out, font-display...).
+ * The default Tailwind palette is cleared so only these colors exist.
+ * Contrast verified 7 Dec 2026 (tools/contrast.mjs): all text pairs >= 4.5:1,
+ * UI boundaries and focus >= 3:1.
+ */
+
+@theme {
+  /* ---------- Color: reset Tailwind defaults ---------- */
+  --color-*: initial;
+
+  /* Neutrals (cool, hue 250) */
+  --color-paper: oklch(98.6% 0.003 250);        /* #f9fbfc staff page */
+  --color-paper-2: oklch(96.6% 0.005 250);      /* #f1f4f7 sidebar, wells */
+  --color-paper-3: oklch(93.8% 0.007 250);      /* #e7ebef active row */
+  --color-surface: oklch(100% 0 0);             /* cards, drawers, inputs */
+  --color-harbor: oklch(97.6% 0.008 232);       /* #f2f8fc landing + portal ground */
+  --color-ink: oklch(21% 0.025 258);            /* #111924 primary text */
+  --color-ink-2: oklch(42% 0.02 258);           /* #464e58 secondary text */
+  --color-muted: oklch(51% 0.016 258);          /* #60676f meta, icons */
+  --color-rule: oklch(21% 0.025 258 / 0.09);    /* hairlines, dividers */
+  --color-rule-strong: oklch(21% 0.025 258 / 0.48); /* input + control borders, 3.2:1 */
+  --color-white: oklch(100% 0 0);
+
+  /* Brand */
+  --color-navy-900: oklch(22% 0.055 258);       /* #091a34 landing field */
+  --color-navy-800: oklch(28% 0.065 258);       /* #132948 primary hover */
+  --color-navy-700: oklch(35% 0.08 258);        /* #1e3a64 primary fill */
+  --color-brass: oklch(74% 0.105 78);           /* #cfa25a accent on navy only */
+  --color-brass-ink: oklch(49% 0.09 70);        /* #81561e brass as text on light */
+  --color-brass-hover: oklch(80% 0.09 80);
+  --color-harbor-line: oklch(97.6% 0.008 232 / 0.4); /* outline on navy */
+  --color-mist: oklch(86% 0.02 250);            /* secondary text on navy */
+  --color-sea: oklch(50% 0.11 238);             /* #036b9a staff accent */
+  --color-focus: oklch(56% 0.17 242);           /* #007bce focus ring */
+
+  /* Semantic */
+  --color-success: oklch(49% 0.12 155);         /* #037441 */
+  --color-success-soft: oklch(95% 0.03 155);
+  --color-warning: oklch(66% 0.14 58);          /* icons only; text on warning uses ink */
+  --color-warning-soft: oklch(96% 0.035 70);
+  --color-danger: oklch(54% 0.17 25);           /* #bd3838 */
+  --color-danger-strong: oklch(47% 0.17 25);   /* solid danger hover */
+  --color-danger-soft: oklch(96% 0.025 25);
+  --color-info: oklch(50% 0.11 238);
+  --color-info-soft: oklch(96% 0.02 238);
+
+  /* Deck map: location encodes price order FORWARD < AFTER < LEFT < RIGHT */
+  --color-loc-forward: oklch(91% 0.035 228);    /* ink text */
+  --color-loc-after: oklch(80% 0.065 230);      /* ink text */
+  --color-loc-left: oklch(66% 0.09 234);        /* ink text */
+  --color-loc-right: oklch(51% 0.10 240);       /* white text */
+
+  /* ---------- Type ---------- */
+  --font-*: initial;
+  --font-display: "Castoro", ui-serif, Georgia, serif;
+  --font-sans: "Hanken Grotesk Variable", "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+
+  /* Staff app scale (fixed) */
+  --text-xs: 0.75rem;     --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem;   --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem;  --text-base--line-height: 1.25rem;
+  --text-md: 1rem;        --text-md--line-height: 1.5rem;
+  --text-lg: 1.25rem;     --text-lg--line-height: 1.75rem;
+  --text-xl: 1.5rem;      --text-xl--line-height: 1.875rem;
+  --text-2xl: 1.875rem;   --text-2xl--line-height: 2.25rem;
+
+  /* Landing + portal scale (1.25 from 16) */
+  --text-body: 1.0625rem; --text-body--line-height: 1.6;
+  --text-lead: 1.25rem;   --text-lead--line-height: 1.5;
+  --text-h3: 1.5625rem;   --text-h3--line-height: 1.25;
+  --text-h2: 2.4375rem;   --text-h2--line-height: 1.12;   --text-h2--letter-spacing: -0.02em;
+  --text-display: clamp(3.5rem, 5.2vw, 5.25rem);
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.03em;
+
+  /* Wordmark (logo component only) */
+  --text-wm-sm: 1.3125rem; --text-wm-sm--line-height: 1;
+  --text-wm-md: 1.625rem;  --text-wm-md--line-height: 1;
+  --text-wm-lg: 2.375rem;  --text-wm-lg--line-height: 1;
+  --tracking-wordmark: 0.03em;
+
+  /* ---------- Shape and depth ---------- */
+  --radius-*: initial;
+  --radius-xs: 4px;   /* tags, keycaps, deck cells */
+  --radius-sm: 8px;   /* buttons, inputs */
+  --radius-md: 12px;  /* cards, popovers */
+  --radius-lg: 16px;  /* drawers, dialogs, landing panels */
+  --radius-full: 9999px; /* status pills only */
+
+  --shadow-*: initial;
+  --shadow-card: 0 1px 2px oklch(21% 0.025 258 / 0.06);
+  --shadow-overlay: 0 12px 32px oklch(21% 0.025 258 / 0.14);
+  --shadow-select-edge: inset 2px 0 0 var(--color-sea);
+
+  /* Fixed widths (max-w-*, w-*) */
+  --container-dialog: 30rem;
+  --container-sheet: 30rem;
+  --container-sheet-lg: 45rem;
+  --container-toast: 22rem;
+  --container-site: 77.5rem;   /* 1240px landing + portal */
+  --container-app: 100rem;     /* 1600px staff content */
+
+  /* ---------- Motion ---------- */
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Non-themed tokens (use as duration-(--dur-short), z-(--z-modal)) */
+:root {
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+  --dur-reveal: 600ms;
+
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+
+  /* Layout */
+  --sidebar-w: 248px;
+  --sidebar-w-collapsed: 64px;
+  --topbar-h: 56px;
+  --content-max: 1600px;
+  --site-max: 1240px;
+}
+
+/* Base: the Floor in CSS */
+@layer base {
+  html, body { overflow-x: clip; }
+  html { font-family: var(--font-sans); color: var(--color-ink); background: var(--color-paper);
+         font-synthesis: none; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offset: -1px; }
+  ::selection { background: oklch(50% 0.11 238 / 0.18); }
+  .tabular, td, .money { font-variant-numeric: tabular-nums; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

@@ -1,0 +1,117 @@
+# CARE Cruise UI Mockup: Checklist
+
+Legend: `[ ]` todo, `[~]` in progress, `[x]` done. Each phase ends with a **review gate**: nothing in the next phase starts until you approve.
+
+---
+
+## Phase 0: Planning
+- [x] Read handoff doc and Part 1 report
+- [x] Gap analysis and question round 1
+- [x] Draft `plan.md` and `checklist.md`
+- [ ] Confirm cancellation conflict (gap 5 vs Q12)
+- [x] Receive design references (Hallmark, unslop, Astryx, 21st MCP)
+- [x] Draft `direction.md` and `design.md`
+- [x] Motion: parallax and expressive scroll on landing (exception, guardrails in design.md 4.2)
+- [x] 21st MCP: skipped
+- [x] Evaluate component and animation libraries (design.md 8.1)
+- [x] Library picks: shadcn/ui + Origin UI + Motion + Lenis + 2 Magic UI pieces
+- [ ] **Review gate: plan, direction and design approved**
+
+## Phase 1: Foundations
+- [x] Final color tokens per `design.md` section 1, AA contrast verified (32 of 32)
+- [x] Font specimens set with real headlines (3 pairings)
+- [x] Font pairing confirmed: Castoro + Hanken Grotesk + JetBrains Mono
+- [x] Spacing, radius, shadow, motion tokens
+- [x] Tailwind v4 `@theme` with tokens, default palette cleared, compile-tested
+- [x] Logo: 3 icon concepts presented (`docs/phase1-review.html`)
+- [x] Logo: Cradle picked, palette approved
+- [x] Logo: refined (heart porthole), text outlined, 4 lockups, 3 marks, favicon SVG + 16/32/48 PNG, app icon 180/512
+- [x] **Review gate: Phase 1 approved 7 Dec 2026**
+
+## Phase 2: Mock data and rules (deferred by you, 7 Dec 2026; provisional version in place)
+- [x] Provisional schema-shaped mock data from the handoff (`src/mock/data.ts`: 3 ships, 324 cabins, 4 trips, 19 passengers, 6 groups)
+- [x] Derived calculators: age, trip start/end/nights, group statement and balance (`src/lib/derive.ts`)
+- [x] Rule validators for handoff §7 rules 1 to 9, plus itinerary time order (`src/lib/rules.ts`), sanity-tested
+- [x] Permission map by role (`can(role, capability)`)
+- [ ] Request `AK_Project_Part1_data_mysql.sql` and replace provisional data with the real 771 rows
+- [ ] **Review gate**
+
+## Phase 3: Component library and style guide
+- [x] Vite + React 19 + Tailwind v4 project, single-file build that opens from disk
+- [x] shadcn/ui base components rebuilt on Radix with our tokens, defaults stripped (`src/components/ui`)
+- [x] Buttons, inputs, input addons, fields, selects, checkbox, radio, switch
+- [x] Tables (sortable, selected, cancelled rows), drawers, dialogs, popover, tooltip, menu, tabs, tags, keycaps, toasts
+- [x] Domain: logo, route line (3 sizes), itinerary timeline, deck map (keyboard), bed meter, stats, money tween
+- [x] Empty, loading, error, locked states and error summary
+- [x] Living style guide at `#/design-system`, checked at 1440, no console errors
+- [ ] Moved to the phase that first needs them: date-time picker and stepper (Phase 7), passenger combobox and occupancy drag (Phase 8)
+- [ ] **Review gate**
+
+## Phase 4: Public
+- [ ] Landing page (all sections, expressive motion)
+- [ ] Login
+- [ ] Forced password change
+- [ ] Forgot password message
+- [ ] **Review gate**
+
+## Phase 5: App shell
+- [ ] Sidebar per role, top bar, account menu
+- [ ] Role switcher (mockup control)
+- [ ] 403 and 404 pages
+- [ ] **Review gate**
+
+## Phase 6: Admin console
+- [ ] Admin dashboard
+- [ ] Staff accounts (list, create, edit role, deactivate)
+- [ ] Passenger account provisioning
+- [ ] Catalogs: ports, stateroom types, entertainment, packages
+- [ ] Ships list
+- [ ] Ship builder: cabins deck editor, entertainment units, restaurants, default layout, locked state
+- [ ] **Review gate**
+
+## Phase 7: Trip planner
+- [ ] Trips list with derived fields and status
+- [ ] Trip editor with itinerary timeline and overlap validation
+- [ ] Cabin pricing deck map, bulk pricing, location-order warning
+- [ ] Trip cancellation flow
+- [ ] **Review gate**
+
+## Phase 8: Booking desk
+- [ ] Booking dashboard (operations metrics only)
+- [ ] Passenger search and create, duplicate match
+- [ ] New booking wizard (all 9 steps)
+- [ ] Group workspace tabs
+- [ ] Occupancy drag and drop with keyboard alternative
+- [ ] Package sales with age guard
+- [ ] Entertainment reservations
+- [ ] Payments and refunds
+- [ ] Check-in with fee override
+- [ ] Printable statement
+- [ ] Group and cabin cancellation flows
+- [ ] **Review gate**
+
+## Phase 9: Passenger portal
+- [ ] My voyage with trip switcher and countdown
+- [ ] My cabin
+- [ ] Packages and venue access, restaurant directory
+- [ ] Entertainment reservations
+- [ ] Payments and statement
+- [ ] Profile, email change warning, change password
+- [ ] **Review gate**
+
+## Phase 10: Polish
+- [ ] Nine-pass review (`design.md` section 9) on every screen
+- [ ] Hallmark `sloplint` clean on every built page
+- [ ] Motion pass (landing: parallax, voyage pin, reveals, stateroom strip; portal: light; app: state only; reduced-motion; 60fps check)
+- [ ] Accessibility pass (contrast, focus, keyboard)
+- [ ] Empty, loading, error states on every screen
+- [ ] Visual QA at 1280, 1440, 1920 px
+- [ ] **Review gate**
+
+## Phase 11: Packaging
+- [ ] Production build to `dist/`
+- [ ] `docs/screen-index.html`
+- [ ] `docs/db-assumptions.md`
+- [ ] README (run, navigate, roles)
+- [ ] Zip and deliver
+- [ ] **Final review**

@@ -1,0 +1,117 @@
+# CARE Cruise: Direction
+
+The creative brief. It decides **why** things look the way they do. `design.md` holds the exact values. When the two disagree, fix `design.md` to match this file, or change this file on purpose.
+
+**Status:** Draft v1, awaiting approval.
+**Built from:** our locked decisions in `plan.md`, plus practices taken from four references (credited at the end).
+
+---
+
+## 1. The five lines
+
+| Line | Answer |
+|---|---|
+| **Product** | A booking system that lets cruise staff plan voyages, sell cabins and manage guest groups, and lets passengers see their whole voyage in one place. |
+| **Character** | Composed, exact, quietly warm. |
+| **World** | The chart room and the deck plan: nautical charts, plotted routes, cabin grids, brass instruments, harbor light at dawn. |
+| **Moments** | (1) The plotted route of a voyage, drawn like a line on a sea chart. (2) The deck map, where every cabin shows its location and status. |
+| **Signature** | **The route line.** A thin plotted line with port marks and night counts. It belongs to the product because every trip *is* an ordered list of port calls (`AK_TRIP_SEGMENT`). It appears wherever a voyage is shown, and nowhere else. |
+
+Banned words for describing this product: clean, modern, sleek, minimal, premium, seamless, luxury experience. If a line of copy or a design choice can only be defended with one of those words, it is not specific enough.
+
+---
+
+## 2. How the direction plays per surface
+
+The world stays the same everywhere. How loud it gets changes with how long people stay on the screen.
+
+| Surface | Who / how long | Posture | What carries the richness |
+|---|---|---|---|
+| **Landing page** | Visitors, a few minutes | **Committed.** Deep navy carries 30 to 60% of the surface. Brass is the single accent. | The hero route chart and one scroll sequence along an itinerary. |
+| **Passenger portal** | Guests, short visits | **Restrained, warm.** Harbor-white ground, navy ink, brass accent used rarely. | The voyage route and the trip countdown. |
+| **Staff app** (admin, planner, booking desk) | Employees, hours per day | **Restrained, neutral.** Near-grey ground tinted very slightly cool, navy for primary actions, one functional accent (sea blue) for selection and focus. No brass in the chrome. | The deck map and the itinerary timeline. Everything else stays quiet. |
+
+Rule from unslop: **the chrome is quiet, the content is rich.** Sidebars, buttons, borders and labels never carry color or effects. Color and detail go into the moments only.
+
+---
+
+## 3. Where we are steering away from the obvious
+
+Our approved direction (navy, brass, ivory, serif) sits close to a look that every AI model reaches for: cream paper, a high-contrast serif, and a warm clay accent. To keep it ours:
+
+- **No cream or beige paper.** The light ground is a cool harbor white, tinted toward the sea, not toward parchment.
+- **Navy is a field, not just ink.** The landing page uses navy as a real surface, which most templated "luxury" pages never do.
+- **Brass is a signal, not decoration.** It marks the one action, the selected cabin, the current port. It never fills a background, a gradient or a border.
+- **The serif is chosen for the chart room**, not for "elegance". A sturdy roman serif with good figures, not a fashion-magazine Didone. It appears in large headlines only.
+- **No "luxury" props:** no gold foil, no script fonts, no wave or anchor clipart, no compass-rose ornaments, no paper grain.
+
+Template test for every screen: replace "CARE Cruise" with another cruise line's name. If the screen still fits, push harder on the route line, the real ports, the real cabin data and the copy.
+
+---
+
+## 4. Voice
+
+Write the way an experienced booking agent talks across a counter: specific, calm, helpful, never selling.
+
+- Headlines name a real thing: a port, a ship, a number of nights, a cabin. Example: *Seven nights, Miami to Cozumel and back*. Not *Your dream vacation awaits*.
+- Staff screens name the context, not the person. *Trip: Caribbean Loop, March 2027*. Not *Welcome back, Krishan!*
+- No exclamation marks. No hype words (unlock, seamless, supercharge, magic, journey, elevate, curated).
+- No invented proof. No testimonials, review stars, "50,000 happy guests" or partner logos unless they are real and given to us. Missing facts appear as clearly marked fill-in slots.
+- Errors say what happened and what to do: *This cabin sleeps 2 guests aged 5 or over. Move one guest to another cabin or book a larger cabin.*
+- Sentence case everywhere. No tracked uppercase labels, no eyebrow labels above headings.
+- No em or en dashes in interface copy.
+
+---
+
+## 5. Imagery
+
+- **Show the product, not a mood board.** The landing hero shows a real-looking voyage: the route chart, built in code from sample data. Product previews (a portal card, a deck-map slice) prove what the copy says.
+- **Photography only where the subject is physical:** ships, ports, cabins, dining. These go in clearly sized slots with a stand-in until real photos are supplied. At most one photo-led section in a row, and photos take no more than a third of the page below the hero.
+- **Hero parallax layers** are photographic (a horizon plate, a sea plate, a cut-out ship photo) in sized slots, with flat tonal stand-ins in the mockup until real photos arrive. The route chart on the front layer is built in code.
+- **No drawn illustrations, blobs, orbs, glowing grids, 3D renders or stock "happy couple on deck" scenes.**
+- **Inside the app, no decorative images at all.** Empty states use one line of text and one action, or a small line icon.
+
+---
+
+## 6. Motion character
+
+**Landing: expressive, cinematic, scroll-driven. Portal: gently alive. Staff app: calm.** On the landing page, motion tells the story of a voyage: you scroll, the ship sails. Everywhere, motion has a job; nothing moves just to fill space.
+
+**Parallax is a deliberate exception** to the Hallmark and unslop rules (decided 7 Dec 2026). It is kept honest by tying every layer to the voyage idea and by the guardrails in `design.md` section 4.2.
+
+| Surface | What moves |
+|---|---|
+| **Landing** | (1) **Hero parallax:** three depth layers (sky and horizon, sea, ship silhouette) moving at different scroll speeds, with the headline and the route chart on the front layer. The route line plots itself on load. (2) **Voyage scroll:** a pinned section where scrolling sails the ship along the itinerary; each port call slides in, the route advances, the night counter ticks. (3) **Section reveals:** each section rises in with a short stagger as it enters. (4) **Depth on imagery:** photo slots (ships, cabins, dining) drift slightly slower than the page. (5) **Stateroom scroll:** a horizontal, scroll-linked strip of the seven stateroom types. (6) A slow, pausable port-name marquee in the footer band. Smooth scrolling on the landing page only. |
+| **Portal** | A fade-and-rise on load, the route line drawing in, the countdown ticking, light parallax on the voyage header image. |
+| **Staff app** | State changes only: drawers, menus, toasts, rows entering and leaving, guests moving between cabins, the bed meter filling, totals updating. 120 to 220ms. No load or scroll animations. |
+
+Still out on every surface: custom cursors, cursor trails, glows, sparkles, pulsing dots, bouncy springs on controls, WebGL backgrounds, text scramble or glitch effects.
+
+---
+
+## 7. Logo direction
+
+- Horizontal lockup: mark on the left, wordmark on the right.
+- **Mark (chosen 7 Dec 2026): Cradle.** A three-deck cruise ship held in a curve that is both a wave and cupped hands; the center porthole is a heart. One flat color. A simplified version (no portholes, heavier strokes) is used at favicon sizes. Files and usage rules in `brand/logo/README.md`.
+- **Wordmark:** "CARE" in Castoro with +0.03em tracking, "Cruise" smaller in Hanken Grotesk Medium. Text is outlined in all logo files.
+- No gradient, no glow, no sparkle, no rounded app-icon tile.
+- Versions: navy on light, white on navy, brass on navy (landing only), mark-only favicon.
+
+---
+
+## 8. What success looks like
+
+- Someone fluent in booking software trusts the staff app at once. It feels like a sharp tool, not a demo.
+- A passenger can find their cabin, their packages and what they owe in under ten seconds.
+- The landing page could not belong to any other cruise line, because it shows CARE's real ports, ships and cabin types.
+- Nothing on any screen reads as machine-made: no glows, no purple gradients, no emoji, no uppercase tracked labels, no fake stats.
+
+---
+
+## 9. References and credit
+
+- **Hallmark** (Nutlope/hallmark): the fixed rules ("the Floor"), the list of looks every model defaults to, app-screen rules, the type, color, motion and copy limits, the single scroll-pattern rule.
+- **unslop** (heydamir/unslop, by Damir Sokolovsky, CC BY 4.0): the five-line direction, quiet chrome with rich moments, the nine-pass review order, the signs-of-slop audit, starter token values.
+- **Astryx** (meta/astryx): system structure. Foundations, components and patterns as three layers; theming through CSS custom properties; consistent prop names; one guide that serves humans and AI.
+- **21st MCP** (21st-dev/magic-mcp): optional source of React + Tailwind component starting points, always re-styled to our tokens.
+- **Component and motion libraries:** shadcn/ui (foundation), Origin UI (patterns), Motion (animation engine), Magic UI (two pieces). Evaluation and reasons for skipping TailGrids, React Bits and Eldora UI are in `design.md` section 8.1.

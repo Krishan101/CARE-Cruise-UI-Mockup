@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CARE Cruise, Phase 1 foundations review</title>
+<meta name="description" content="Color tokens, type pairings and logo concepts for the CARE Cruise UI mockup, for review.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/castoro/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gloock/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/besley/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/hanken-grotesk/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/figtree/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/onest/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono/index.css">
+<style>
+:root{
+  --paper:oklch(98.6% 0.003 250);--paper-2:oklch(96.6% 0.005 250);--paper-3:oklch(93.8% 0.007 250);--surface:#fff;
+  --harbor:oklch(97.6% 0.008 232);--ink:oklch(21% 0.025 258);--ink-2:oklch(42% 0.02 258);--muted:oklch(51% 0.016 258);
+  --rule:oklch(21% 0.025 258 / .09);--rule-strong:oklch(21% 0.025 258 / .48);
+  --navy-900:oklch(22% 0.055 258);--navy-800:oklch(28% 0.065 258);--navy-700:oklch(35% 0.08 258);
+  --brass:oklch(74% 0.105 78);--brass-ink:oklch(49% 0.09 70);--sea:oklch(50% 0.11 238);--focus:oklch(56% 0.17 242);
+  --success:oklch(49% 0.12 155);--success-soft:oklch(95% 0.03 155);--danger:oklch(54% 0.17 25);--danger-soft:oklch(96% 0.025 25);
+  --loc-forward:oklch(91% 0.035 228);--loc-after:oklch(80% 0.065 230);--loc-left:oklch(66% 0.09 234);--loc-right:oklch(51% 0.10 240);
+  --font-display:"Castoro",ui-serif,Georgia,serif;--font-sans:"Hanken Grotesk Variable",ui-sans-serif,system-ui,sans-serif;--font-mono:"JetBrains Mono Variable",ui-monospace,monospace;
+  --r-xs:4px;--r-sm:8px;--r-md:12px;--r-lg:16px;
+  --shadow-card:0 1px 2px oklch(21% 0.025 258 / .06);--shadow-overlay:0 12px 32px oklch(21% 0.025 258 / .14);
+  --ease-out:cubic-bezier(.22,1,.36,1);--ease-in:cubic-bezier(.55,0,1,.45);--ease-in-out:cubic-bezier(.65,0,.35,1);
+  --dur-micro:120ms;--dur-short:220ms;--dur-long:420ms;
+}
+*{box-sizing:border-box}
+html,body{overflow-x:clip;margin:0}
+body{font-family:var(--font-sans);color:var(--ink);background:var(--harbor);font-size:15px;line-height:1.55;font-synthesis:none;-webkit-font-smoothing:antialiased}
+h1,h2,h3{text-wrap:balance;font-weight:500;margin:0}
+p{text-wrap:pretty;margin:0}
+.mono{font-family:var(--font-mono);font-size:.92em}
+.r{text-align:right}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 40px}
+
+/* Header */
+.top{background:var(--navy-900);color:var(--harbor)}
+.top .wrap{padding-top:56px;padding-bottom:56px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:64px;align-items:end}
+.top h1{font-family:var(--font-display);font-weight:400;font-size:56px;line-height:1.04;letter-spacing:-.025em}
+.top .sub{color:oklch(85% 0.02 250);font-size:17px;margin-top:16px;max-width:34rem}
+.decide{list-style:none;margin:0;padding:0;border-top:1px solid oklch(100% 0 0 / .14)}
+.decide li{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid oklch(100% 0 0 / .14);font-size:15px}
+.decide li b{font-weight:500;color:#fff}
+.decide .n{font-family:var(--font-mono);color:var(--brass);font-size:13px;padding-top:2px}
+.decide span.d{color:oklch(82% 0.02 250)}
+
+section{padding:96px 0 32px}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:end;margin-bottom:40px}
+.sec-head h2{font-family:var(--font-display);font-weight:400;font-size:39px;line-height:1.12;letter-spacing:-.02em}
+.sec-head p{color:var(--ink-2);font-size:16px;max-width:36rem}
+
+/* Logos */
+.concepts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.concept h3{font-size:17px}
+.concept .idea{color:var(--ink-2);font-size:14px;margin:6px 0 16px;min-height:4.7em}
+.logo-stage{border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;padding:36px 20px;margin-bottom:12px;position:relative}
+.logo-stage.light{background:var(--surface);box-shadow:0 0 0 1px var(--rule)}
+.logo-stage.navy{background:var(--navy-900)}
+.logo-row{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px}
+.logo-stage.sm{padding:28px 12px 34px;margin:0}
+.cap{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:var(--muted)}
+.cap.rev{color:oklch(80% 0.02 250)}
+.lockup{display:inline-flex;align-items:center;gap:12px;color:var(--navy-900);--knock:var(--surface)}
+.lockup .mark{width:44px;height:44px;flex-shrink:0}
+.lockup .wm{display:inline-flex;align-items:baseline;gap:8px;white-space:nowrap}
+.wm-care{font-family:var(--font-display);font-size:34px;line-height:1;letter-spacing:.03em}
+.wm-cruise{font-family:var(--font-sans);font-weight:500;font-size:19px;line-height:1;color:var(--ink-2)}
+.lockup.rev{color:var(--harbor);--knock:var(--navy-900)}
+.lockup.rev .wm-cruise{color:oklch(85% 0.02 250)}
+.lockup.rev .mark{color:var(--brass)}
+.lockup.nav .mark{width:28px;height:28px}
+.lockup.nav{gap:8px}
+.lockup.nav .wm-care{font-size:21px}
+.lockup.nav .wm-cruise{font-size:13px}
+.icons{gap:14px;align-items:center}
+.fav{display:inline-flex;color:var(--navy-900);--knock:var(--surface)}
+.fav.f32 .mark{width:32px;height:32px}
+.fav.f16 .mark{width:16px;height:16px}
+.fav.brassmark{color:var(--brass);--knock:var(--navy-900)}
+
+/* Type */
+.pairs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.pair{background:var(--surface);border-radius:var(--r-lg);box-shadow:0 0 0 1px var(--rule);overflow:hidden;display:flex;flex-direction:column}
+.pair.rec{box-shadow:0 0 0 2px var(--navy-700)}
+.pair-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--rule)}
+.pair-head h3{font-size:15px}
+.tag{font-size:12px;font-weight:500;background:var(--navy-700);color:#fff;padding:3px 10px;border-radius:999px}
+.spec-hero{background:var(--navy-900);color:var(--harbor);padding:28px 20px 24px}
+.spec-display{font-family:var(--d);font-size:38px;line-height:1.04;letter-spacing:-.025em}
+.spec-lead{font-family:var(--u);font-size:15px;color:oklch(85% 0.02 250);margin-top:14px}
+.spec-figs{display:flex;gap:16px;margin-top:16px;font-family:var(--u);font-variant-numeric:tabular-nums;color:var(--brass);font-size:14px;font-weight:500}
+.spec-app{padding:20px;font-family:var(--u);font-size:14px}
+.spec-title{font-size:16px;font-weight:500;margin-bottom:10px}
+.spec-app table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.spec-app th{font-weight:500;font-size:12px;color:var(--muted);text-align:left;padding:6px 6px;border-bottom:1px solid var(--rule)}
+.spec-app td{white-space:nowrap;padding:8px 6px;border-bottom:1px solid var(--rule)}
+.spec-app td.mono{font-family:var(--font-mono);font-size:13px}
+.spec-help{margin-top:12px;color:var(--danger);font-size:13px}
+.why{padding:0 20px 20px;color:var(--ink-2);font-size:14px;margin-top:auto}
+
+/* Palette */
+.sw-group{margin-bottom:32px}
+.sw-group h3{font-size:15px;margin-bottom:12px}
+.sw-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:16px}
+.chip{height:72px;border-radius:var(--r-sm);box-shadow:inset 0 0 0 1px var(--rule);display:flex;align-items:flex-end;padding:8px 10px;font-family:var(--font-display);font-size:20px}
+.sw-name{font-size:13px;font-weight:500;margin-top:8px}
+.sw-val{font-size:11.5px;color:var(--muted)}
+
+.contrast{width:100%;border-collapse:collapse;background:var(--surface);border-radius:var(--r-md);overflow:hidden;box-shadow:0 0 0 1px var(--rule);font-size:14px;font-variant-numeric:tabular-nums}
+.contrast th{font-weight:500;font-size:12.5px;color:var(--muted);text-align:left;padding:10px 16px;background:var(--paper-2)}
+.contrast td{padding:9px 16px;border-top:1px solid var(--rule)}
+.ok{color:var(--success);font-weight:500}.bad{color:var(--danger);font-weight:500}
+
+/* Deck map */
+.deck{background:var(--surface);border-radius:var(--r-lg);box-shadow:0 0 0 1px var(--rule);padding:24px}
+.deck-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
+.deck-top h3{font-size:16px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.band{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:12px;padding:6px 0}
+.band-label{font-size:13px;color:var(--muted)}
+.cells{display:flex;gap:6px;flex-wrap:wrap}
+.cell{width:56px;height:36px;border-radius:var(--r-xs);border:0;font:500 12.5px var(--font-mono);color:var(--ink);cursor:pointer;
+  transition:box-shadow var(--dur-short) var(--ease-out),transform var(--dur-micro) var(--ease-out)}
+.cell:hover{box-shadow:0 0 0 2px var(--ink-2)}
+.cell:active{transform:translateY(1px)}
+.loc-forward{background:var(--loc-forward)}.loc-after{background:var(--loc-after)}.loc-left{background:var(--loc-left)}.loc-right{background:var(--loc-right);color:#fff}
+.cell.sel{background:var(--navy-700);color:#fff;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--focus)}
+.cell.booked{background:repeating-linear-gradient(135deg,var(--paper-3) 0 4px,var(--paper-2) 4px 8px);color:var(--muted);cursor:not-allowed}
+.cell.unpriced{background:var(--surface);box-shadow:inset 0 0 0 1px var(--rule-strong);color:var(--muted);outline-offset:2px;border:1px dashed var(--rule-strong);box-shadow:none}
+
+/* Tokens */
+.tok-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.tok{background:var(--surface);border-radius:var(--r-lg);box-shadow:0 0 0 1px var(--rule);padding:24px}
+.tok h3{font-size:15px;margin-bottom:16px}
+.space-row{display:grid;grid-template-columns:40px 1fr;align-items:center;gap:12px;font-size:12.5px;color:var(--muted);margin:5px 0}
+.space-row i{display:block;height:10px;background:var(--sea);border-radius:2px}
+.radius-row{display:flex;gap:14px;align-items:end}
+.radius-row .rbox{width:64px;height:64px;background:var(--paper-3);box-shadow:inset 0 0 0 1px var(--rule-strong)}
+.radius-row span{display:block;font-size:12.5px;color:var(--muted);margin-top:6px;text-align:center}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{font:500 14px var(--font-sans);height:36px;padding:0 16px;border-radius:var(--r-sm);border:1px solid transparent;cursor:pointer;
+  transition:background-color var(--dur-short) var(--ease-out),transform var(--dur-micro) var(--ease-out)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--navy-700);color:#fff}.btn.primary:hover{background:var(--navy-800)}
+.btn.secondary{background:var(--surface);color:var(--ink);border-color:var(--rule-strong)}.btn.secondary:hover{background:var(--paper-2)}
+.btn.ghost{background:transparent;color:var(--ink-2)}.btn.ghost:hover{background:var(--paper-2)}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.motion-demo{display:grid;gap:10px}
+.track{height:28px;background:var(--paper-2);border-radius:var(--r-xs);position:relative;font-size:12px;color:var(--muted);display:flex;align-items:center;padding-left:10px}
+.track b{position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:4px;background:var(--sea)}
+.motion-demo.go .track b{transform:translateX(calc(var(--w) - 28px))}
+.track b{transition:transform var(--d) var(--e)}
+.input{font:400 14px var(--font-sans);height:36px;width:100%;padding:0 12px;border-radius:var(--r-sm);border:1px solid var(--rule-strong);background:var(--surface);color:var(--ink)}
+.input:focus-visible{outline:2px solid var(--focus);outline-offset:-1px}
+label.l{display:block;font-size:13px;font-weight:500;margin:16px 0 6px}
+.helper{font-size:12.5px;color:var(--muted);margin-top:6px}
+
+footer{padding:64px 0 80px;color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>Phase 1 foundations</h1>
+      <p class="sub">Color, type and logo for the CARE Cruise mockup. Everything here becomes tokens the rest of the build uses.</p>
+    </div>
+    <ol class="decide">
+      <li><span class="n">01</span><span><b>Pick a logo concept.</b> <span class="d">A, B or C, or a mix.</span></span></li>
+      <li><span class="n">02</span><span><b>Confirm the type pairing.</b> <span class="d">Recommended: Castoro and Hanken Grotesk.</span></span></li>
+      <li><span class="n">03</span><span><b>Approve the palette.</b> <span class="d">All contrast checks pass.</span></span></li>
+    </ol>
+  </div>
+</header>
+
+<main>
+<section id="logo">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Three marks, one ship, one idea of care</h2>
+      <p>Each mark is one flat color, works at 16 px and sits left of the wordmark. The wordmark uses the display serif for CARE and the UI face for Cruise. Final files get outlined text once a concept is chosen.</p>
+    </div>
+    <div class="concepts">
+<article class="concept">
+  <h3>A: Heart hull</h3>
+  <p class="idea">Seen head on, a ship's hull narrows to a point, just like a heart. Portholes and a deck line turn the heart into a ship riding a wave.</p>
+  <div class="logo-stage light"><div class="lockup lg"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <path d="M32 53 L11.5 32.5 C5 26 5.5 15.5 13.5 12.3 C20 9.7 27 12 32 18.5 C37 12 44 9.7 50.5 12.3 C58.5 15.5 59 26 52.5 32.5 Z"/>
+  <g fill="var(--knock, #fff)">
+    <rect x="9" y="23" width="46" height="2.2" rx="1.1"/>
+    <circle cx="21" cy="31" r="2.3"/><circle cx="28" cy="31" r="2.3"/><circle cx="36" cy="31" r="2.3"/><circle cx="43" cy="31" r="2.3"/>
+  </g>
+  <path d="M10 59 c4 -3 8 -3 11 0 s8 3 11 0 s8 -3 11 0 s8 3 11 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+</svg>
+<span class="wm"><span class="wm-care">CARE</span><span class="wm-cruise">Cruise</span></span></div></div>
+  <div class="logo-stage navy"><div class="lockup lg rev"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <path d="M32 53 L11.5 32.5 C5 26 5.5 15.5 13.5 12.3 C20 9.7 27 12 32 18.5 C37 12 44 9.7 50.5 12.3 C58.5 15.5 59 26 52.5 32.5 Z"/>
+  <g fill="var(--knock, #fff)">
+    <rect x="9" y="23" width="46" height="2.2" rx="1.1"/>
+    <circle cx="21" cy="31" r="2.3"/><circle cx="28" cy="31" r="2.3"/><circle cx="36" cy="31" r="2.3"/><circle cx="43" cy="31" r="2.3"/>
+  </g>
+  <path d="M10 59 c4 -3 8 -3 11 0 s8 3 11 0 s8 -3 11 0 s8 3 11 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+</svg>
+<span class="wm"><span class="wm-care">CARE</span><span class="wm-cruise">Cruise</span></span></div></div>
+  <div class="logo-row">
+    <div class="logo-stage light sm"><div class="lockup nav"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <path d="M32 53 L11.5 32.5 C5 26 5.5 15.5 13.5 12.3 C20 9.7 27 12 32 18.5 C37 12 44 9.7 50.5 12.3 C58.5 15.5 59 26 52.5 32.5 Z"/>
+  <g fill="var(--knock, #fff)">
+    <rect x="9" y="23" width="46" height="2.2" rx="1.1"/>
+    <circle cx="21" cy="31" r="2.3"/><circle cx="28" cy="31" r="2.3"/><circle cx="36" cy="31" r="2.3"/><circle cx="43" cy="31" r="2.3"/>
+  </g>
+  <path d="M10 59 c4 -3 8 -3 11 0 s8 3 11 0 s8 -3 11 0 s8 3 11 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+</svg>
+<span class="wm"><span class="wm-care">CARE</span><span class="wm-cruise">Cruise</span></span></div><span class="cap">Nav size</span></div>
+    <div class="logo-stage light sm icons"><span class="fav f32"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <path d="M32 53 L11.5 32.5 C5 26 5.5 15.5 13.5 12.3 C20 9.7 27 12 32 18.5 C37 12 44 9.7 50.5 12.3 C58.5 15.5 59 26 52.5 32.5 Z"/>
+  <g fill="var(--knock, #fff)">
+    <rect x="9" y="23" width="46" height="2.2" rx="1.1"/>
+    <circle cx="21" cy="31" r="2.3"/><circle cx="28" cy="31" r="2.3"/><circle cx="36" cy="31" r="2.3"/><circle cx="43" cy="31" r="2.3"/>
+  </g>
+  <path d="M10 59 c4 -3 8 -3 11 0 s8 3 11 0 s8 -3 11 0 s8 3 11 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+</svg>
+</span><span class="fav f16"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <path d="M32 53 L11.5 32.5 C5 26 5.5 15.5 13.5 12.3 C20 9.7 27 12 32 18.5 C37 12 44 9.7 50.5 12.3 C58.5 15.5 59 26 52.5 32.5 Z"/>
+  <g fill="var(--knock, #fff)">
+    <rect x="9" y="23" width="46" height="2.2" rx="1.1"/>
+    <circle cx="21" cy="31" r="2.3"/><circle cx="28" cy="31" r="2.3"/><circle cx="36" cy="31" r="2.3"/><circle cx="43" cy="31" r="2.3"/>
+  </g>
+  <path d="M10 59 c4 -3 8 -3 11 0 s8 3 11 0 s8 -3 11 0 s8 3 11 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+</svg>
+</span><span class="cap">32 and 16 px</span></div>
+    <div class="logo-stage navy sm icons"><span class="fav f32 brassmark"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <path d="M32 53 L11.5 32.5 C5 26 5.5 15.5 13.5 12.3 C20 9.7 27 12 32 18.5 C37 12 44 9.7 50.5 12.3 C58.5 15.5 59 26 52.5 32.5 Z"/>
+  <g fill="var(--knock, #fff)">
+    <rect x="9" y="23" width="46" height="2.2" rx="1.1"/>
+    <circle cx="21" cy="31" r="2.3"/><circle cx="28" cy="31" r="2.3"/><circle cx="36" cy="31" r="2.3"/><circle cx="43" cy="31" r="2.3"/>
+  </g>
+  <path d="M10 59 c4 -3 8 -3 11 0 s8 3 11 0 s8 -3 11 0 s8 3 11 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+</svg>
+</span><span class="cap rev">Brass on navy</span></div>
+  </div>
+</article>
+<article class="concept">
+  <h3>B: Cradle</h3>
+  <p class="idea">A three-deck cruise ship held in a curve that is both a wave and a pair of cupped hands. Care as being carried.</p>
+  <div class="logo-stage light"><div class="lockup lg"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <path d="M33 12 h6.5 l-1.8 10.5 h-6.2 z"/>
+  <path d="M19 22 h26 l2 7 H17 z"/>
+  <path d="M13 30 h40 l3 7 H10 z"/>
+  <path d="M7 38 h52 l-6.5 9.5 H13.5 z"/>
+  <g fill="var(--knock, #fff)"><circle cx="20" cy="42.5" r="1.7"/><circle cx="27" cy="42.5" r="1.7"/><circle cx="34" cy="42.5" r="1.7"/><circle cx="41" cy="42.5" r="1.7"/></g>
+  <path d="M4 46 C8 58 22 60 32 60 S56 58 60 46" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+</svg>
+<span class="wm"><span class="wm-care">CARE</span><span class="wm-cruise">Cruise</span></span></div></div>
+  <div class="logo-stage navy"><div class="lockup lg rev"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <path d="M33 12 h6.5 l-1.8 10.5 h-6.2 z"/>
+  <path d="M19 22 h26 l2 7 H17 z"/>
+  <path d="M13 30 h40 l3 7 H10 z"/>
+  <path d="M7 38 h52 l-6.5 9.5 H13.5 z"/>
+  <g fill="var(--knock, #fff)"><circle cx="20" cy="42.5" r="1.7"/><circle cx="27" cy="42.5" r="1.7"/><circle cx="34" cy="42.5" r="1.7"/><circle cx="41" cy="42.5" r="1.7"/></g>
+  <path d="M4 46 C8 58 22 60 32 60 S56 58 60 46" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+</svg>
+<span class="wm"><span class="wm-care">CARE</span><span class="wm-cruise">Cruise</span></span></div></div>
+  <div class="logo-row">
+    <div class="logo-stage light sm"><div class="lockup nav"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <path d="M33 12 h6.5 l-1.8 10.5 h-6.2 z"/>
+  <path d="M19 22 h26 l2 7 H17 z"/>
+  <path d="M13 30 h40 l3 7 H10 z"/>
+  <path d="M7 38 h52 l-6.5 9.5 H13.5 z"/>
+  <g fill="var(--knock, #fff)"><circle cx="20" cy="42.5" r="1.7"/><circle cx="27" cy="42.5" r="1.7"/><circle cx="34" cy="42.5" r="1.7"/><circle cx="41" cy="42.5" r="1.7"/></g>
+  <path d="M4 46 C8 58 22 60 32 60 S56 58 60 46" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+</svg>
+<span class="wm"><span class="wm-care">CARE</span><span class="wm-cruise">Cruise</span></span></div><span class="cap">Nav size</span></div>
+    <div class="logo-stage light sm icons"><span class="fav f32"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <path d="M33 12 h6.5 l-1.8 10.5 h-6.2 z"/>
+  <path d="M19 22 h26 l2 7 H17 z"/>
+  <path d="M13 30 h40 l3 7 H10 z"/>
+  <path d="M7 38 h52 l-6.5 9.5 H13.5 z"/>
+  <g fill="var(--knock, #fff)"><circle cx="20" cy="42.5" r="1.7"/><circle cx="27" cy="42.5" r="1.7"/><circle cx="34" cy="42.5" r="1.7"/><circle cx="41" cy="42.5" r="1.7"/></g>
+  <path d="M4 46 C8 58 22 60 32 60 S56 58 60 46" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+</svg>
+</span><span class="fav f16"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <path d="M33 12 h6.5 l-1.8 10.5 h-6.2 z"/>
+  <path d="M19 22 h26 l2 7 H17 z"/>
+  <path d="M13 30 h40 l3 7 H10 z"/>
+  <path d="M7 38 h52 l-6.5 9.5 H13.5 z"/>
+  <g fill="var(--knock, #fff)"><circle cx="20" cy="42.5" r="1.7"/><circle cx="27" cy="42.5" r="1.7"/><circle cx="34" cy="42.5" r="1.7"/><circle cx="41" cy="42.5" r="1.7"/></g>
+  <path d="M4 46 C8 58 22 60 32 60 S56 58 60 46" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+</svg>
+</span><span class="cap">32 and 16 px</span></div>
+    <div class="logo-stage navy sm icons"><span class="fav f32 brassmark"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <path d="M33 12 h6.5 l-1.8 10.5 h-6.2 z"/>
+  <path d="M19 22 h26 l2 7 H17 z"/>
+  <path d="M13 30 h40 l3 7 H10 z"/>
+  <path d="M7 38 h52 l-6.5 9.5 H13.5 z"/>
+  <g fill="var(--knock, #fff)"><circle cx="20" cy="42.5" r="1.7"/><circle cx="27" cy="42.5" r="1.7"/><circle cx="34" cy="42.5" r="1.7"/><circle cx="41" cy="42.5" r="1.7"/></g>
+  <path d="M4 46 C8 58 22 60 32 60 S56 58 60 46" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+</svg>
+</span><span class="cap rev">Brass on navy</span></div>
+  </div>
+</article>
+<article class="concept">
+  <h3>C: Lifebuoy C</h3>
+  <p class="idea">The lifebuoy is the sea's own symbol of care. Opened into a C for CARE, with a heart at its center. Strongest as a small icon.</p>
+  <div class="logo-stage light"><div class="lockup lg"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <path d="M51.6 18.2 A23 23 0 1 0 51.6 45.8" fill="none" stroke="currentColor" stroke-width="11"/>
+  <g stroke="var(--knock, #fff)" stroke-width="2.6">
+    <line x1="32" y1="3" x2="32" y2="15"/><line x1="3" y1="32" x2="15" y2="32"/><line x1="32" y1="49" x2="32" y2="61"/>
+  </g>
+  <path d="M32 41.5 L24.6 34 C22 31.4 22.4 27.2 25.6 26 C28 25.1 30.4 26 32 28.3 C33.6 26 36 25.1 38.4 26 C41.6 27.2 42 31.4 39.4 34 Z"/>
+</svg>
+<span class="wm"><span class="wm-care">CARE</span><span class="wm-cruise">Cruise</span></span></div></div>
+  <div class="logo-stage navy"><div class="lockup lg rev"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <path d="M51.6 18.2 A23 23 0 1 0 51.6 45.8" fill="none" stroke="currentColor" stroke-width="11"/>
+  <g stroke="var(--knock, #fff)" stroke-width="2.6">
+    <line x1="32" y1="3" x2="32" y2="15"/><line x1="3" y1="32" x2="15" y2="32"/><line x1="32" y1="49" x2="32" y2="61"/>
+  </g>
+  <path d="M32 41.5 L24.6 34 C22 31.4 22.4 27.2 25.6 26 C28 25.1 30.4 26 32 28.3 C33.6 26 36 25.1 38.4 26 C41.6 27.2 42 31.4 39.4 34 Z"/>
+</svg>
+<span class="wm"><span class="wm-care">CARE</span><span class="wm-cruise">Cruise</span></span></div></div>
+  <div class="logo-row">
+    <div class="logo-stage light sm"><div class="lockup nav"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <path d="M51.6 18.2 A23 23 0 1 0 51.6 45.8" fill="none" stroke="currentColor" stroke-width="11"/>
+  <g stroke="var(--knock, #fff)" stroke-width="2.6">
+    <line x1="32" y1="3" x2="32" y2="15"/><line x1="3" y1="32" x2="15" y2="32"/><line x1="32" y1="49" x2="32" y2="61"/>
+  </g>
+  <path d="M32 41.5 L24.6 34 C22 31.4 22.4 27.2 25.6 26 C28 25.1 30.4 26 32 28.3 C33.6 26 36 25.1 38.4 26 C41.6 27.2 42 31.4 39.4 34 Z"/>
+</svg>
+<span class="wm"><span class="wm-care">CARE</span><span class="wm-cruise">Cruise</span></span></div><span class="cap">Nav size</span></div>
+    <div class="logo-stage light sm icons"><span class="fav f32"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <path d="M51.6 18.2 A23 23 0 1 0 51.6 45.8" fill="none" stroke="currentColor" stroke-width="11"/>
+  <g stroke="var(--knock, #fff)" stroke-width="2.6">
+    <line x1="32" y1="3" x2="32" y2="15"/><line x1="3" y1="32" x2="15" y2="32"/><line x1="32" y1="49" x2="32" y2="61"/>
+  </g>
+  <path d="M32 41.5 L24.6 34 C22 31.4 22.4 27.2 25.6 26 C28 25.1 30.4 26 32 28.3 C33.6 26 36 25.1 38.4 26 C41.6 27.2 42 31.4 39.4 34 Z"/>
+</svg>
+</span><span class="fav f16"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <path d="M51.6 18.2 A23 23 0 1 0 51.6 45.8" fill="none" stroke="currentColor" stroke-width="11"/>
+  <g stroke="var(--knock, #fff)" stroke-width="2.6">
+    <line x1="32" y1="3" x2="32" y2="15"/><line x1="3" y1="32" x2="15" y2="32"/><line x1="32" y1="49" x2="32" y2="61"/>
+  </g>
+  <path d="M32 41.5 L24.6 34 C22 31.4 22.4 27.2 25.6 26 C28 25.1 30.4 26 32 28.3 C33.6 26 36 25.1 38.4 26 C41.6 27.2 42 31.4 39.4 34 Z"/>
+</svg>
+</span><span class="cap">32 and 16 px</span></div>
+    <div class="logo-stage navy sm icons"><span class="fav f32 brassmark"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <path d="M51.6 18.2 A23 23 0 1 0 51.6 45.8" fill="none" stroke="currentColor" stroke-width="11"/>
+  <g stroke="var(--knock, #fff)" stroke-width="2.6">
+    <line x1="32" y1="3" x2="32" y2="15"/><line x1="3" y1="32" x2="15" y2="32"/><line x1="32" y1="49" x2="32" y2="61"/>
+  </g>
+  <path d="M32 41.5 L24.6 34 C22 31.4 22.4 27.2 25.6 26 C28 25.1 30.4 26 32 28.3 C33.6 26 36 25.1 38.4 26 C41.6 27.2 42 31.4 39.4 34 Z"/>
+</svg>
+</span><span class="cap rev">Brass on navy</span></div>
+  </div>
+</article></div>
+  </div>
+</section>
+
+<section id="type">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Three pairings, set with real CARE content</h2>
+      <p>Top: the landing and portal voice on navy. Bottom: the same UI face in a dense staff table, with cabin numbers in JetBrains Mono. Sample ports and prices are placeholders until we load your data.</p>
+    </div>
+    <div class="pairs">
+<article class="pair rec" style="--d:'Castoro';--u:'Hanken Grotesk Variable'">
+  <header class="pair-head"><h3>Castoro + Hanken Grotesk</h3><span class="tag">Recommended</span></header>
+  <div class="spec-hero">
+    <p class="spec-display">Eight nights, Miami to Cozumel and back</p>
+    <p class="spec-lead">Six port calls on one ship. Book through a CARE agent, then follow every detail of your voyage online.</p>
+    <div class="spec-figs"><span>$1,240.00</span><span>8 nights</span><span>Deck 9</span></div>
+  </div>
+  <div class="spec-app">
+    <div class="spec-title">Caribbean Loop, March 2027</div>
+    <table>
+      <thead><tr><th>Cabin</th><th>Type</th><th>Location</th><th class="r">Per night</th><th class="r">Guests</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">9142</td><td>Balcony</td><td>Right</td><td class="r">$289.00</td><td class="r">2 of 2</td></tr>
+        <tr><td class="mono">9118</td><td>Oceanview</td><td>Left</td><td class="r">$214.00</td><td class="r">1 of 2</td></tr>
+        <tr><td class="mono">7031</td><td>Studio</td><td>Forward</td><td class="r">$119.00</td><td class="r">0 of 1</td></tr>
+      </tbody>
+    </table>
+    <p class="spec-help">This cabin sleeps 2 guests aged 5 or over. Move one guest or book a larger cabin.</p>
+  </div>
+  <p class="why">A sturdy roman serif with chart-room figures, beside a warm, open grotesk. Calm and exact, never fashion.</p>
+</article>
+<article class="pair " style="--d:'Gloock';--u:'Figtree Variable'">
+  <header class="pair-head"><h3>Gloock + Figtree</h3></header>
+  <div class="spec-hero">
+    <p class="spec-display">Eight nights, Miami to Cozumel and back</p>
+    <p class="spec-lead">Six port calls on one ship. Book through a CARE agent, then follow every detail of your voyage online.</p>
+    <div class="spec-figs"><span>$1,240.00</span><span>8 nights</span><span>Deck 9</span></div>
+  </div>
+  <div class="spec-app">
+    <div class="spec-title">Caribbean Loop, March 2027</div>
+    <table>
+      <thead><tr><th>Cabin</th><th>Type</th><th>Location</th><th class="r">Per night</th><th class="r">Guests</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">9142</td><td>Balcony</td><td>Right</td><td class="r">$289.00</td><td class="r">2 of 2</td></tr>
+        <tr><td class="mono">9118</td><td>Oceanview</td><td>Left</td><td class="r">$214.00</td><td class="r">1 of 2</td></tr>
+        <tr><td class="mono">7031</td><td>Studio</td><td>Forward</td><td class="r">$119.00</td><td class="r">0 of 1</td></tr>
+      </tbody>
+    </table>
+    <p class="spec-help">This cabin sleeps 2 guests aged 5 or over. Move one guest or book a larger cabin.</p>
+  </div>
+  <p class="why">Higher contrast and more drama in the headline. Closer to the luxury look we are steering away from.</p>
+</article>
+<article class="pair " style="--d:'Besley Variable';--u:'Onest Variable'">
+  <header class="pair-head"><h3>Besley + Onest</h3></header>
+  <div class="spec-hero">
+    <p class="spec-display">Eight nights, Miami to Cozumel and back</p>
+    <p class="spec-lead">Six port calls on one ship. Book through a CARE agent, then follow every detail of your voyage online.</p>
+    <div class="spec-figs"><span>$1,240.00</span><span>8 nights</span><span>Deck 9</span></div>
+  </div>
+  <div class="spec-app">
+    <div class="spec-title">Caribbean Loop, March 2027</div>
+    <table>
+      <thead><tr><th>Cabin</th><th>Type</th><th>Location</th><th class="r">Per night</th><th class="r">Guests</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">9142</td><td>Balcony</td><td>Right</td><td class="r">$289.00</td><td class="r">2 of 2</td></tr>
+        <tr><td class="mono">9118</td><td>Oceanview</td><td>Left</td><td class="r">$214.00</td><td class="r">1 of 2</td></tr>
+        <tr><td class="mono">7031</td><td>Studio</td><td>Forward</td><td class="r">$119.00</td><td class="r">0 of 1</td></tr>
+      </tbody>
+    </table>
+    <p class="spec-help">This cabin sleeps 2 guests aged 5 or over. Move one guest or book a larger cabin.</p>
+  </div>
+  <p class="why">A Clarendon-style serif with weight and character, beside a neutral, slightly technical sans.</p>
+</article></div>
+  </div>
+</section>
+
+<section id="color">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Cool harbor neutrals, navy, a little brass</h2>
+      <p>Staff screens live on the paper greys with navy actions and a sea-blue accent. Landing and portal use harbor white and navy fields, with brass as the only warm note.</p>
+    </div>
+    
+<div class="sw-group"><h3>Neutrals</h3><div class="sw-row">
+  <div class="sw"><div class="chip" style="background:oklch(98.6% 0.003 250);color:#111924">Aa</div>
+  <div class="sw-name">paper</div><div class="sw-val mono">#f9fbfc</div><div class="sw-val mono">98.6% 0.003 250</div></div>
+  <div class="sw"><div class="chip" style="background:oklch(96.6% 0.005 250);color:#111924">Aa</div>
+  <div class="sw-name">paper-2</div><div class="sw-val mono">#f1f4f7</div><div class="sw-val mono">96.6% 0.005 250</div></div>
+  <div class="sw"><div class="chip" style="background:oklch(93.8% 0.007 250);color:#111924">Aa</div>
+  <div class="sw-name">paper-3</div><div class="sw-val mono">#e7ebef</div><div class="sw-val mono">93.8% 0.007 250</div></div>
+  <div class="sw"><div class="chip" style="background:oklch(100% 0 0);color:#111924">Aa</div>
+  <div class="sw-name">surface</div><div class="sw-val mono">#ffffff</div><div class="sw-val mono">100% 0 0</div></div>
+  <div class="sw"><div class="chip" style="background:oklch(97.6% 0.008 232);color:#111924">Aa</div>
+  <div class="sw-name">harbor</div><div class="sw-val mono">#f2f8fc</div><div class="sw-val mono">97.6% 0.008 232</div></div>
+  <div class="sw"><div class="chip" style="background:oklch(21% 0.025 258);color:#fff">Aa</div>
+  <div class="sw-name">ink</div><div class="sw-val mono">#111924</div><div class="sw-val mono">21% 0.025 258</div></div>
+  <div class="sw"><div class="chip" style="background:oklch(42% 0.02 258);color:#fff">Aa</div>
+  <div class="sw-name">ink-2</div><div class="sw-val mono">#464e58</div><div class="sw-val mono">42% 0.02 258</div></div>
+  <div class="sw"><div class="chip" style="background:oklch(51% 0.016 258);color:#fff">Aa</div>
+  <div class="sw-name">muted</div><div class="sw-val mono">#60676f</div><div class="sw-val mono">51% 0.016 258</div></div>
+  <div class="sw"><div class="chip" style="background:oklch(21% 0.025 258 / 0.48);color:#fff">Aa</div>
+  <div class="sw-name">rule-strong</div><div class="sw-val mono">#8d9096</div><div class="sw-val mono">21% 0.025 258 / 0.48</div></div>
+</div></div>
+<div class="sw-group"><h3>Brand</h3><div class="sw-row">
+  <div class="sw"><div class="chip" style="background:oklch(22% 0.055 258);color:#fff">Aa</div>
+  <div class="sw-name">navy-900</div><div class="sw-val mono">#091a34</div><div class="sw-val mono">22% 0.055 258</div></div>
+  <div class="sw"><div class="chip" style="background:oklch(28% 0.065 258);color:#fff">Aa</div>
+  <div class="sw-name">navy-800</div><div class="sw-val mono">#132948</div><div class="sw-val mono">28% 0.065 258</div></div>
+  <div class="sw"><div class="chip" style="background:oklch(35% 0.08 258);color:#fff">Aa</div>
+  <div class="sw-name">navy-700</div><div class="sw-val mono">#1e3a64</div><div class="sw-val mono">35% 0.08 258</div></div>
+  <div class="sw"><div class="chip" style="background:oklch(74% 0.105 78);color:#111924">Aa</div>
+  <div class="sw-name">brass</div><div class="sw-val mono">#cfa25a</div><div class="sw-val mono">74% 0.105 78</div></div>
+  <div class="sw"><div class="chip" style="background:oklch(49% 0.09 70);color:#fff">Aa</div>
+  <div class="sw-name">brass-ink</div><div class="sw-val mono">#81561e</div><div class="sw-val mono">49% 0.09 70</div></div>
+  <div class="sw"><div class="chip" style="background:oklch(50% 0.11 238);color:#fff">Aa</div>
+  <div class="sw-name">sea</div><div class="sw-val mono">#036b9a</div><div class="sw-val mono">50% 0.11 238</div></div>
+  <div class="sw"><div class="chip" style="background:oklch(56% 0.17 242);color:#fff">Aa</div>
+  <div class="sw-name">focus</div><div class="sw-val mono">#007bce</div><div class="sw-val mono">56% 0.17 242</div></div>
+</div></div>
+<div class="sw-group"><h3>Semantic</h3><div class="sw-row">
+  <div class="sw"><div class="chip" style="background:oklch(49% 0.12 155);color:#fff">Aa</div>
+  <div class="sw-name">success</div><div class="sw-val mono">#037441</div><div class="sw-val mono">49% 0.12 155</div></div>
+  <div class="sw"><div class="chip" style="background:oklch(95% 0.03 155);color:#111924">Aa</div>
+  <div class="sw-name">success-soft</div><div class="sw-val mono">#e0f5e6</div><div class="sw-val mono">95% 0.03 155</div></div>
+  <div class="sw"><div class="chip" style="background:oklch(66% 0.14 58);color:#111924">Aa</div>
+  <div class="sw-name">warning</div><div class="sw-val mono">#d0792a</div><div class="sw-val mono">66% 0.14 58</div></div>
+  <div class="sw"><div class="chip" style="background:oklch(96% 0.035 70);color:#111924">Aa</div>
+  <div class="sw-name">warning-soft</div><div class="sw-val mono">#ffeed9</div><div class="sw-val mono">96% 0.035 70</div></div>
+  <div class="sw"><div class="chip" style="background:oklch(54% 0.17 25);color:#fff">Aa</div>
+  <div class="sw-name">danger</div><div class="sw-val mono">#bd3838</div><div class="sw-val mono">54% 0.17 25</div></div>
+  <div class="sw"><div class="chip" style="background:oklch(96% 0.025 25);color:#111924">Aa</div>
+  <div class="sw-name">danger-soft</div><div class="sw-val mono">#ffece9</div><div class="sw-val mono">96% 0.025 25</div></div>
+  <div class="sw"><div class="chip" style="background:oklch(96% 0.02 238);color:#111924">Aa</div>
+  <div class="sw-name">info-soft</div><div class="sw-val mono">#e6f4fe</div><div class="sw-val mono">96% 0.02 238</div></div>
+</div></div>
+<div class="sw-group"><h3>Deck map locations</h3><div class="sw-row">
+  <div class="sw"><div class="chip" style="background:oklch(91% 0.035 228);color:#111924">Aa</div>
+  <div class="sw-name">loc-forward</div><div class="sw-val mono">#cae7f4</div><div class="sw-val mono">91% 0.035 228</div></div>
+  <div class="sw"><div class="chip" style="background:oklch(80% 0.065 230);color:#111924">Aa</div>
+  <div class="sw-name">loc-after</div><div class="sw-val mono">#93c6e0</div><div class="sw-val mono">80% 0.065 230</div></div>
+  <div class="sw"><div class="chip" style="background:oklch(66% 0.09 234);color:#111924">Aa</div>
+  <div class="sw-name">loc-left</div><div class="sw-val mono">#569bc1</div><div class="sw-val mono">66% 0.09 234</div></div>
+  <div class="sw"><div class="chip" style="background:oklch(51% 0.10 240);color:#fff">Aa</div>
+  <div class="sw-name">loc-right</div><div class="sw-val mono">#236d99</div><div class="sw-val mono">51% 0.10 240</div></div>
+</div></div>
+  </div>
+</section>
+
+<section id="deck">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>The deck map palette in use</h2>
+      <p>Location is one blue ramp that deepens with price, forward to right. Status sits on top: selected, booked by another group, or not priced for this trip. Hover and tab through the cabins.</p>
+    </div>
+    <div class="deck">
+      <div class="deck-top"><h3>Deck 9, Caribbean Loop</h3>
+        <div class="legend"><span><i style="background:var(--loc-forward)"></i>Forward</span><span><i style="background:var(--loc-after)"></i>After</span><span><i style="background:var(--loc-left)"></i>Left</span><span><i style="background:var(--loc-right)"></i>Right</span><span><i style="background:var(--navy-700)"></i>In this booking</span><span><i style="background:repeating-linear-gradient(135deg,var(--paper-3) 0 3px,var(--paper-2) 3px 6px)"></i>Booked</span><span><i style="border:1px dashed var(--rule-strong)"></i>Not priced</span></div>
+      </div>
+      <div class="band"><span class="band-label">Forward</span><div class="cells"><button type="button" class="cell loc-forward " aria-label="Cabin 9101 Forward">9101</button><button type="button" class="cell loc-forward booked" aria-label="Cabin 9102 Forward, booked">9102</button><button type="button" class="cell loc-forward " aria-label="Cabin 9103 Forward">9103</button><button type="button" class="cell loc-forward " aria-label="Cabin 9104 Forward">9104</button><button type="button" class="cell loc-forward unpriced" aria-label="Cabin 9105 Forward, unpriced">9105</button><button type="button" class="cell loc-forward booked" aria-label="Cabin 9106 Forward, booked">9106</button></div></div><div class="band"><span class="band-label">Left</span><div class="cells"><button type="button" class="cell loc-left " aria-label="Cabin 9107 Left">9107</button><button type="button" class="cell loc-left booked" aria-label="Cabin 9108 Left, booked">9108</button><button type="button" class="cell loc-left " aria-label="Cabin 9109 Left">9109</button><button type="button" class="cell loc-left sel" aria-label="Cabin 9110 Left, sel">9110</button><button type="button" class="cell loc-left " aria-label="Cabin 9111 Left">9111</button><button type="button" class="cell loc-left booked" aria-label="Cabin 9112 Left, booked">9112</button><button type="button" class="cell loc-left " aria-label="Cabin 9113 Left">9113</button><button type="button" class="cell loc-left " aria-label="Cabin 9114 Left">9114</button><button type="button" class="cell loc-left " aria-label="Cabin 9115 Left">9115</button><button type="button" class="cell loc-left booked" aria-label="Cabin 9116 Left, booked">9116</button></div></div><div class="band"><span class="band-label">Right</span><div class="cells"><button type="button" class="cell loc-right " aria-label="Cabin 9117 Right">9117</button><button type="button" class="cell loc-right booked" aria-label="Cabin 9118 Right, booked">9118</button><button type="button" class="cell loc-right " aria-label="Cabin 9119 Right">9119</button><button type="button" class="cell loc-right " aria-label="Cabin 9120 Right">9120</button><button type="button" class="cell loc-right " aria-label="Cabin 9121 Right">9121</button><button type="button" class="cell loc-right booked" aria-label="Cabin 9122 Right, booked">9122</button><button type="button" class="cell loc-right sel" aria-label="Cabin 9123 Right, sel">9123</button><button type="button" class="cell loc-right " aria-label="Cabin 9124 Right">9124</button><button type="button" class="cell loc-right " aria-label="Cabin 9125 Right">9125</button><button type="button" class="cell loc-right booked" aria-label="Cabin 9126 Right, booked">9126</button></div></div><div class="band"><span class="band-label">After</span><div class="cells"><button type="button" class="cell loc-after " aria-label="Cabin 9127 After">9127</button><button type="button" class="cell loc-after booked" aria-label="Cabin 9128 After, booked">9128</button><button type="button" class="cell loc-after " aria-label="Cabin 9129 After">9129</button><button type="button" class="cell loc-after " aria-label="Cabin 9130 After">9130</button><button type="button" class="cell loc-after " aria-label="Cabin 9131 After">9131</button><button type="button" class="cell loc-after booked" aria-label="Cabin 9132 After, booked">9132</button></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="contrast">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>32 of 32 contrast checks pass</h2>
+      <p>WCAG 2.2 AA. Text needs 4.5:1, focus rings and control borders need 3:1. Three draft values were darkened to pass: muted text, success green and the input border.</p>
+    </div>
+    <table class="contrast">
+      <thead><tr><th>Use</th><th>Pair</th><th class="r">Ratio</th><th class="r">Needs</th><th>Result</th></tr></thead>
+      <tbody><tr><td>body text, staff</td><td class="mono">ink on paper</td><td class="r mono">17.02:1</td><td class="r mono">4.5:1</td><td><span class="ok">Pass</span></td></tr><tr><td>secondary text, staff</td><td class="mono">ink-2 on paper</td><td class="r mono">8.12:1</td><td class="r mono">4.5:1</td><td><span class="ok">Pass</span></td></tr><tr><td>meta text, staff</td><td class="mono">muted on paper</td><td class="r mono">5.52:1</td><td class="r mono">4.5:1</td><td><span class="ok">Pass</span></td></tr><tr><td>meta on sidebar</td><td class="mono">muted on paper-2</td><td class="r mono">5.21:1</td><td class="r mono">4.5:1</td><td><span class="ok">Pass</span></td></tr><tr><td>meta on active row</td><td class="mono">muted on paper-3</td><td class="r mono">4.79:1</td><td class="r mono">4.5:1</td><td><span class="ok">Pass</span></td></tr><tr><td>body, landing/portal</td><td class="mono">ink on harbor</td><td class="r mono">16.56:1</td><td class="r mono">4.5:1</td><td><span class="ok">Pass</span></td></tr><tr><td>meta, portal</td><td class="mono">muted on harbor</td><td class="r mono">5.37:1</td><td class="r mono">4.5:1</td><td><span class="ok">Pass</span></td></tr><tr><td>primary button label</td><td class="mono">surface on navy-700</td><td class="r mono">11.36:1</td><td class="r mono">4.5:1</td><td><span class="ok">Pass</span></td></tr><tr><td>primary button hover</td><td class="mono">surface on navy-800</td><td class="r mono">14.64:1</td><td class="r mono">4.5:1</td><td><span class="ok">Pass</span></td></tr><tr><td>text on navy field</td><td class="mono">harbor on navy-900</td><td class="r mono">16.22:1</td><td class="r mono">4.5:1</td><td><span class="ok">Pass</span></td></tr><tr><td>brass accent on navy (large/UI)</td><td class="mono">brass on navy-900</td><td class="r mono">7.44:1</td><td class="r mono">3:1</td><td><span class="ok">Pass</span></td></tr><tr><td>brass small text on navy</td><td class="mono">brass on navy-900</td><td class="r mono">7.44:1</td><td class="r mono">4.5:1</td><td><span class="ok">Pass</span></td></tr><tr><td>brass as text on harbor</td><td class="mono">brass-ink on harbor</td><td class="r mono">5.97:1</td><td class="r mono">4.5:1</td><td><span class="ok">Pass</span></td></tr><tr><td>brass as text on white</td><td class="mono">brass-ink on surface</td><td class="r mono">6.38:1</td><td class="r mono">4.5:1</td><td><span class="ok">Pass</span></td></tr><tr><td>navy text on brass button</td><td class="mono">navy-900 on brass</td><td class="r mono">7.44:1</td><td class="r mono">4.5:1</td><td><span class="ok">Pass</span></td></tr><tr><td>links / selection text</td><td class="mono">sea on paper</td><td class="r mono">5.67:1</td><td class="r mono">4.5:1</td><td><span class="ok">Pass</span></td></tr><tr><td>links on white</td><td class="mono">sea on surface</td><td class="r mono">5.90:1</td><td class="r mono">4.5:1</td><td><span class="ok">Pass</span></td></tr><tr><td>focus ring on paper</td><td class="mono">focus on paper</td><td class="r mono">4.42:1</td><td class="r mono">3:1</td><td><span class="ok">Pass</span></td></tr><tr><td>focus ring on white</td><td class="mono">focus on surface</td><td class="r mono">4.60:1</td><td class="r mono">3:1</td><td><span class="ok">Pass</span></td></tr><tr><td>focus ring on navy</td><td class="mono">focus on navy-900</td><td class="r mono">3.77:1</td><td class="r mono">3:1</td><td><span class="ok">Pass</span></td></tr><tr><td>success tag</td><td class="mono">success on success-soft</td><td class="r mono">5.16:1</td><td class="r mono">4.5:1</td><td><span class="ok">Pass</span></td></tr><tr><td>danger tag</td><td class="mono">danger on danger-soft</td><td class="r mono">4.87:1</td><td class="r mono">4.5:1</td><td><span class="ok">Pass</span></td></tr><tr><td>warning tag (ink text)</td><td class="mono">ink on warning-soft</td><td class="r mono">15.72:1</td><td class="r mono">4.5:1</td><td><span class="ok">Pass</span></td></tr><tr><td>info tag</td><td class="mono">sea on info-soft</td><td class="r mono">5.27:1</td><td class="r mono">4.5:1</td><td><span class="ok">Pass</span></td></tr><tr><td>error helper text</td><td class="mono">danger on surface</td><td class="r mono">5.52:1</td><td class="r mono">4.5:1</td><td><span class="ok">Pass</span></td></tr><tr><td>cabin no. on FORWARD</td><td class="mono">ink on loc-forward</td><td class="r mono">13.67:1</td><td class="r mono">4.5:1</td><td><span class="ok">Pass</span></td></tr><tr><td>cabin no. on AFTER</td><td class="mono">ink on loc-after</td><td class="r mono">9.62:1</td><td class="r mono">4.5:1</td><td><span class="ok">Pass</span></td></tr><tr><td>cabin no. on LEFT</td><td class="mono">ink on loc-left</td><td class="r mono">5.80:1</td><td class="r mono">4.5:1</td><td><span class="ok">Pass</span></td></tr><tr><td>cabin no. on RIGHT</td><td class="mono">surface on loc-right</td><td class="r mono">5.67:1</td><td class="r mono">4.5:1</td><td><span class="ok">Pass</span></td></tr><tr><td>input border (WCAG 1.4.11)</td><td class="mono">rule-strong on surface</td><td class="r mono">3.19:1</td><td class="r mono">3:1</td><td><span class="ok">Pass</span></td></tr><tr><td>warning icon on white</td><td class="mono">warning on surface</td><td class="r mono">3.24:1</td><td class="r mono">3:1</td><td><span class="ok">Pass</span></td></tr><tr><td>success text on white</td><td class="mono">success on surface</td><td class="r mono">5.91:1</td><td class="r mono">4.5:1</td><td><span class="ok">Pass</span></td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="tokens">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Space, shape and motion</h2>
+      <p>A 4 px grid, four radii, two shadows and four durations. Press the buttons and run the motion demo to feel the timing.</p>
+    </div>
+    <div class="tok-grid">
+      <div class="tok"><h3>Spacing</h3>
+        <div class="space-row"><span>4</span><i style="width:4px"></i></div><div class="space-row"><span>8</span><i style="width:8px"></i></div>
+        <div class="space-row"><span>12</span><i style="width:12px"></i></div><div class="space-row"><span>16</span><i style="width:16px"></i></div>
+        <div class="space-row"><span>24</span><i style="width:24px"></i></div><div class="space-row"><span>32</span><i style="width:32px"></i></div>
+        <div class="space-row"><span>48</span><i style="width:48px"></i></div><div class="space-row"><span>64</span><i style="width:64px"></i></div>
+        <div class="space-row"><span>96</span><i style="width:96px"></i></div><div class="space-row"><span>128</span><i style="width:128px"></i></div>
+      </div>
+      <div class="tok"><h3>Radius and controls</h3>
+        <div class="radius-row"><div><div class="rbox" style="border-radius:4px"></div><span>4</span></div><div><div class="rbox" style="border-radius:8px"></div><span>8</span></div><div><div class="rbox" style="border-radius:12px"></div><span>12</span></div><div><div class="rbox" style="border-radius:16px"></div><span>16</span></div></div>
+        <div class="btns"><button type="button" class="btn primary">Book cabin</button><button type="button" class="btn secondary">Add guest</button><button type="button" class="btn ghost">Cancel</button><button type="button" class="btn primary" disabled>Saving</button></div>
+        <label class="l" for="em">Passenger email</label><input id="em" class="input" type="email" autocomplete="off" placeholder="name@example.com"><p class="helper">We match returning guests by email or phone.</p>
+      </div>
+      <div class="tok"><h3>Motion</h3>
+        <div class="motion-demo" id="md">
+          <div class="track" style="--d:120ms;--e:var(--ease-out)"><b></b><span style="margin-left:34px">Micro, 120 ms</span></div>
+          <div class="track" style="--d:220ms;--e:var(--ease-out)"><b></b><span style="margin-left:34px">Short, 220 ms</span></div>
+          <div class="track" style="--d:420ms;--e:var(--ease-out)"><b></b><span style="margin-left:34px">Long, 420 ms</span></div>
+          <div class="track" style="--d:600ms;--e:var(--ease-out)"><b></b><span style="margin-left:34px">Reveal, 600 ms</span></div>
+        </div>
+        <div class="btns"><button type="button" class="btn secondary" id="run">Run</button></div>
+        <p class="helper">All share one ease-out curve. Landing parallax and scroll scenes come in Phase 4.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">CARE Cruise UI mockup, Phase 1 review. Tokens live in src/design-system/tokens.css.</div></footer>
+
+<script>
+  const md = document.getElementById('md');
+  md.querySelectorAll('.track').forEach(t => t.style.setProperty('--w', t.clientWidth + 'px'));
+  document.getElementById('run').addEventListener('click', () => md.classList.toggle('go'));
+  document.querySelectorAll('.cell:not(.booked):not(.unpriced)').forEach(c => c.addEventListener('click', () => c.classList.toggle('sel')));
+</script>
+</body>
+</html>
