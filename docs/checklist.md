@@ -2,7 +2,7 @@
 
 Legend: `[ ]` todo, `[~]` in progress, `[x]` done. Each phase ends with a **review gate**: nothing in the next phase starts until you approve.
 
-**Git:** the mockup lives in its own GitHub repo. Every phase ends with one commit pushed straight to `master` (decided 7 Dec 2026). Each phase commit also updates `README.md` (status and "What's in it" table) and any doc in `docs/` the phase changed.
+**Git:** the mockup lives in its own GitHub repo. Every phase ends with one commit pushed straight to `master` (decided 7 Dec 2026). Each phase commit also runs `npm run build` (which refreshes the live GitHub Pages copy in `docs/index.html`), updates `README.md` (status and "What's in it" table) and any doc in `docs/` the phase changed.
 
 ---
 

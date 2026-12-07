@@ -8,12 +8,13 @@ It covers the public marketing site, login, three staff role areas (admin, trip 
 
 ## Open it
 
+- **Live:** https://krishan101.github.io/CARE-Cruise-UI-Mockup/ (GitHub Pages, served from `docs/index.html`)
 - **No install:** open [`dist/index.html`](dist/index.html) in Chrome, Edge or Safari. Fonts and code are inlined, so it works straight from disk.
 - **Develop:**
   ```bash
   npm install
   npm run dev        # local dev server
-  npm run build      # rebuilds dist/index.html
+  npm run build      # rebuilds dist/index.html and publishes it to docs/index.html for GitHub Pages
   npm run contrast   # re-runs the 32 color contrast checks
   ```
 
@@ -56,6 +57,7 @@ Composed, exact, quietly warm. The world is the chart room and the deck plan: co
 | [docs/direction.md](docs/direction.md) | Creative brief: character, world, signature, voice, imagery, motion, logo |
 | [docs/design.md](docs/design.md) | The locked design system: tokens, components, patterns, screen rules, accessibility, library choices |
 | [docs/checklist.md](docs/checklist.md) | Phase-by-phase build plan and progress |
+| [docs/index.html](docs/index.html) | The live mockup served by GitHub Pages (a copy of `dist/index.html`, written by `npm run build`) |
 | [docs/phase1-review.html](docs/phase1-review.html) | Phase 1 review sheet: palette, contrast results, type pairings, logo concepts |
 | [brand/logo/README.md](brand/logo/README.md) | Logo files and usage rules |
 
