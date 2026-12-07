@@ -6,7 +6,7 @@ A high-fidelity, interactive UI mockup of the **CARE (Cruise Anytime Recreation 
 
 It covers the public marketing site, login, three staff role areas (admin, trip planning, booking desk) and the passenger self-service portal, all running on mock data shaped exactly like the Part 1 `AK_` database schema.
 
-> **Status:** Phase 5 of 11 complete (app shells, role navigation, 403 and 404). Progress is tracked in [docs/checklist.md](docs/checklist.md).
+> **Status:** Phase 7 of 11 complete (admin console and trip planner). Progress is tracked in [docs/checklist.md](docs/checklist.md).
 
 ## Open it
 
@@ -34,8 +34,10 @@ It covers the public marketing site, login, three staff role areas (admin, trip 
 | Sign in, forgot password, forced password change | Done | `#/login`, `#/set-password` |
 | Staff shell (role-filtered sidebar, command menu, account menu) and passenger portal shell | Done | `#/staff`, `#/portal` |
 | 403 and 404 pages | Done | try `#/staff/ships` as Bookings only |
-| Admin console | Next (Phase 6) | |
-| Trip planner, booking desk, passenger portal screens | Planned (Phases 7 to 9) | |
+| Admin console: dashboard, staff accounts, passenger logins, 4 catalogs, ships and ship builder | Done | sign in as `maya.brooks` |
+| Trip planner: trips, itinerary editor, cabin pricing, trip cancellation | Done | `#/staff/trips`, `#/staff/pricing` |
+| Booking desk | Next (Phase 8) | |
+| Passenger portal screens | Planned (Phase 9) | |
 
 ## Routes and demo accounts
 
@@ -78,7 +80,9 @@ src/
   app/             router, mock session, nav config, guards, staff and portal shells
   components/marketing/  reveal, photo slot, chart grid (landing only)
   pages/public/    landing, login, set password
-  pages/system/    style guide, placeholders
+  pages/staff/admin/    admin dashboard, staff accounts, passenger logins, catalogs, ships
+  pages/staff/planner/  trips, trip editor, cabin pricing
+  pages/system/    style guide, 403, 404, placeholders
 brand/logo/        outlined SVG logos, favicons, app icons
 docs/              plan, direction, design, checklist
 dist/              single-file build

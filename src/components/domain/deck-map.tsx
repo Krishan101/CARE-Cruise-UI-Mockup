@@ -12,18 +12,23 @@ export interface DeckCabin { room: Stateroom; status: CabinStatus; price?: numbe
 const locFill: Record<Location, string> = {
   FORWARD: "bg-loc-forward text-ink", AFTER: "bg-loc-after text-ink", LEFT: "bg-loc-left text-ink", RIGHT: "bg-loc-right text-white",
 };
-const statusLabel: Record<CabinStatus, string> = { available: "Available", selected: "In this booking", booked: "Booked", unpriced: "Not priced", locked: "Unavailable" };
+const statusLabel: Record<CabinStatus, string> = { available: "Available", selected: "Selected", booked: "Booked", unpriced: "Not priced for this trip", locked: "Unavailable" };
 
-interface Pos { col: number; row: number; span?: number }
-/** Grid: 2 after cols | gap | 12 cols for left (row 1) and right (row 3) | gap | 2 forward cols. Rows 1 to 3. */
-function layout(cabins: DeckCabin[]): Map<number, Pos> {
+interface Pos { col: number; row: number }
+interface Layout { pos: Map<number, Pos>; sideCols: number; rows: number }
+/** Grid: 2 after columns | gap | side columns for left (top row) and right (bottom row) | gap | 2 forward columns.
+ *  Grows when a deck has more than 12 cabins a side or more than 6 at an end, so edited ships still draw. */
+function layout(cabins: DeckCabin[]): Layout {
   const by = (l: Location) => cabins.filter((c) => c.room.location === l).sort((a, b) => a.room.cabinNumber.localeCompare(b.room.cabinNumber, undefined, { numeric: true }));
+  const after = by("AFTER"), left = by("LEFT"), right = by("RIGHT"), fwd = by("FORWARD");
+  const sideCols = Math.max(12, left.length, right.length);
+  const rows = Math.max(3, Math.ceil(after.length / 2), Math.ceil(fwd.length / 2));
   const pos = new Map<number, Pos>();
-  by("AFTER").forEach((c, i) => pos.set(c.room.stateroomId, { col: 1 + (i % 2), row: 1 + Math.floor(i / 2) }));
-  by("LEFT").forEach((c, i) => pos.set(c.room.stateroomId, { col: 4 + i, row: 1 }));
-  by("RIGHT").forEach((c, i) => pos.set(c.room.stateroomId, { col: 4 + i, row: 3 }));
-  by("FORWARD").forEach((c, i) => pos.set(c.room.stateroomId, { col: 17 + (i % 2), row: 1 + Math.floor(i / 2) }));
-  return pos;
+  after.forEach((c, i) => pos.set(c.room.stateroomId, { col: 1 + (i % 2), row: 1 + Math.floor(i / 2) }));
+  left.forEach((c, i) => pos.set(c.room.stateroomId, { col: 4 + i, row: 1 }));
+  right.forEach((c, i) => pos.set(c.room.stateroomId, { col: 4 + i, row: rows }));
+  fwd.forEach((c, i) => pos.set(c.room.stateroomId, { col: 5 + sideCols + (i % 2), row: 1 + Math.floor(i / 2) }));
+  return { pos, sideCols, rows };
 }
 
 interface DeckMapProps {
@@ -34,10 +39,14 @@ interface DeckMapProps {
   className?: string;
   /** Show the "In this booking" legend entry (off on read-only previews). */
   selectable?: boolean;
+  /** Which statuses can be clicked. Default: available and selected. Pricing also allows not priced. */
+  interactive?: CabinStatus[];
+  /** Legend label for the selected state. */
+  selectedLabel?: string;
 }
 
-export function DeckMap({ cabins, onToggle, surface = "staff", title, className, selectable = true }: DeckMapProps) {
-  const pos = React.useMemo(() => layout(cabins), [cabins]);
+export function DeckMap({ cabins, onToggle, surface = "staff", title, className, selectable = true, interactive = ["available", "selected"], selectedLabel = "In this booking" }: DeckMapProps) {
+  const { pos, sideCols, rows } = React.useMemo(() => layout(cabins), [cabins]);
   const ordered = React.useMemo(() => [...cabins].sort((a, b) => {
     const pa = pos.get(a.room.stateroomId)!, pb = pos.get(b.room.stateroomId)!;
     return pa.row - pb.row || pa.col - pb.col;
@@ -45,6 +54,17 @@ export function DeckMap({ cabins, onToggle, surface = "staff", title, className,
   const [focusId, setFocusId] = React.useState<number | undefined>(ordered[0]?.room.stateroomId);
   const [peekId, setPeekId] = React.useState<number | undefined>();
   const refs = React.useRef(new Map<number, HTMLButtonElement>());
+  // When cells get narrow, show the cabin number without its deck prefix (the deck is in the title); labels stay full.
+  const gridRef = React.useRef<HTMLDivElement>(null);
+  const [cellW, setCellW] = React.useState(60);
+  React.useEffect(() => {
+    if (!gridRef.current) return;
+    const ro = new ResizeObserver(([e]) => setCellW((e.contentRect.width - 16 - (sideCols + 3) * 6) / (sideCols + 4)));
+    ro.observe(gridRef.current);
+    return () => ro.disconnect();
+  }, [sideCols]);
+  const short = cellW < 46;
+  const shown = (r: Stateroom) => (short && r.cabinNumber.startsWith(String(r.deckNumber)) ? r.cabinNumber.slice(String(r.deckNumber).length) : r.cabinNumber);
   const peek = cabins.find((c) => c.room.stateroomId === (peekId ?? focusId));
 
   function move(fromId: number, dc: number, dr: number) {
@@ -90,18 +110,19 @@ export function DeckMap({ cabins, onToggle, surface = "staff", title, className,
           <span className="absolute bottom-0 left-1/2 -translate-x-1/2 text-xs text-muted">Starboard side, right</span>
           <span className="absolute top-0 left-1/2 -translate-x-1/2 text-xs text-muted">Port side, left</span>
           <div
+            ref={gridRef}
             role="grid"
             aria-label="Deck plan"
             className="relative grid gap-1.5"
-            style={{ gridTemplateColumns: "repeat(2, minmax(0,1fr)) 8px repeat(12, minmax(0,1fr)) 8px repeat(2, minmax(0,1fr))", gridTemplateRows: "40px 40px 40px" }}
+            style={{ gridTemplateColumns: `repeat(2, minmax(0,1fr)) 8px repeat(${sideCols}, minmax(0,1fr)) 8px repeat(2, minmax(0,1fr))`, gridTemplateRows: `repeat(${rows}, 40px)` }}
           >
-            <div className="pointer-events-none col-start-4 col-end-16 row-start-2 flex items-center" aria-hidden>
+            <div className="pointer-events-none flex items-center" style={{ gridColumn: `4 / ${4 + sideCols}`, gridRow: `2 / ${rows}` }} aria-hidden>
               <span className="h-px w-full border-t border-dashed border-rule-strong" />
             </div>
             {ordered.map((c) => {
               const p = pos.get(c.room.stateroomId)!;
               const id = c.room.stateroomId;
-              const interactive = c.status === "available" || c.status === "selected";
+              const canClick = interactive.includes(c.status);
               const type = stateroomType(c.room.stateroomTypeId);
               return (
                 <button
@@ -110,14 +131,14 @@ export function DeckMap({ cabins, onToggle, surface = "staff", title, className,
                   type="button"
                   role="gridcell"
                   tabIndex={focusId === id ? 0 : -1}
-                  aria-disabled={!interactive || !onToggle || undefined}
+                  aria-disabled={!canClick || !onToggle || undefined}
                   aria-pressed={c.status === "selected"}
                   aria-label={`Cabin ${c.room.cabinNumber}, ${type.typeName}, ${titleCase(c.room.location)}, ${statusLabel[c.status]}${c.price ? `, ${money(c.price)} per night` : ""}`}
                   onFocus={() => setFocusId(id)}
                   onMouseEnter={() => setPeekId(id)}
                   onMouseLeave={() => setPeekId(undefined)}
                   onKeyDown={(e) => onKey(e, c)}
-                  onClick={() => interactive && onToggle?.(id)}
+                  onClick={() => canClick && onToggle?.(id)}
                   style={{ gridColumn: p.col, gridRow: p.row }}
                   className={cn(
                     "relative min-w-0 rounded-xs font-mono text-xs font-medium tabular-nums",
@@ -125,24 +146,24 @@ export function DeckMap({ cabins, onToggle, surface = "staff", title, className,
                     c.status === "available" && cn(locFill[c.room.location], "hover:ring-2 hover:ring-ink-2 active:translate-y-px", onToggle ? "cursor-pointer" : "cursor-default"),
                     c.status === "selected" && cn("bg-navy-700 text-white ring-2 ring-offset-2 ring-offset-paper-2 active:translate-y-px", selectedRing),
                     c.status === "booked" && "hatch cursor-not-allowed text-muted",
-                    c.status === "unpriced" && "cursor-not-allowed border border-dashed border-rule-strong bg-surface text-muted",
+                    c.status === "unpriced" && cn("border border-dashed border-rule-strong bg-surface text-muted", canClick && onToggle ? "cursor-pointer hover:border-ink-2 hover:text-ink" : "cursor-not-allowed"),
                     c.status === "locked" && cn(locFill[c.room.location], "cursor-not-allowed opacity-55"),
                   )}
                 >
-                  {c.room.cabinNumber}
+                  {shown(c.room)}
                 </button>
               );
             })}
           </div>
         </div>
-        <Legend surface={surface} selectable={selectable} />
+        <Legend surface={surface} selectable={selectable} selectedLabel={selectedLabel} />
       </div>
       <CabinPeek cabin={peek} />
     </div>
   );
 }
 
-function Legend({ surface, selectable }: { surface: "staff" | "portal"; selectable: boolean }) {
+function Legend({ surface, selectable, selectedLabel }: { surface: "staff" | "portal"; selectable: boolean; selectedLabel: string }) {
   const sw = "inline-block size-3.5 rounded-xs";
   return (
     <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-2 [&>span]:inline-flex [&>span]:items-center [&>span]:gap-1.5">
@@ -151,7 +172,7 @@ function Legend({ surface, selectable }: { surface: "staff" | "portal"; selectab
       <span><i className={cn(sw, "bg-loc-after")} /> After</span>
       <span><i className={cn(sw, "bg-loc-left")} /> Left</span>
       <span><i className={cn(sw, "bg-loc-right")} /> Right</span>
-      {selectable ? <span className="ml-3"><i className={cn(sw, "bg-navy-700 ring-2 ring-offset-1", surface === "portal" ? "ring-brass" : "ring-focus")} /> In this booking</span> : null}
+      {selectable ? <span className="ml-3"><i className={cn(sw, "bg-navy-700 ring-2 ring-offset-1", surface === "portal" ? "ring-brass" : "ring-focus")} /> {selectedLabel}</span> : null}
       <span><i className={cn(sw, "hatch")} /> Booked</span>
       <span><i className={cn(sw, "border border-dashed border-rule-strong bg-surface")} /> Not priced</span>
     </div>

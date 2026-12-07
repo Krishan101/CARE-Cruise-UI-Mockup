@@ -67,23 +67,27 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done. Each phase ends with a **revi
 - [x] 403 inside the shell (names the roles that can open it), 404 inside each shell and on its own
 - [x] Mockup-only role switcher (dashed "view as" control) to review every role without signing out
 - [x] Placeholders for every destination listing what its phase builds
-- [ ] **Review gate**
+- [x] **Review gate: approved 7 Dec 2026**
+
+> **Phases 6 to 9 were built back to back** at your request (7 Dec 2026, "build everything until Phase 10"). Their review gates are collected into one review before Phase 10.
 
 ## Phase 6: Admin console
-- [ ] Admin dashboard
-- [ ] Staff accounts (list, create, edit role, deactivate)
-- [ ] Passenger account provisioning
-- [ ] Catalogs: ports, stateroom types, entertainment, packages
-- [ ] Ships list
-- [ ] Ship builder: cabins deck editor, entertainment units, restaurants, default layout, locked state
-- [ ] **Review gate**
+- [x] Editable in-memory store (`src/mock/store.ts`): every screen and every rule reads the same data, changes last until reload
+- [x] Admin dashboard: ships and lock status, trips on sale, staff and passenger login health, catalogs, recent accounts
+- [x] Staff accounts: search and filter in the URL, create with temporary password, edit permission level, turn on and off, reset password; admins cannot change their own role or turn themselves off
+- [x] Passenger logins: create login (username is email, first password is date of birth), reset, turn on and off
+- [x] Catalogs (ports, stateroom types, entertainment, packages): one table-and-drawer pattern, validation mirrors the CHECK constraints, rows in use cannot be deleted and the drawer says where they are used
+- [x] Ships: list with lock status, create from the default layout
+- [x] Ship builder: cabins on the deck map (select to edit, unique cabin number per ship), entertainment units with floors, restaurants (cuisine only for specialty, 24-hour toggle); read only with a locked banner once a trip uses the ship
+- [ ] **Review gate** (collected before Phase 10)
 
 ## Phase 7: Trip planner
-- [ ] Trips list with derived fields and status
-- [ ] Trip editor with itinerary timeline and overlap validation
-- [ ] Cabin pricing deck map, bulk pricing, location-order warning
-- [ ] Trip cancellation flow
-- [ ] **Review gate**
+- [x] Trips list: derived route, dates and nights, cabins priced and booked, status; filters in the URL; put on sale, back to draft
+- [x] Trip editor: port calls with drag or arrow-button reorder (keyboard drag too), date-time fields, first call has no arrival and last no departure, live derived summary and route preview, checks for time order and ship overlap; creating a trip locks the ship's layout
+- [x] Cabin pricing: deck map selection (by deck, location or not priced), price and per-guest surcharge, stop offering; booked cabins keep their price; location averages with the order warning
+- [x] Trip cancellation: reason required, acknowledgement when groups exist, cancels groups and releases cabins
+- [x] Date-time picker: native `datetime-local` styled with our tokens (accessible, no extra library)
+- [ ] **Review gate** (collected before Phase 10)
 
 ## Phase 8: Booking desk
 - [ ] Booking dashboard (operations metrics only)

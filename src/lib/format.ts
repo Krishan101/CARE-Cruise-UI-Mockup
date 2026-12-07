@@ -22,3 +22,5 @@ export function dateRange(a?: string, b?: string) {
 export const nights = (n: number) => `${n} night${n === 1 ? "" : "s"}`;
 export const titleCase = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replaceAll("_", " ");
 export const time = (hms: string) => hms.slice(0, 5);
+/** "Today" for the mockup, matching the provisional data. */
+export const TODAY_ISO = "2026-12-07";

@@ -60,13 +60,13 @@ export const packages: T.Package[] = [
 
 // ---------- Ship structure (generated default layout) ----------
 // Deck layout: Forward 6, Left 12, Right 12, After 6 cabins. Type depends on deck and location.
-function typeFor(deck: number, loc: T.Location, i: number): number {
+export function typeFor(deck: number, loc: T.Location, i: number): number {
   if (deck === 10) return loc === "FORWARD" || loc === "AFTER" ? 1 : 2;
   if (deck === 9) return loc === "LEFT" || loc === "RIGHT" ? (i % 4 === 0 ? 3 : 4) : 5;
   if (deck === 8) return loc === "LEFT" || loc === "RIGHT" ? 5 : 6;
   return i % 3 === 0 ? 7 : 6;
 }
-const layout: [T.Location, number][] = [["FORWARD", 6], ["LEFT", 12], ["RIGHT", 12], ["AFTER", 6]];
+export const layout: [T.Location, number][] = [["FORWARD", 6], ["LEFT", 12], ["RIGHT", 12], ["AFTER", 6]];
 export const staterooms: T.Stateroom[] = [];
 let sid = 1;
 for (const [shipId, decks] of [[1, [7, 8, 9, 10]], [2, [8, 9, 10]], [3, [9, 10]]] as [number, number[]][]) {

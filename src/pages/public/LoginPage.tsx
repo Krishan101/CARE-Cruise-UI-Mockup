@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input, PasswordInput } from "@/components/ui/input";
 import { ROLE_LABEL } from "@/lib/rules";
+import * as db from "@/mock/data";
 import { cn } from "@/lib/cn";
 import { homeFor, resolveAccount, useSession, type Session } from "@/app/session";
 import { AuthLayout } from "./AuthLayout";
@@ -51,8 +52,10 @@ export function LoginPage() {
           : { field: "login", msg: "No account uses that email or username. Check the spelling, or ask your booking agent." });
       }
       const key = r.username.split("@")[0];
-      const expected = r.mustChangePassword ? INITIAL[key] ?? DEMO_PASSWORD : DEMO_PASSWORD;
-      if (pw !== expected) { setBusy(false); return setErr({ field: "pw", msg: "That password does not match. Try again, or see Forgot password below." }); }
+      const pax = r.passengerId ? db.passengers.find((p) => p.passengerId === r.passengerId) : undefined;
+      // First passwords: passengers use their date of birth (DDMMYYYY); new staff use the temporary one an admin gave them.
+      const expected = r.mustChangePassword ? (INITIAL[key] ?? (pax ? pax.dateOfBirth.split("-").reverse().join("") : null)) : DEMO_PASSWORD;
+      if (expected !== null && pw !== expected) { setBusy(false); return setErr({ field: "pw", msg: "That password does not match. Try again, or see Forgot password below." }); }
       signIn(r as Session);
       nav(r.mustChangePassword ? "/set-password" : homeFor(r.role), { replace: true });
     }, 600);

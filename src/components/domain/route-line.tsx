@@ -106,7 +106,10 @@ export function RouteLine({ stops, variant = "card", draw = true, tone = "light"
         // Labels that would collide with the previous one drop to a second row.
         const minGap = (variant === "hero" ? 84 : 72) / Math.max(width, 200);
         const lastX = [-1, -1];
-        const rows = xs.map((x) => {
+        // In narrow spaces (side panels), label only the first and last port; the marks still show every call.
+        const narrow = width < 320;
+        const rows = xs.map((x, i) => {
+          if (narrow) return i === 0 || i === n - 1 ? 0 : -1;
           const r = x - lastX[0] >= minGap ? 0 : 1;
           lastX[r] = x;
           return r;
@@ -116,6 +119,7 @@ export function RouteLine({ stops, variant = "card", draw = true, tone = "light"
         return (
           <div className="relative mt-2" style={{ height: used * rowH }}>
             {stops.map((s, i) => {
+              if (rows[i] < 0) return null;
               const left = (pts[i][0] / W) * 100;
               const align = i === 0 ? "translate-x-0 text-left" : i === n - 1 && rows[i] === 0 ? "-translate-x-full text-right" : "-translate-x-1/2 text-center";
               return (
