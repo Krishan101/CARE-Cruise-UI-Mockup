@@ -6,7 +6,7 @@ A high-fidelity, interactive UI mockup of the **CARE (Cruise Anytime Recreation 
 
 It covers the public marketing site, login, three staff role areas (admin, trip planning, booking desk) and the passenger self-service portal, all running on mock data shaped exactly like the Part 1 `AK_` database schema.
 
-> **Status:** Phase 4 of 11 complete (landing page, sign in, forced password change). Progress is tracked in [docs/checklist.md](docs/checklist.md).
+> **Status:** Phase 5 of 11 complete (app shells, role navigation, 403 and 404). Progress is tracked in [docs/checklist.md](docs/checklist.md).
 
 ## Open it
 
@@ -32,8 +32,10 @@ It covers the public marketing site, login, three staff role areas (admin, trip 
 | Provisional data, derived values, business rules | Done (real sample data pending) | `src/mock/`, `src/lib/` |
 | Landing page (parallax, pinned voyage scroll, stateroom strip) | Done | `#/` |
 | Sign in, forgot password, forced password change | Done | `#/login`, `#/set-password` |
-| App shell and role navigation | Next (Phase 5) | |
-| Admin, trip planner, booking desk, passenger portal | Planned (Phases 5 to 9) | |
+| Staff shell (role-filtered sidebar, command menu, account menu) and passenger portal shell | Done | `#/staff`, `#/portal` |
+| 403 and 404 pages | Done | try `#/staff/ships` as Bookings only |
+| Admin console | Next (Phase 6) | |
+| Trip planner, booking desk, passenger portal screens | Planned (Phases 7 to 9) | |
 
 ## Routes and demo accounts
 
@@ -43,9 +45,10 @@ It covers the public marketing site, login, three staff role areas (admin, trip 
 | `#/login` | Sign in (demo accounts listed under the form) |
 | `#/set-password` | Forced password change on first sign-in |
 | `#/design-system` | Living style guide |
-| `#/admin`, `#/planner`, `#/bookings`, `#/portal` | Role areas, placeholders until Phases 6 to 9 |
+| `#/staff/...` | Staff app: one shell, sidebar filtered by role (screens arrive in Phases 6 to 8) |
+| `#/portal/...` | Passenger portal (screens arrive in Phase 9) |
 
-Demo password is `care2027`. Accounts that must change password use their initial one: `chidi.okafor@example.com` (passenger, date of birth `14021992`) and `sam.whitfield` (staff, `Temp-2026`). `jon.amari` is turned off to show that error.
+Demo password is `care2027`. Accounts that must change password use their initial one: `chidi.okafor@example.com` (passenger, date of birth `14021992`) and `sam.whitfield` (staff, `Temp-2026`). `jon.amari` is turned off to show that error. Once signed in, the dashed **Mockup: view as** control in the top bar switches between Admin, Trips and bookings, Bookings only and Passenger without signing out.
 
 ## Design in one paragraph
 
@@ -72,7 +75,7 @@ src/
   components/domain/  logo, route line, deck map, itinerary, bed meter, stats, states
   mock/            types.ts (AK_ schema) and data.ts (provisional rows)
   lib/             derive.ts (computed values), rules.ts (business rules, permissions), format.ts
-  app/             router, mock session
+  app/             router, mock session, nav config, guards, staff and portal shells
   components/marketing/  reveal, photo slot, chart grid (landing only)
   pages/public/    landing, login, set password
   pages/system/    style guide, placeholders

@@ -60,9 +60,13 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done. Each phase ends with a **revi
 - [x] **Review gate: Phase 4 approved 7 Dec 2026**
 
 ## Phase 5: App shell
-- [ ] Sidebar per role, top bar, account menu
-- [ ] Role switcher (mockup control)
-- [ ] 403 and 404 pages
+- [x] One staff shell at `/staff`: sidebar with 13 destinations in 6 sections, filtered by role capability; collapsible to an icon rail with tooltips (remembered)
+- [x] Top bar: breadcrumb, jump-to-screen command menu (Ctrl or Cmd + K, keyboard navigable), account menu with change password dialog and sign out
+- [x] Passenger portal shell at `/portal`: top navigation on harbor white, trip line, trip switcher when a passenger has more than one voyage
+- [x] Guards: signed-out users go to sign in, staff and passengers are kept in their own areas, forced password change is enforced
+- [x] 403 inside the shell (names the roles that can open it), 404 inside each shell and on its own
+- [x] Mockup-only role switcher (dashed "view as" control) to review every role without signing out
+- [x] Placeholders for every destination listing what its phase builds
 - [ ] **Review gate**
 
 ## Phase 6: Admin console

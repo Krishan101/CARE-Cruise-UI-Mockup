@@ -45,5 +45,5 @@ export function useSession() {
   if (!c) throw new Error("useSession outside SessionProvider");
   return c;
 }
-/** Where each role lands after sign-in. Screens arrive in Phases 5 to 9. */
-export const homeFor = (role: Role) => (role === "PASSENGER" ? "/portal" : role === "ADMIN" ? "/admin" : role === "TRIPS_AND_BOOKINGS" ? "/planner" : "/bookings");
+/** Where each role lands after sign-in: staff share one shell filtered by role; passengers get the portal. */
+export const homeFor = (role: Role) => (role === "PASSENGER" ? "/portal" : "/staff");
