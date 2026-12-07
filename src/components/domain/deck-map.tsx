@@ -32,9 +32,11 @@ interface DeckMapProps {
   surface?: "staff" | "portal";
   title?: React.ReactNode;
   className?: string;
+  /** Show the "In this booking" legend entry (off on read-only previews). */
+  selectable?: boolean;
 }
 
-export function DeckMap({ cabins, onToggle, surface = "staff", title, className }: DeckMapProps) {
+export function DeckMap({ cabins, onToggle, surface = "staff", title, className, selectable = true }: DeckMapProps) {
   const pos = React.useMemo(() => layout(cabins), [cabins]);
   const ordered = React.useMemo(() => [...cabins].sort((a, b) => {
     const pa = pos.get(a.room.stateroomId)!, pb = pos.get(b.room.stateroomId)!;
@@ -133,14 +135,14 @@ export function DeckMap({ cabins, onToggle, surface = "staff", title, className 
             })}
           </div>
         </div>
-        <Legend surface={surface} />
+        <Legend surface={surface} selectable={selectable} />
       </div>
       <CabinPeek cabin={peek} />
     </div>
   );
 }
 
-function Legend({ surface }: { surface: "staff" | "portal" }) {
+function Legend({ surface, selectable }: { surface: "staff" | "portal"; selectable: boolean }) {
   const sw = "inline-block size-3.5 rounded-xs";
   return (
     <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-2 [&>span]:inline-flex [&>span]:items-center [&>span]:gap-1.5">
@@ -149,7 +151,7 @@ function Legend({ surface }: { surface: "staff" | "portal" }) {
       <span><i className={cn(sw, "bg-loc-after")} /> After</span>
       <span><i className={cn(sw, "bg-loc-left")} /> Left</span>
       <span><i className={cn(sw, "bg-loc-right")} /> Right</span>
-      <span className="ml-3"><i className={cn(sw, "bg-navy-700 ring-2 ring-offset-1", surface === "portal" ? "ring-brass" : "ring-focus")} /> In this booking</span>
+      {selectable ? <span className="ml-3"><i className={cn(sw, "bg-navy-700 ring-2 ring-offset-1", surface === "portal" ? "ring-brass" : "ring-focus")} /> In this booking</span> : null}
       <span><i className={cn(sw, "hatch")} /> Booked</span>
       <span><i className={cn(sw, "border border-dashed border-rule-strong bg-surface")} /> Not priced</span>
     </div>

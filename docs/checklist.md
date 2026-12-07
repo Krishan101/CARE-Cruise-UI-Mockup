@@ -47,13 +47,16 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done. Each phase ends with a **revi
 - [x] Empty, loading, error, locked states and error summary
 - [x] Living style guide at `#/design-system`, checked at 1440, no console errors
 - [ ] Moved to the phase that first needs them: date-time picker and stepper (Phase 7), passenger combobox and occupancy drag (Phase 8)
-- [ ] **Review gate**
+- [x] **Review gate: Phase 3 approved 7 Dec 2026**
 
 ## Phase 4: Public
-- [ ] Landing page (all sections, expressive motion)
-- [ ] Login
-- [ ] Forced password change
-- [ ] Forgot password message
+- [x] Landing page: parallax hero (chart grid, horizon, route line), pinned voyage scroll, upcoming voyages, scroll-linked stateroom strip, deck map preview, onboard, packages, agent contact (posts nowhere, says so), footer with pausable port marquee
+- [x] Lenis smooth scroll on landing only; every effect has a reduced-motion fallback (checked: full static page)
+- [x] Login with demo accounts, unknown, wrong password and turned-off account errors
+- [x] Forgot password message (no email reset in the schema: admin or agent sets a temporary password)
+- [x] Forced password change with live rules (10+ chars, letter and number, not username or date of birth)
+- [x] Role routing after sign-in (placeholders until Phases 6 to 9)
+- [x] Checked at 1280 x 800, 1440 and 1920; no console errors
 - [ ] **Review gate**
 
 ## Phase 5: App shell

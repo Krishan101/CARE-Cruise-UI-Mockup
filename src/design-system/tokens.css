@@ -100,6 +100,7 @@
   --container-sheet: 30rem;
   --container-sheet-lg: 45rem;
   --container-toast: 22rem;
+  --container-card: 22rem;     /* landing stateroom cards, footer blurb */
   --container-site: 77.5rem;   /* 1240px landing + portal */
   --container-app: 100rem;     /* 1600px staff content */
 

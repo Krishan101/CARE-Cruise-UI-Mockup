@@ -1,5 +1,6 @@
 // RouteLine: the CARE signature. A voyage plotted like a line on a sea chart (direction.md section 1).
 // Ports sit at positions proportional to time, so long sea days read as long gaps.
+import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/cn";
 import { segmentsOf, portName } from "@/lib/derive";
@@ -26,6 +27,14 @@ interface Props {
 
 export function RouteLine({ stops, variant = "card", draw = true, tone = "light", current, className }: Props) {
   const reduce = useReducedMotion();
+  const box = useRef<HTMLElement>(null);
+  const [width, setWidth] = useState(1000);
+  useEffect(() => {
+    if (!box.current) return;
+    const ro = new ResizeObserver(([e]) => setWidth(e.contentRect.width || 1000));
+    ro.observe(box.current);
+    return () => ro.disconnect();
+  }, []);
   const animateIn = draw && !reduce;
   const n = stops.length;
   if (n < 2) return null;
@@ -35,7 +44,7 @@ export function RouteLine({ stops, variant = "card", draw = true, tone = "light"
   const xs = stops.map((_, i) => (timed ? (times[i] - times[0]) / (times[n - 1] - times[0]) : i / (n - 1)));
 
   const W = 1000;
-  const H = variant === "hero" ? 180 : variant === "card" ? 44 : 16;
+  const H = variant === "hero" ? 160 : variant === "card" ? 44 : 16;
   const padX = variant === "inline" ? 6 : 14;
   const px = (x: number) => padX + x * (W - padX * 2);
   // Hero: a gentle plotted swell. Card and inline: a straight course.
@@ -58,7 +67,7 @@ export function RouteLine({ stops, variant = "card", draw = true, tone = "light"
   const nightsBetween = stops.slice(1).map((s, i) => (stops[i].at && s.at ? dayDiff(stops[i].at!, s.at) : null));
 
   return (
-    <figure className={cn("relative w-full", className)} aria-label={`Route: ${stops.map((s) => s.name).join(", ")}`}>
+    <figure ref={box} className={cn("relative w-full", className)} aria-label={`Route: ${stops.map((s) => s.name).join(", ")}`}>
       <div className="relative" style={{ aspectRatio: variant === "inline" ? undefined : `${W} / ${H}`, height: variant === "inline" ? 16 : undefined }}>
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" aria-hidden>
           <path d={d} fill="none" stroke={faint} strokeWidth={stroke} strokeDasharray="2 6" vectorEffect="non-scaling-stroke" />
@@ -93,23 +102,32 @@ export function RouteLine({ stops, variant = "card", draw = true, tone = "light"
         })}
       </div>
 
-      {variant !== "inline" ? (
-        <div className="relative mt-2" style={{ height: variant === "hero" ? 52 : 40 }}>
-          {stops.map((s, i) => {
-            const left = (pts[i][0] / W) * 100;
-            const align = i === 0 ? "translate-x-0 text-left" : i === n - 1 ? "-translate-x-full text-right" : "-translate-x-1/2 text-center";
-            // Skip middle labels that would collide with a neighbour (closer than 7% of the width)
-            const tooClose = i > 0 && i < n - 1 && (xs[i] - xs[i - 1] < 0.07 || xs[i + 1] - xs[i] < 0.07) && i % 2 === 1;
-            if (tooClose && variant !== "hero") return null;
-            return (
-              <div key={i} className={cn("absolute top-0 whitespace-nowrap", align)} style={{ left: `${left}%` }}>
-                <div className={cn(variant === "hero" ? "text-md" : "text-sm", "font-medium", labelCls, current === i && "underline decoration-2 underline-offset-4")}>{s.name}</div>
-                {s.at ? <div className={cn("text-xs tabular-nums", metaCls)}>{s.label ?? fmtDate(s.at).replace(/ \d{4}$/, "")}</div> : null}
-              </div>
-            );
-          })}
-        </div>
-      ) : null}
+      {variant !== "inline" ? (() => {
+        // Labels that would collide with the previous one drop to a second row.
+        const minGap = (variant === "hero" ? 84 : 72) / Math.max(width, 200);
+        const lastX = [-1, -1];
+        const rows = xs.map((x) => {
+          const r = x - lastX[0] >= minGap ? 0 : 1;
+          lastX[r] = x;
+          return r;
+        });
+        const rowH = variant === "hero" ? 44 : 36;
+        const used = Math.max(...rows) + 1;
+        return (
+          <div className="relative mt-2" style={{ height: used * rowH }}>
+            {stops.map((s, i) => {
+              const left = (pts[i][0] / W) * 100;
+              const align = i === 0 ? "translate-x-0 text-left" : i === n - 1 && rows[i] === 0 ? "-translate-x-full text-right" : "-translate-x-1/2 text-center";
+              return (
+                <div key={i} className={cn("absolute whitespace-nowrap", align)} style={{ left: `${left}%`, top: rows[i] * rowH }}>
+                  <div className={cn(variant === "hero" ? "text-md" : "text-sm", "font-medium", labelCls, current === i && "underline decoration-2 underline-offset-4")}>{s.name}</div>
+                  {s.at ? <div className={cn("text-xs tabular-nums", metaCls)}>{s.label ?? fmtDate(s.at).replace(/ \d{4}$/, "")}</div> : null}
+                </div>
+              );
+            })}
+          </div>
+        );
+      })() : null}
 
       {variant === "hero" ? (
         <div className="pointer-events-none absolute inset-x-0 top-0" style={{ aspectRatio: `${W} / ${H}` }} aria-hidden>

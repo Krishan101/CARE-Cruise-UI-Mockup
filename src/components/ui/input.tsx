@@ -1,5 +1,6 @@
 // Based on shadcn/ui Input and Textarea (MIT), re-tokenized. Focus is an inset outline, border width never changes.
 import * as React from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const base =
@@ -24,6 +25,20 @@ export function InputAddon({ before, after, className, ...props }: React.Compone
       {before ? <span className="pointer-events-none absolute left-3 text-muted">{before}</span> : null}
       <Input className={cn(before && "pl-7", after && "pr-16", "tabular-nums")} {...props} />
       {after ? <span className="pointer-events-none absolute right-3 text-sm text-muted">{after}</span> : null}
+    </div>
+  );
+}
+
+/** Password input with a show and hide toggle. Takes the same props as Input; id lands on the input itself. */
+export function PasswordInput({ className, ...props }: React.ComponentProps<"input">) {
+  const [show, setShow] = React.useState(false);
+  return (
+    <div className="relative">
+      <Input {...props} type={show ? "text" : "password"} className={cn("pr-11", className)} />
+      <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? "Hide password" : "Show password"} aria-pressed={show}
+        className="absolute top-1/2 right-1.5 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-sm text-muted hover:bg-paper-2 hover:text-ink">
+        {show ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
+      </button>
     </div>
   );
 }

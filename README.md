@@ -4,7 +4,7 @@ A high-fidelity, interactive UI mockup of the **CARE (Cruise Anytime Recreation 
 
 It covers the public marketing site, login, three staff role areas (admin, trip planning, booking desk) and the passenger self-service portal, all running on mock data shaped exactly like the Part 1 `AK_` database schema.
 
-> **Status:** Phase 3 of 11 complete (component library and style guide). Progress is tracked in [docs/checklist.md](docs/checklist.md).
+> **Status:** Phase 4 of 11 complete (landing page, sign in, forced password change). Progress is tracked in [docs/checklist.md](docs/checklist.md).
 
 ## Open it
 
@@ -27,8 +27,22 @@ It covers the public marketing site, login, three staff role areas (admin, trip 
 | CARE components (route line, deck map, itinerary, bed meter, stats, states) | Done | `src/components/domain/` |
 | Living style guide | Done | `#/design-system` |
 | Provisional data, derived values, business rules | Done (real sample data pending) | `src/mock/`, `src/lib/` |
-| Landing page, login | Next (Phase 4) | |
+| Landing page (parallax, pinned voyage scroll, stateroom strip) | Done | `#/` |
+| Sign in, forgot password, forced password change | Done | `#/login`, `#/set-password` |
+| App shell and role navigation | Next (Phase 5) | |
 | Admin, trip planner, booking desk, passenger portal | Planned (Phases 5 to 9) | |
+
+## Routes and demo accounts
+
+| Route | Screen |
+|---|---|
+| `#/` | Landing page |
+| `#/login` | Sign in (demo accounts listed under the form) |
+| `#/set-password` | Forced password change on first sign-in |
+| `#/design-system` | Living style guide |
+| `#/admin`, `#/planner`, `#/bookings`, `#/portal` | Role areas, placeholders until Phases 6 to 9 |
+
+Demo password is `care2027`. Accounts that must change password use their initial one: `chidi.okafor@example.com` (passenger, date of birth `14021992`) and `sam.whitfield` (staff, `Temp-2026`). `jon.amari` is turned off to show that error.
 
 ## Design in one paragraph
 
@@ -54,7 +68,10 @@ src/
   components/domain/  logo, route line, deck map, itinerary, bed meter, stats, states
   mock/            types.ts (AK_ schema) and data.ts (provisional rows)
   lib/             derive.ts (computed values), rules.ts (business rules, permissions), format.ts
-  pages/           screens, added phase by phase
+  app/             router, mock session
+  components/marketing/  reveal, photo slot, chart grid (landing only)
+  pages/public/    landing, login, set password
+  pages/system/    style guide, placeholders
 brand/logo/        outlined SVG logos, favicons, app icons
 docs/              plan, direction, design, checklist
 dist/              single-file build

@@ -27,3 +27,38 @@
   /* Skeleton: static, no shimmer (design.md 5.4) */
   .skeleton { background: var(--color-paper-3); border-radius: var(--radius-xs) }
 }
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent],
+.lenis [data-lenis-prevent-wheel],
+.lenis [data-lenis-prevent-touch],
+.lenis [data-lenis-prevent-vertical],
+.lenis [data-lenis-prevent-horizontal] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+.lenis.lenis-autoToggle {
+  transition-property: overflow;
+  transition-duration: 1ms;
+  transition-behavior: allow-discrete;
+}
+
+/* Footer port marquee: 60s loop, pauses on hover, focus and when the pause control is pressed */
+@keyframes care-marquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+@layer components {
+  .marquee-track { animation: care-marquee 60s linear infinite }
+  .marquee:hover .marquee-track, .marquee:focus-within .marquee-track, .marquee[data-paused="true"] .marquee-track { animation-play-state: paused }
+  .fill-slot { border: 1px dashed var(--color-rule-strong); border-radius: var(--radius-xs); padding: 0 6px; color: var(--color-muted) }
+}
+@media (prefers-reduced-motion: reduce) { .marquee-track { animation: none } }
