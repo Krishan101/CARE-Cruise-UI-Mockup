@@ -1,21 +1,74 @@
 # CARE Cruise UI mockup
 
-React 19 + Tailwind v4 mockup of the CARE Cruise booking system. Read `design.md` and `direction.md` first.
+A high-fidelity, interactive UI mockup of the **CARE (Cruise Anytime Recreation Excellence)** booking system, built in React 19 and Tailwind CSS v4 so a developer can lift components straight into the real app.
+
+It covers the public marketing site, login, three staff role areas (admin, trip planning, booking desk) and the passenger self-service portal, all running on mock data shaped exactly like the Part 1 `AK_` database schema.
+
+> **Status:** Phase 3 of 11 complete (component library and style guide). Progress is tracked in [docs/checklist.md](docs/checklist.md).
 
 ## Open it
-- **No install:** open `dist/index.html` in Chrome, Edge or Safari. Everything (fonts included) is inlined.
-- **Develop:** `npm install`, then `npm run dev`. Build with `npm run build`.
 
-## Where things are
-| Path | What |
+- **No install:** open [`dist/index.html`](dist/index.html) in Chrome, Edge or Safari. Fonts and code are inlined, so it works straight from disk.
+- **Develop:**
+  ```bash
+  npm install
+  npm run dev        # local dev server
+  npm run build      # rebuilds dist/index.html
+  npm run contrast   # re-runs the 32 color contrast checks
+  ```
+
+## What's in it so far
+
+| Area | Status | Where |
+|---|---|---|
+| Design tokens (color, type, space, radius, motion) | Done | `src/design-system/tokens.css` |
+| Logo (Cradle) and icons | Done | `brand/logo/` |
+| Base controls (buttons, fields, selects, tables, drawers, dialogs, menus, toasts) | Done | `src/components/ui/` |
+| CARE components (route line, deck map, itinerary, bed meter, stats, states) | Done | `src/components/domain/` |
+| Living style guide | Done | `#/design-system` |
+| Provisional data, derived values, business rules | Done (real sample data pending) | `src/mock/`, `src/lib/` |
+| Landing page, login | Next (Phase 4) | |
+| Admin, trip planner, booking desk, passenger portal | Planned (Phases 5 to 9) | |
+
+## Design in one paragraph
+
+Composed, exact, quietly warm. The world is the chart room and the deck plan: cool harbor neutrals, deep navy, and brass used only as a signal on the landing page and portal. Staff screens stay quiet and dense; the richness goes into two moments, the **route line** (every voyage plotted like a course on a sea chart) and the **deck map** (a plan view of the ship with cabins colored by price). Castoro for headlines, Hanken Grotesk for the interface, JetBrains Mono for cabin numbers. Full reasoning in [docs/direction.md](docs/direction.md), exact rules in [docs/design.md](docs/design.md).
+
+## Docs
+
+| File | What's in it |
 |---|---|
-| `src/design-system/tokens.css` | All tokens (Tailwind `@theme`). The only place colors, fonts, radii and shadows are defined. |
-| `src/components/ui` | Base controls (Radix + tokens), adapted from shadcn/ui (MIT). |
-| `src/components/domain` | CARE pieces: logo, route line, deck map, itinerary, bed meter, stats, states. |
-| `src/mock` | Provisional data shaped like the `AK_` schema. Will be replaced by the Part 1 sample data. |
-| `src/lib/derive.ts` | Computed values: age, trip ports and nights, group statement. |
-| `src/lib/rules.ts` | Business rules from the handoff, section 7, and role permissions. |
-| `brand/logo` | Outlined logo files and usage rules. |
+| [docs/plan.md](docs/plan.md) | Scope, locked decisions, screen list, flows, cancellation rules, DB columns the UI assumes |
+| [docs/direction.md](docs/direction.md) | Creative brief: character, world, signature, voice, imagery, motion, logo |
+| [docs/design.md](docs/design.md) | The locked design system: tokens, components, patterns, screen rules, accessibility, library choices |
+| [docs/checklist.md](docs/checklist.md) | Phase-by-phase build plan and progress |
+| [docs/phase1-review.html](docs/phase1-review.html) | Phase 1 review sheet: palette, contrast results, type pairings, logo concepts |
+| [brand/logo/README.md](brand/logo/README.md) | Logo files and usage rules |
 
-## Routes (hash based)
-- `#/design-system`: living style guide. Screens are added phase by phase (see `checklist.md`).
+## Project layout
+
+```
+src/
+  design-system/   tokens.css (Tailwind @theme), motion.css
+  components/ui/   Radix-based controls, adapted from shadcn/ui (MIT)
+  components/domain/  logo, route line, deck map, itinerary, bed meter, stats, states
+  mock/            types.ts (AK_ schema) and data.ts (provisional rows)
+  lib/             derive.ts (computed values), rules.ts (business rules, permissions), format.ts
+  pages/           screens, added phase by phase
+brand/logo/        outlined SVG logos, favicons, app icons
+docs/              plan, direction, design, checklist
+dist/              single-file build
+scripts/           contrast checker
+```
+
+## Business rules implemented
+
+From the handoff, section 7, in `src/lib/rules.ts`: one group per passenger per trip, beds for guests aged 5+, no overlapping trips on a ship, cabins belong to the trip's ship, ship structure locks once it has a trip, package age limits at trip start (5+, bar 21+), occupants must be group members, location price order guidance, itinerary time order, and role permissions. Derived values (age, trip start and end port, nights, group statement and balance) are in `src/lib/derive.ts`, never stored.
+
+## Data
+
+`src/mock/data.ts` is **provisional**: written from the handoff while the Part 1 sample SQL (`AK_Project_Part1_data_mysql.sql`, 771 rows) is pending. When it arrives, only that file changes. Columns the UI assumes but the Part 1 schema does not have yet (trip status, cancellation, check-in, refunds) are listed in [docs/plan.md](docs/plan.md), section 8.
+
+## Credits
+
+Practices adapted from Hallmark (Nutlope), unslop (Damir Sokolovsky, CC BY 4.0), Astryx (Meta) and 21st MCP. Components adapted from shadcn/ui and Origin UI (MIT). Motion by Motion (MIT).
