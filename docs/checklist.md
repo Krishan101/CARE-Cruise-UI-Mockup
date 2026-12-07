@@ -57,7 +57,7 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done. Each phase ends with a **revi
 - [x] Forced password change with live rules (10+ chars, letter and number, not username or date of birth)
 - [x] Role routing after sign-in (placeholders until Phases 6 to 9)
 - [x] Checked at 1280 x 800, 1440 and 1920; no console errors
-- [ ] **Review gate**
+- [x] **Review gate: Phase 4 approved 7 Dec 2026**
 
 ## Phase 5: App shell
 - [ ] Sidebar per role, top bar, account menu

@@ -1,5 +1,7 @@
 # CARE Cruise UI mockup
 
+**Live demo: [krishan101.github.io/CARE-Cruise-UI-Mockup](https://krishan101.github.io/CARE-Cruise-UI-Mockup/)**
+
 A high-fidelity, interactive UI mockup of the **CARE (Cruise Anytime Recreation Excellence)** booking system, built in React 19 and Tailwind CSS v4 so a developer can lift components straight into the real app.
 
 It covers the public marketing site, login, three staff role areas (admin, trip planning, booking desk) and the passenger self-service portal, all running on mock data shaped exactly like the Part 1 `AK_` database schema.
