@@ -2,7 +2,7 @@
 // account menu. Passenger portal: top navigation on harbor white. Both carry the mockup-only role switcher.
 import * as React from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
-import { ChevronDown, KeyRound, LogOut, PanelLeftClose, PanelLeftOpen, Search, Eye } from "lucide-react";
+import { Check, ChevronDown, KeyRound, LogOut, PanelLeftClose, PanelLeftOpen, Search, Eye } from "lucide-react";
 import { Logo, Mark } from "@/components/domain/logo";
 import { Kbd } from "@/components/ui/misc";
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger, Tooltip } from "@/components/ui/overlay";
@@ -10,11 +10,11 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ChangePasswordDialog } from "@/components/domain/change-password-dialog";
 import { can, ROLE_LABEL } from "@/lib/rules";
 import { cn } from "@/lib/cn";
-import * as db from "@/mock/data";
 import { tripSummary } from "@/lib/derive";
 import { dateRange } from "@/lib/format";
 import { homeFor, resolveAccount, useSession, type Session } from "./session";
 import { itemFor, portalNav, staffNav, type NavItem } from "./nav";
+import { PortalTripProvider, usePortalTrip } from "./portal-trip";
 
 // ---------------- shared pieces ----------------
 const initials = (name: string) => name.split(" ").map((p) => p[0]).slice(0, 2).join("");
@@ -203,22 +203,31 @@ export function StaffShell() {
 export function PortalShell() {
   const { session } = useSession();
   if (!session?.passengerId) return null;
-  const groupIds = db.groupMembers.filter((m) => m.passengerId === session.passengerId).map((m) => m.groupId);
-  const myTrips = db.guestGroups.filter((g) => groupIds.includes(g.groupId) && g.status === "ACTIVE").map((g) => db.trips.find((t) => t.tripId === g.tripId)!);
-  const trip = myTrips[0];
-  const t = trip ? tripSummary(trip.tripId) : undefined;
+  return <PortalTripProvider passengerId={session.passengerId}><PortalFrame /></PortalTripProvider>;
+}
+
+function PortalFrame() {
+  const { voyages, current, choose } = usePortalTrip();
+  const t = current ? tripSummary(current.trip.tripId) : undefined;
   return (
     <div className="flex min-h-dvh flex-col bg-harbor">
       <header className="sticky top-0 z-(--z-sticky-nav) border-b border-rule bg-harbor">
         <div className="mx-auto flex h-16 max-w-site items-center gap-8 px-10">
           <Link to="/portal" aria-label="My voyage"><Logo size="sm" /></Link>
-          {trip ? (
-            myTrips.length > 1 ? (
+          {current ? (
+            voyages.length > 1 ? (
               <Menu>
-                <MenuTrigger asChild><button type="button" className="flex items-center gap-1.5 text-sm text-ink-2 hover:text-ink">{trip.tripName}<ChevronDown className="size-3.5" aria-hidden /></button></MenuTrigger>
-                <MenuContent align="start">{myTrips.map((x) => <MenuItem key={x.tripId}>{x.tripName}</MenuItem>)}</MenuContent>
+                <MenuTrigger asChild><button type="button" className="flex items-center gap-1.5 rounded-sm px-2 py-1 text-sm text-ink-2 hover:bg-paper-2 hover:text-ink">{current.trip.tripName}, {dateRange(t?.startDate, t?.endDate)}<ChevronDown className="size-3.5" aria-hidden /></button></MenuTrigger>
+                <MenuContent align="start">
+                  <MenuLabel>Your voyages</MenuLabel>
+                  {voyages.map((v) => { const s = tripSummary(v.trip.tripId); return (
+                    <MenuItem key={v.trip.tripId} onSelect={() => choose(v.trip.tripId)}>
+                      <span className="flex w-full items-center justify-between gap-6"><span>{v.trip.tripName}<span className="block text-xs text-muted">{dateRange(s.startDate, s.endDate)}</span></span>{v.trip.tripId === current.trip.tripId ? <Check className="size-4 text-sea" aria-hidden /> : null}</span>
+                    </MenuItem>
+                  ); })}
+                </MenuContent>
               </Menu>
-            ) : <span className="text-sm text-ink-2">{trip.tripName}, {dateRange(t?.startDate, t?.endDate)}</span>
+            ) : <span className="text-sm text-ink-2">{current.trip.tripName}, {dateRange(t?.startDate, t?.endDate)}</span>
           ) : null}
           <div className="ml-auto flex items-center gap-4"><RoleSwitcher /><AccountMenu /></div>
         </div>

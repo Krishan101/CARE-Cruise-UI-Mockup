@@ -43,9 +43,11 @@ interface DeckMapProps {
   interactive?: CabinStatus[];
   /** Legend label for the selected state. */
   selectedLabel?: string;
+  /** Picture only: no legend and no cabin detail panel (the portal's "where is my cabin" view). */
+  preview?: boolean;
 }
 
-export function DeckMap({ cabins, onToggle, surface = "staff", title, className, selectable = true, interactive = ["available", "selected"], selectedLabel = "In this booking" }: DeckMapProps) {
+export function DeckMap({ cabins, onToggle, surface = "staff", title, className, selectable = true, interactive = ["available", "selected"], selectedLabel = "In this booking", preview }: DeckMapProps) {
   const { pos, sideCols, rows } = React.useMemo(() => layout(cabins), [cabins]);
   const ordered = React.useMemo(() => [...cabins].sort((a, b) => {
     const pa = pos.get(a.room.stateroomId)!, pb = pos.get(b.room.stateroomId)!;
@@ -156,9 +158,9 @@ export function DeckMap({ cabins, onToggle, surface = "staff", title, className,
             })}
           </div>
         </div>
-        <Legend surface={surface} selectable={selectable} selectedLabel={selectedLabel} />
+        {!preview ? <Legend surface={surface} selectable={selectable} selectedLabel={selectedLabel} /> : null}
       </div>
-      <CabinPeek cabin={peek} />
+      {!preview ? <CabinPeek cabin={peek} /> : null}
     </div>
   );
 }

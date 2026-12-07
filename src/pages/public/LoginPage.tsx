@@ -21,7 +21,7 @@ const demo = [
   { login: "daniel.ortiz", note: "Trips and bookings" },
   { login: "priya.raman", note: "Bookings only" },
   { login: "sam.whitfield", note: "New staff, must change password" },
-  { login: "anika.patel@example.com", note: "Passenger" },
+  { login: "anika.patel@example.com", note: "Passenger, two voyages" },
   { login: "chidi.okafor@example.com", note: "Passenger, first sign-in" },
   { login: "jon.amari", note: "Turned off" },
 ];

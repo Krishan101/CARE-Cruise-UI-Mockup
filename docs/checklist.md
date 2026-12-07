@@ -105,13 +105,16 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done. Each phase ends with a **revi
 - [ ] **Review gate** (collected before Phase 10)
 
 ## Phase 9: Passenger portal
-- [ ] My voyage with trip switcher and countdown
-- [ ] My cabin
-- [ ] Packages and venue access, restaurant directory
-- [ ] Entertainment reservations
-- [ ] Payments and statement
-- [ ] Profile, email change warning, change password
-- [ ] **Review gate**
+- [x] My voyage: voyage title, days-to-go countdown, boarding port and sailing time, hero route line, itinerary, at-a-glance links (cabin, balance, next reservation)
+- [x] Trip switcher in the portal header when a passenger has more than one voyage (demo: `anika.patel@example.com`), remembered for the tab
+- [x] Cabin: number, type and facts, who shares it (under 5 shares a bed), the rest of the group's cabins, deck plan with your cabin marked
+- [x] Packages and dining: your packages with what they open, restaurants and bars by deck with hours, tagged where your package applies
+- [x] Entertainment: your group's reservations, deck, who is included, fee or included, checked-in state
+- [x] Statement: charges, paid, balance, full printable statement
+- [x] Profile: contact details with validation and duplicate checks, email change keeps the username, change password
+- [x] Empty state when a passenger has no active voyage
+- [x] Checked at 1280, 1440 and 1920 with reduced motion; no console errors
+- [ ] **Review gate** (collected before Phase 10)
 
 ## Phase 10: Polish
 - [ ] Nine-pass review (`design.md` section 9) on every screen

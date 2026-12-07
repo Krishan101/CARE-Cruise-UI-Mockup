@@ -206,6 +206,7 @@ export const guestGroups: T.GuestGroup[] = [
   { groupId: 4, tripId: 1, groupName: "Rivera family", groupType: "FAMILY", status: "ACTIVE" },
   { groupId: 5, tripId: 1, groupName: "Lindqvist", groupType: "SOLO", status: "CANCELLED", cancelledDate: "2026-11-28", cancelReason: "Travel dates changed" },
   { groupId: 6, tripId: 3, groupName: "Nguyen family", groupType: "FAMILY", status: "ACTIVE" },
+  { groupId: 7, tripId: 2, groupName: "Patel anniversary", groupType: "COUPLE", status: "ACTIVE" },
 ];
 export const groupMembers: T.GroupMember[] = [
   { groupId: 1, passengerId: 1, isLead: true }, { groupId: 1, passengerId: 2, isLead: false }, { groupId: 1, passengerId: 3, isLead: false }, { groupId: 1, passengerId: 4, isLead: false },
@@ -214,6 +215,7 @@ export const groupMembers: T.GroupMember[] = [
   { groupId: 4, passengerId: 10, isLead: true }, { groupId: 4, passengerId: 11, isLead: false }, { groupId: 4, passengerId: 12, isLead: false }, { groupId: 4, passengerId: 13, isLead: false }, { groupId: 4, passengerId: 14, isLead: false },
   { groupId: 5, passengerId: 15, isLead: true },
   { groupId: 6, passengerId: 16, isLead: true }, { groupId: 6, passengerId: 17, isLead: false }, { groupId: 6, passengerId: 18, isLead: false },
+  { groupId: 7, passengerId: 1, isLead: true }, { groupId: 7, passengerId: 2, isLead: false },
 ];
 
 const cabin = (shipId: number, no: string) => staterooms.find((s) => s.shipId === shipId && s.cabinNumber === no)!.stateroomId;
@@ -227,6 +229,7 @@ export const stateroomBookings: T.StateroomBooking[] = [
   { tripId: 1, stateroomId: cabin(1, "9020"), groupId: 4, bookingDate: "2026-09-18", status: "ACTIVE" },
   { tripId: 1, stateroomId: cabin(1, "9031"), groupId: 5, bookingDate: "2026-11-01", status: "CANCELLED" },
   { tripId: 3, stateroomId: cabin(2, "9011"), groupId: 6, bookingDate: "2026-10-27", status: "ACTIVE" },
+  { tripId: 2, stateroomId: cabin(1, "10005"), groupId: 7, bookingDate: "2026-12-01", status: "ACTIVE" },
 ];
 export const cabinOccupancy: T.CabinOccupancy[] = [
   ...[1, 2, 3, 4].map((p) => ({ tripId: 1, stateroomId: cabin(1, "9008"), passengerId: p })),
@@ -236,6 +239,7 @@ export const cabinOccupancy: T.CabinOccupancy[] = [
   ...[10, 11, 13].map((p) => ({ tripId: 1, stateroomId: cabin(1, "9019"), passengerId: p })),
   ...[12, 14].map((p) => ({ tripId: 1, stateroomId: cabin(1, "9020"), passengerId: p })),
   ...[16, 17, 18].map((p) => ({ tripId: 3, stateroomId: cabin(2, "9011"), passengerId: p })),
+  ...[1, 2].map((p) => ({ tripId: 2, stateroomId: cabin(1, "10005"), passengerId: p })),
 ];
 export const passengerPackages: T.PassengerPackage[] = [
   { passengerId: 1, tripId: 1, packageId: 1, purchaseDate: "2026-10-02" }, { passengerId: 2, tripId: 1, packageId: 1, purchaseDate: "2026-10-02" },
@@ -270,4 +274,5 @@ export const payments: T.Payment[] = [
   { paymentId: 6, groupId: 5, paymentDate: "2026-11-01", amountUsd: 800, paymentMethod: "CASH", paymentType: "PAYMENT" },
   { paymentId: 7, groupId: 5, paymentDate: "2026-11-28", amountUsd: 800, paymentMethod: "CASH", paymentType: "REFUND" },
   { paymentId: 8, groupId: 6, paymentDate: "2026-10-27", amountUsd: 2200, paymentMethod: "CREDIT", paymentType: "PAYMENT" },
+  { paymentId: 9, groupId: 7, paymentDate: "2026-12-01", amountUsd: 600, paymentMethod: "CREDIT", paymentType: "PAYMENT" },
 ];

@@ -7,7 +7,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { SessionProvider } from "./session";
 import { RequirePassenger, RequireStaff, Gate } from "./guards";
 import { StaffShell, PortalShell } from "./shells";
-import { allStaffItems, portalNav } from "./nav";
+import { allStaffItems } from "./nav";
 import { DesignSystemPage } from "@/pages/system/DesignSystemPage";
 import { ComingSoon, NotFoundPage } from "@/pages/system/StatusPages";
 import { LandingPage } from "@/pages/public/LandingPage";
@@ -22,6 +22,7 @@ import { CabinPricingPage } from "@/pages/staff/planner/CabinPricing";
 import { BookingDashboard, CheckInPage, GroupsPage, PassengersPage } from "@/pages/staff/booking/BookingPages";
 import { GroupWorkspacePage } from "@/pages/staff/booking/GroupWorkspace";
 import { NewBookingPage } from "@/pages/staff/booking/NewBooking";
+import { CabinPage, EntertainmentPage as PortalEntertainmentPage, MyVoyagePage, PackagesPage as PortalPackagesPage, ProfilePage, StatementPage } from "@/pages/portal/PortalPages";
 import { useSession } from "./session";
 import type { ReactNode } from "react";
 import { LoginPage } from "@/pages/public/LoginPage";
@@ -82,9 +83,12 @@ export function App() {
               </Route>
 
               <Route path="/portal" element={<RequirePassenger><PortalShell /></RequirePassenger>}>
-                {portalNav.map((i) => i.to === "/portal"
-                  ? <Route key={i.to} index element={<ComingSoon item={i} portal />} />
-                  : <Route key={i.to} path={rel(i.to, "/portal")} element={<ComingSoon item={i} portal />} />)}
+                <Route index element={<MyVoyagePage />} />
+                <Route path="cabin" element={<CabinPage />} />
+                <Route path="packages" element={<PortalPackagesPage />} />
+                <Route path="entertainment" element={<PortalEntertainmentPage />} />
+                <Route path="statement" element={<StatementPage />} />
+                <Route path="profile" element={<ProfilePage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Route>
 

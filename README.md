@@ -6,7 +6,7 @@ A high-fidelity, interactive UI mockup of the **CARE (Cruise Anytime Recreation 
 
 It covers the public marketing site, login, three staff role areas (admin, trip planning, booking desk) and the passenger self-service portal, all running on mock data shaped exactly like the Part 1 `AK_` database schema.
 
-> **Status:** Phase 8 of 11 complete (admin console, trip planner and booking desk). Progress is tracked in [docs/checklist.md](docs/checklist.md).
+> **Status:** Phase 9 of 11 complete (every screen built; polish and packaging next). Progress is tracked in [docs/checklist.md](docs/checklist.md).
 
 ## Open it
 
@@ -37,7 +37,7 @@ It covers the public marketing site, login, three staff role areas (admin, trip 
 | Admin console: dashboard, staff accounts, passenger logins, 4 catalogs, ships and ship builder | Done | sign in as `maya.brooks` |
 | Trip planner: trips, itinerary editor, cabin pricing, trip cancellation | Done | `#/staff/trips`, `#/staff/pricing` |
 | Booking desk: dashboard, passengers, 9-step booking wizard, group workspace, check-in, statement | Done | sign in as `priya.raman`, `#/staff/bookings/new` |
-| Passenger portal screens | Next (Phase 9) | |
+| Passenger portal: my voyage with trip switcher, cabin, packages and dining, entertainment, statement, profile | Done | sign in as `anika.patel@example.com` |
 
 ## Routes and demo accounts
 
@@ -50,7 +50,7 @@ It covers the public marketing site, login, three staff role areas (admin, trip 
 | `#/staff/...` | Staff app: one shell, sidebar filtered by role |
 | `#/staff/bookings/new` | New booking wizard |
 | `#/staff/groups/1` | Group workspace (Patel family) |
-| `#/portal/...` | Passenger portal (screens arrive in Phase 9) |
+| `#/portal/...` | Passenger portal |
 
 Demo password is `care2027`. Accounts that must change password use their initial one: `chidi.okafor@example.com` (passenger, date of birth `14021992`) and `sam.whitfield` (staff, `Temp-2026`). `jon.amari` is turned off to show that error. Once signed in, the dashed **Mockup: view as** control in the top bar switches between Admin, Trips and bookings, Bookings only and Passenger without signing out.
 
