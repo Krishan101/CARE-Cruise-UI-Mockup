@@ -62,3 +62,12 @@ html.lenis body {
   .fill-slot { border: 1px dashed var(--color-rule-strong); border-radius: var(--radius-xs); padding: 0 6px; color: var(--color-muted) }
 }
 @media (prefers-reduced-motion: reduce) { .marquee-track { animation: none } }
+
+/* Printable statement: only the statement prints, on plain paper (design.md 5.5) */
+@media print {
+  @page { margin: 16mm; }
+  body * { visibility: hidden; }
+  .statement, .statement * { visibility: visible; }
+  .statement { position: absolute; inset: 0 auto auto 0; width: 100%; border: 0; box-shadow: none; padding: 0; }
+  html, body { background: white; }
+}

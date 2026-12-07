@@ -19,6 +19,9 @@ import { ShipBuilderPage, ShipsPage } from "@/pages/staff/admin/Ships";
 import { TripsPage } from "@/pages/staff/planner/Trips";
 import { TripEditorPage } from "@/pages/staff/planner/TripEditor";
 import { CabinPricingPage } from "@/pages/staff/planner/CabinPricing";
+import { BookingDashboard, CheckInPage, GroupsPage, PassengersPage } from "@/pages/staff/booking/BookingPages";
+import { GroupWorkspacePage } from "@/pages/staff/booking/GroupWorkspace";
+import { NewBookingPage } from "@/pages/staff/booking/NewBooking";
 import { useSession } from "./session";
 import type { ReactNode } from "react";
 import { LoginPage } from "@/pages/public/LoginPage";
@@ -43,12 +46,15 @@ const SCREENS: Record<string, ReactNode> = {
   "/staff/ships": <ShipsPage />,
   "/staff/trips": <TripsPage />,
   "/staff/pricing": <CabinPricingPage />,
+  "/staff/bookings/new": <NewBookingPage />,
+  "/staff/passengers": <PassengersPage />,
+  "/staff/groups": <GroupsPage />,
+  "/staff/check-in": <CheckInPage />,
 };
 
 function StaffHome() {
   const { session } = useSession();
-  const item = allStaffItems[0];
-  return session?.role === "ADMIN" ? <AdminDashboard /> : <ComingSoon item={item} />;
+  return session?.role === "ADMIN" ? <AdminDashboard /> : <BookingDashboard />;
 }
 
 export function App() {
@@ -69,6 +75,7 @@ export function App() {
                   ? <Route key={i.to} index element={<StaffHome />} />
                   : <Route key={i.to} path={rel(i.to, "/staff")} element={<Gate cap={i.cap} label={i.label}>{SCREENS[i.to] ?? <ComingSoon item={i} />}</Gate>} />)}
                 <Route path="ships/:shipId" element={<Gate cap="manageShips" label="Ship builder"><ShipBuilderPage /></Gate>} />
+                <Route path="groups/:groupId" element={<Gate cap="book" label="Group workspace"><GroupWorkspacePage /></Gate>} />
                 <Route path="trips/new" element={<Gate cap="manageTrips" label="Trip editor"><TripEditorPage /></Gate>} />
                 <Route path="trips/:tripId" element={<Gate cap="manageTrips" label="Trip editor"><TripEditorPage /></Gate>} />
                 <Route path="*" element={<NotFoundPage />} />

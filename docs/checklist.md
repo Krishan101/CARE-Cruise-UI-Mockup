@@ -90,18 +90,19 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done. Each phase ends with a **revi
 - [ ] **Review gate** (collected before Phase 10)
 
 ## Phase 8: Booking desk
-- [ ] Booking dashboard (operations metrics only)
-- [ ] Passenger search and create, duplicate match
-- [ ] New booking wizard (all 9 steps)
-- [ ] Group workspace tabs
-- [ ] Occupancy drag and drop with keyboard alternative
-- [ ] Package sales with age guard
-- [ ] Entertainment reservations
-- [ ] Payments and refunds
-- [ ] Check-in with fee override
-- [ ] Printable statement
-- [ ] Group and cabin cancellation flows
-- [ ] **Review gate**
+- [x] Booking dashboard (operations only): next departure, guests booked, outstanding balance, check-ins to do, cabins booked by voyage, balances to collect, recent cabin bookings
+- [x] Passengers: search by email, phone or name; create and edit in a drawer; live duplicate match on email and phone offers the existing record
+- [x] New booking wizard, 9 steps (voyage, lead, group, cabins, who sleeps where, packages, entertainment, payment, review); each rule is checked at its step, nothing is written until confirm
+- [x] Group workspace tabs: overview, members, cabins and occupancy, packages, entertainment, payments, statement
+- [x] Occupancy drag and drop with a menu on every guest as the keyboard alternative; bed rule (under 5 needs no bed) blocks over-filling
+- [x] Package matrix with age guard checked on the trip start date (greyed boxes explain why)
+- [x] Entertainment reservations (fee shown, charged at check-in)
+- [x] Payments and refunds (refund capped at amount paid)
+- [x] Check-in by voyage with fee prefilled from the catalog and a per-guest override; undo
+- [x] Printable statement (print shows only the statement)
+- [x] Group cancellation (cancels cabins, clears occupancy, packages and reservations drop off the statement) and single cabin release
+- [x] Checked at 1440 with a full wizard run to a confirmed booking; no console errors
+- [ ] **Review gate** (collected before Phase 10)
 
 ## Phase 9: Passenger portal
 - [ ] My voyage with trip switcher and countdown

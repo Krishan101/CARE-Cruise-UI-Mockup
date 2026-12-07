@@ -185,6 +185,8 @@ Behavior:
 | `AK_PAYMENT` | `PAYMENT_TYPE` (payment / refund) | Refunds on cancellation |
 | `AK_USER_ACCOUNT` | `USERNAME` decoupled from email | Email change without login change |
 
+Note on `AK_STATEROOM_BOOKING`: its primary key (trip, stateroom) cannot hold a cancelled row and a new booking of the same cabin at once. Either add `STATUS` to the key, or move released rows to a history table. The mockup deletes a released cabin's row and keeps cancelled rows only when a whole group is cancelled.
+
 This list will be handed to the developer alongside the mockup.
 
 ---
