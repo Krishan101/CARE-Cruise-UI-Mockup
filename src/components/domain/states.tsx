@@ -43,12 +43,12 @@ export function LoadingRows({ rows = 5, cols = 5 }: { rows?: number; cols?: numb
   );
 }
 
-export function LockedBanner({ shipName, tripName, onOpenTrip }: { shipName: string; tripName: string; onOpenTrip?: () => void }) {
+export function LockedBanner({ shipName, tripName, more = 0, onOpenTrip }: { shipName: string; tripName: string; more?: number; onOpenTrip?: () => void }) {
   return (
     <div className="flex items-center gap-3 rounded-md border border-rule bg-paper-2 px-4 py-3">
       <Lock className="size-4 shrink-0 text-ink-2" aria-hidden />
       <p className="flex-1 text-base text-ink">
-        {shipName}'s structure is locked because <span className="font-medium">{tripName}</span> is scheduled on it. Cabins, entertainment units and restaurants are read only.
+        {shipName}'s structure is locked because <span className="font-medium">{tripName}</span>{more ? ` and ${more} more trip${more === 1 ? "" : "s"} are` : " is"} scheduled on it. Cabins, entertainment units and restaurants are read only.
       </p>
       {onOpenTrip ? <Button variant="link" onClick={onOpenTrip}>Open trip</Button> : null}
     </div>

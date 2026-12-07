@@ -6,14 +6,15 @@ import { MoreHorizontal, Plus, Copy } from "lucide-react";
 import * as db from "@/mock/data";
 import type { PermissionLevel } from "@/mock/types";
 import { mutate, nextId, useDb } from "@/mock/store";
+import { withUndo } from "@/components/ui/undo";
 import { ROLE_LABEL } from "@/lib/rules";
 import { date, dateTime } from "@/lib/format";
 import { useSession } from "@/app/session";
 import { PageHeader } from "@/components/domain/page-header";
-import { SearchBox, TableFrame, Toolbar, useSort } from "@/components/domain/table-tools";
+import { SearchBox, TableFrame, Toolbar, useSort, RowAction } from "@/components/domain/table-tools";
 import { EmptyState } from "@/components/domain/states";
 import { Button } from "@/components/ui/button";
-import { Field } from "@/components/ui/field";
+import { Field, focusFirstInvalid } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/choice";
@@ -86,7 +87,7 @@ export function StaffAccounts() {
             <TBody>
               {filtered.map((r) => (
                 <Tr key={r.accountId} className="cursor-pointer" onClick={() => setEditing(r.accountId)}>
-                  <Td className="font-medium">{r.name}{r.accountId === session?.accountId ? <span className="ml-2 text-sm font-normal text-muted">You</span> : null}</Td>
+                  <Td><RowAction onClick={() => setEditing(r.accountId)}>{r.name}</RowAction>{r.accountId === session?.accountId ? <span className="ml-2 text-sm font-normal text-muted">You</span> : null}</Td>
                   <Td className="font-mono text-sm">{r.username}</Td>
                   <Td>{ROLE_LABEL[r.level]}</Td>
                   <Td>{!r.active ? <Tag>Turned off</Tag> : r.mustChange ? <Tag tone="warning">Temporary password</Tag> : <Tag tone="success">Active</Tag>}</Td>
@@ -98,7 +99,7 @@ export function StaffAccounts() {
                       <MenuContent>
                         <MenuItem onSelect={() => setEditing(r.accountId)}>Edit</MenuItem>
                         <MenuItem disabled={r.accountId === session?.accountId} onSelect={() => { const p = tempPassword(); mutate(() => { const a = db.userAccounts.find((u) => u.accountId === r.accountId)!; a.mustChangePassword = true; }); toast.success(`Temporary password for ${r.name}`, { description: `${p}. They must change it when they sign in.`, duration: 10000 }); }}>Reset password</MenuItem>
-                        <MenuItem disabled={r.accountId === session?.accountId} tone={r.active ? "danger" : undefined} onSelect={() => mutate(() => { const a = db.userAccounts.find((u) => u.accountId === r.accountId)!; a.isActive = !a.isActive; })}>{r.active ? "Turn off account" : "Turn on account"}</MenuItem>
+                        <MenuItem disabled={r.accountId === session?.accountId} tone={r.active ? "danger" : undefined} onSelect={() => { const turnOff = r.active; const run = () => { const a = db.userAccounts.find((u) => u.accountId === r.accountId)!; a.isActive = !a.isActive; }; if (turnOff) withUndo(`${r.name} can no longer sign in`, run); else mutate(run); }}>{r.active ? "Turn off account" : "Turn on account"}</MenuItem>
                       </MenuContent>
                     </Menu>
                   </Td>
@@ -139,7 +140,7 @@ function StaffDrawer({ id, onClose, selfId }: { id: number | "new" | null; onClo
 
   function save() {
     setTried(true);
-    if (!valid) return;
+    if (!valid) { focusFirstInvalid(); return; }
     mutate(() => {
       if (isNew) {
         const accountId = nextId(db.userAccounts, "accountId");

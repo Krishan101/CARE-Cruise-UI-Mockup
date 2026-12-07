@@ -8,6 +8,7 @@ import * as db from "@/mock/data";
 import type { PaymentMethod } from "@/mock/types";
 import { mutate, nextId, useDb } from "@/mock/store";
 import { stateroom, stateroomType, tripSummary, ship as shipOf } from "@/lib/derive";
+import { oneGroupPerTrip } from "@/lib/rules";
 import { dateRange, dateTime, money, nights as fmtNights, titleCase, TODAY_ISO } from "@/lib/format";
 import { PageHeader } from "@/components/domain/page-header";
 import { RouteLine, routeFromTrip } from "@/components/domain/route-line";
@@ -46,13 +47,18 @@ export function NewBookingPage() {
   const beds = d.cabins.reduce((a, id) => a + stateroomType(stateroom(id).stateroomTypeId).numBeds, 0);
   const unplaced = d.members.filter((m) => d.assignment[m] == null || !d.cabins.includes(d.assignment[m]!));
   const est = estimate(d, nights);
-  const payErr = d.payAmount.trim() && (!/^\d+(\.\d{1,2})?$/.test(d.payAmount.trim()) || Number(d.payAmount) <= 0) ? "Enter an amount above 0, or leave empty." : undefined;
+  const payErr = !d.payAmount.trim() ? undefined
+    : !/^\d+(\.\d{1,2})?$/.test(d.payAmount.trim()) || Number(d.payAmount) <= 0 ? "Enter an amount above 0, or leave empty."
+    : Number(d.payAmount) > est.total ? `More than the ${money(est.total)} estimate. Take the rest later, after any extras.` : undefined;
+  // Rule 1: a passenger can be in only one active group per trip. Rechecked whenever the voyage or members change.
+  const clashOf = (pid?: number) => (pid && d.tripId ? oneGroupPerTrip(pid, d.tripId) : null);
+  const memberClash = d.members.map(clashOf).find(Boolean) ?? null;
 
   // What blocks each step (shown under the step, and on Next)
   const blockers: (string | null)[] = [
     !d.tripId ? "Choose a voyage." : null,
-    !d.leadId ? "Choose or create the lead passenger." : null,
-    !d.groupName.trim() ? "Name the group." : null,
+    !d.leadId ? "Choose or create the lead passenger." : clashOf(d.leadId),
+    !d.groupName.trim() ? "Name the group." : memberClash,
     !d.cabins.length ? "Book at least one cabin." : beds < age5 ? `${age5} guests aged 5 or over need ${age5} beds; these cabins have ${beds}. Add a cabin.` : null,
     unplaced.length ? `Put ${unplaced.length} more guest${unplaced.length === 1 ? "" : "s"} in a cabin.` : null,
     null, null,
@@ -68,8 +74,12 @@ export function NewBookingPage() {
     setStep((x) => Math.min(STEPS.length - 1, x + 1));
   }
   function pickTrip(id: number) {
-    // Changing the voyage clears anything tied to the old one
-    set({ tripId: id, cabins: [], assignment: {}, packages: new Set(), reservations: [], members: d.leadId ? [d.leadId] : [] });
+    if (id === d.tripId) return;
+    // Changing the voyage clears anything tied to the old one, including a lead who is already sailing on it
+    const leadClash = d.leadId ? oneGroupPerTrip(d.leadId, id) : null;
+    if (leadClash) toast.error("Lead passenger removed", { description: leadClash });
+    const keep = d.leadId && !leadClash ? [d.leadId] : [];
+    set({ tripId: id, leadId: keep[0], cabins: [], assignment: {}, packages: new Set(), reservations: [], members: keep });
   }
   function pickLead(id: number) {
     const p = db.passengers.find((x) => x.passengerId === id)!;
@@ -77,6 +87,8 @@ export function NewBookingPage() {
   }
 
   function confirm() {
+    const bad = firstBlocked >= 0 ? firstBlocked : blockers.findIndex(Boolean);
+    if (bad >= 0 && bad < STEPS.length - 1) { setStep(bad); setTried(true); toast.error(`Step ${bad + 1} needs attention`, { description: blockers[bad] ?? undefined }); return; }
     const groupId = nextId(db.guestGroups, "groupId");
     mutate(() => {
       db.guestGroups.push({ groupId, tripId: d.tripId!, groupName: d.groupName.trim(), groupType: d.groupType, status: "ACTIVE" });
@@ -106,13 +118,23 @@ export function NewBookingPage() {
         {step === 0 ? (
           onSale.length === 0 ? <EmptyState title="No voyages are on sale" body="A trip planner has to price cabins and put a trip on sale first." /> : (
             <div className="grid grid-cols-3 gap-4" role="radiogroup" aria-label="Voyage">
-              {onSale.map((t) => {
+              {onSale.map((t, i) => {
                 const ts = tripSummary(t.tripId); const selected = d.tripId === t.tripId;
                 const free = db.tripStaterooms.filter((p) => p.tripId === t.tripId && !db.stateroomBookings.some((b) => b.tripId === t.tripId && b.stateroomId === p.stateroomId && b.status === "ACTIVE")).length;
                 return (
                   <button key={t.tripId} type="button" role="radio" aria-checked={selected} onClick={() => pickTrip(t.tripId)}
-                    className={cn("rounded-md border bg-surface p-5 text-left transition-[border-color,box-shadow] duration-(--dur-short)", selected ? "border-navy-700 ring-1 ring-navy-700" : "border-rule hover:border-rule-strong")}>
-                    <div className="flex items-start justify-between gap-3"><p className="text-md font-medium text-ink">{t.tripName}</p>{selected ? <Check className="size-5 text-sea" aria-hidden /> : null}</div>
+                    // Radio pattern: one tab stop, arrow keys move and select
+                    tabIndex={selected || (!d.tripId && i === 0) ? 0 : -1}
+                    onKeyDown={(e) => {
+                      const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+                      if (!step) return;
+                      e.preventDefault();
+                      const n = onSale[(i + step + onSale.length) % onSale.length];
+                      pickTrip(n.tripId);
+                      (e.currentTarget.parentElement?.children[(i + step + onSale.length) % onSale.length] as HTMLElement | undefined)?.focus();
+                    }}
+                    className={cn("rounded-md border bg-surface p-5 text-left transition-[border-color,box-shadow] duration-(--dur-short) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus", selected ? "border-navy-700 ring-1 ring-navy-700" : "border-rule hover:border-rule-strong")}>
+                    <div className="flex items-start justify-between gap-3"><p className="text-md font-medium text-ink">{t.tripName}</p>{selected ? <Check className="size-4 text-sea" aria-hidden /> : null}</div>
                     <p className="text-base text-ink-2">{shipOf(t.shipId).shipName}, {dateRange(ts.startDate, ts.endDate)}</p>
                     <p className="text-sm text-muted tabular-nums">{fmtNights(ts.nights)}, {free} cabins free</p>
                     <div className="mt-4"><RouteLine stops={routeFromTrip(t.tripId)} variant="card" draw={false} /></div>
@@ -137,7 +159,8 @@ export function NewBookingPage() {
             <div className="flex flex-col gap-4">
               <section className="rounded-md border border-rule bg-surface p-6">
                 <div className="grid grid-cols-2 gap-x-4">
-                  <Field id="g-name" label="Group name" error={tried && !d.groupName.trim() ? "Name the group." : undefined}><Input value={d.groupName} onChange={(e) => set({ groupName: e.target.value })} /></Field>
+                  <Field id="g-name" label="Group name" error={tried && !d.groupName.trim() ? "Name the group." : undefined}
+                    helper={d.tripId && db.guestGroups.some((g) => g.tripId === d.tripId && g.status === "ACTIVE" && g.groupName.toLowerCase() === d.groupName.trim().toLowerCase()) ? "Another group on this voyage has this name. Add something to tell them apart." : undefined}><Input value={d.groupName} onChange={(e) => set({ groupName: e.target.value })} /></Field>
                   <Field id="g-type" label="Group type" optional>
                     <Select value={d.groupType} onValueChange={(v) => set({ groupType: v })}>
                       <SelectTrigger id="g-type"><SelectValue /></SelectTrigger>
@@ -204,7 +227,7 @@ export function NewBookingPage() {
               <p className="mt-1 text-base text-ink-2">Optional. The group can pay the rest later, in as many parts as needed.</p>
               <div className="mt-4 flex flex-col gap-2">
                 <Field id="w-pay" label="Amount" optional error={payErr}><InputAddon before="$" inputMode="decimal" value={d.payAmount} onChange={(e) => set({ payAmount: e.target.value })} /></Field>
-                <div className="flex gap-1.5"><Button size="sm" variant="ghost" onClick={() => set({ payAmount: est.total.toFixed(2) })}>Full amount</Button><Button size="sm" variant="ghost" onClick={() => set({ payAmount: (Math.round(est.total * 25) / 100).toFixed(2) })}>25% deposit</Button></div>
+                <div className="-mt-1 flex gap-2"><Button size="sm" variant="secondary" onClick={() => set({ payAmount: est.total.toFixed(2) })}>Full amount</Button><Button size="sm" variant="secondary" onClick={() => set({ payAmount: (Math.round(est.total * 25) / 100).toFixed(2) })}>25% deposit</Button></div>
                 <fieldset className="mt-2"><legend className="mb-1.5 text-sm font-medium text-ink">Method</legend>
                   <RadioGroup value={d.payMethod} onValueChange={(v) => set({ payMethod: v as PaymentMethod })} className="grid-cols-4" aria-label="Method">
                     {(["CREDIT", "DEBIT", "CASH", "WALLET"] as PaymentMethod[]).map((m) => <label key={m} className="flex min-h-10 cursor-pointer items-center gap-2.5 text-base"><Radio value={m} />{titleCase(m)}</label>)}

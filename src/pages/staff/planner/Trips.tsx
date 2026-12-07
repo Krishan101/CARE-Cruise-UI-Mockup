@@ -1,15 +1,16 @@
 // Trips list (Phase 7, Trips and bookings or Admin). Start and end port, dates and nights are derived from the
 // itinerary, never stored. Cancelling a trip with bookings cancels its groups and releases their cabins.
 import * as React from "react";
+import { plural } from "@/lib/format";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { MoreHorizontal, Plus } from "lucide-react";
 import * as db from "@/mock/data";
 import type { Trip, TripStatus } from "@/mock/types";
-import { mutate, useDb } from "@/mock/store";
+import { mutate, useDb, removeWhere } from "@/mock/store";
 import { tripSummary, portName, ship as shipOf } from "@/lib/derive";
 import { dateRange, titleCase, TODAY_ISO } from "@/lib/format";
 import { PageHeader } from "@/components/domain/page-header";
-import { SearchBox, TableFrame, Toolbar, useSort } from "@/components/domain/table-tools";
+import { SearchBox, TableFrame, Toolbar, useSort, RowAction } from "@/components/domain/table-tools";
 import { EmptyState } from "@/components/domain/states";
 import { RouteLine, routeFromTrip } from "@/components/domain/route-line";
 import { Button } from "@/components/ui/button";
@@ -74,7 +75,7 @@ export function TripsPage() {
           <Table>
             <THead><tr>
               <SortTh dir={sort.dirFor("name")} onSort={() => sort.toggle("name")}>Trip</SortTh>
-              <Th className="w-72">Route</Th>
+              <Th className="w-64">Route</Th>
               <SortTh dir={sort.dirFor("start")} onSort={() => sort.toggle("start")}>Dates</SortTh>
               <SortTh align="right" dir={sort.dirFor("nights")} onSort={() => sort.toggle("nights")}>Nights</SortTh>
               <Th align="right">Priced</Th><Th align="right">Booked</Th><Th>Status</Th><Th className="w-12"><span className="sr-only">Actions</span></Th>
@@ -84,11 +85,11 @@ export function TripsPage() {
                 const s = tripSummary(t.tripId); const st = tripStats(t);
                 return (
                   <Tr key={t.tripId} muted={t.status === "CANCELLED"} className="cursor-pointer" onClick={() => nav(`/staff/trips/${t.tripId}`)}>
-                    <Td><span className="block font-medium">{t.tripName}</span><span className="block text-sm text-muted">{shipOf(t.shipId).shipName}, {portName(s.startPortId)} to {portName(s.endPortId)}</span></Td>
+                    <Td><RowAction to={`/staff/trips/${t.tripId}`} className="block">{t.tripName}</RowAction><span className="block text-sm text-muted">{shipOf(t.shipId).shipName}, {portName(s.startPortId)} to {portName(s.endPortId)}</span></Td>
                     <Td><RouteLine stops={routeFromTrip(t.tripId)} variant="inline" draw={false} /></Td>
                     <Td className="whitespace-nowrap">{dateRange(s.startDate, s.endDate)}</Td>
                     <Td align="right">{s.nights}</Td>
-                    <Td align="right">{st.priced === 0 ? <span className="text-muted">None</span> : `${st.priced} of ${st.cabins}`}</Td>
+                    <Td align="right" className="whitespace-nowrap">{st.priced === 0 ? <span className="text-muted">None</span> : `${st.priced} of ${st.cabins}`}</Td>
                     <Td align="right">{st.booked}</Td>
                     <Td className="keep"><Tag tone={STATUS_TONE[t.status]}>{statusLabel(t.status)}</Tag></Td>
                     <Td align="right" className="keep" onClick={(e) => e.stopPropagation()}>
@@ -133,8 +134,9 @@ function CancelTripDialog({ tripId, onClose }: { tripId: number | null; onClose:
       trip!.status = "CANCELLED";
       for (const g of st.groups) { g.status = "CANCELLED"; g.cancelledDate = TODAY_ISO; g.cancelReason = `Trip cancelled: ${reason.trim()}`; }
       for (const b of db.stateroomBookings.filter((b) => b.tripId === trip!.tripId)) b.status = "CANCELLED";
+      removeWhere(db.cabinOccupancy, (o) => o.tripId === trip!.tripId);
     });
-    toast.success(`${trip!.tripName} cancelled`, needsAck ? { description: `${st.groups.length} groups cancelled. Refunds are due on their statements.` } : undefined);
+    toast.success(`${trip!.tripName} cancelled`, needsAck ? { description: `${plural(st.groups.length, "group")} cancelled. Refunds are due on their statements.` } : undefined);
     onClose();
   }
   return (
@@ -142,11 +144,11 @@ function CancelTripDialog({ tripId, onClose }: { tripId: number | null; onClose:
       <DialogContent>
         <DialogTitle>Cancel {trip.tripName}?</DialogTitle>
         <DialogDescription>
-          {needsAck ? `${st.groups.length} active groups hold ${st.booked} cabins. Cancelling the trip cancels every group, releases the cabins, and shows ${paid.toLocaleString("en-US", { style: "currency", currency: "USD" })} paid so far as refunds due.` : "No one has booked it yet. The trip stays in the list as cancelled."}
+          {needsAck ? `${plural(st.groups.length, "active group")} ${st.groups.length === 1 ? "holds" : "hold"} ${plural(st.booked, "cabin")}. Cancelling the trip cancels every group, releases the cabins, and shows ${paid.toLocaleString("en-US", { style: "currency", currency: "USD" })} paid so far as refunds due.` : "No one has booked it yet. The trip stays in the list as cancelled."}
         </DialogDescription>
         <div className="mt-4">
           <Field id="ct-reason" label="Reason" error={tried && !reason.trim() ? "Enter a reason. It is recorded on each group." : undefined}><Textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="For example, ship maintenance moved forward" /></Field>
-          {needsAck ? <ChoiceRow control={<Checkbox checked={ack} onCheckedChange={(v) => setAck(v === true)} />} hint={tried && !ack ? "Confirm to continue" : undefined}>I understand {st.groups.length} groups will be cancelled</ChoiceRow> : null}
+          {needsAck ? <ChoiceRow control={<Checkbox checked={ack} onCheckedChange={(v) => setAck(v === true)} />} hint={tried && !ack ? "Confirm to continue" : undefined}>I understand {st.groups.length === 1 ? "1 group" : `${st.groups.length} groups`} will be cancelled</ChoiceRow> : null}
         </div>
         <DialogFooter><DialogClose asChild><Button variant="ghost">Keep trip</Button></DialogClose><Button variant="danger-solid" onClick={confirm}>Cancel trip</Button></DialogFooter>
       </DialogContent>

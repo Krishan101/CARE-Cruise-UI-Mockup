@@ -100,7 +100,12 @@ function TripEditor() {
     if (errors.length) return;
     const id = trip?.tripId ?? nextId(db.trips, "tripId");
     mutate(() => {
-      if (trip) { trip.tripName = name.trim(); if (!hasBookings) trip.shipId = Number(shipId); if (status) trip.status = status; }
+      if (trip) {
+        trip.tripName = name.trim();
+        // A new ship means new cabins: the old ship's prices no longer apply
+        if (!hasBookings && trip.shipId !== Number(shipId)) { removeWhere(db.tripStaterooms, (p) => p.tripId === trip.tripId); trip.shipId = Number(shipId); }
+        if (status) trip.status = status;
+      }
       else db.trips.push({ tripId: id, shipId: Number(shipId), tripName: name.trim(), status: status ?? "DRAFT" });
       removeWhere(db.tripSegments, (s) => s.tripId === id);
       db.tripSegments.push(...segs.map((s) => ({ ...s, tripId: id })));
@@ -215,23 +220,24 @@ function CallRow({ row, index, count, readOnly, error, onChange, onMove, onRemov
           <GripVertical className="size-4" aria-hidden />
         </button>
         <span className="mt-8 w-6 shrink-0 font-mono text-sm text-muted tabular-nums">{index + 1}</span>
-        <div className="grid flex-1 grid-cols-7 gap-3">
-          <div className="col-span-3 flex flex-col gap-1.5">
+        <div className="grid min-w-0 flex-1 grid-cols-12 gap-3">
+          {/* Port on its own row below 1536px so the date-time fields show their full value */}
+          <div className="col-span-12 flex min-w-0 flex-col gap-1.5 2xl:col-span-4">
             <label htmlFor={`port-${index}`} className="text-sm font-medium text-ink">{first ? "Embarks at" : last ? "Ends at" : "Calls at"}</label>
             <Select value={row.portId} onValueChange={(v) => onChange({ portId: v })} disabled={readOnly}>
               <SelectTrigger id={`port-${index}`} aria-invalid={!!error && !row.portId}><SelectValue placeholder="Choose a port" /></SelectTrigger>
               <SelectContent>{db.ports.map((p) => <SelectItem key={p.portId} value={String(p.portId)}>{p.city}, {p.portName}</SelectItem>)}</SelectContent>
             </Select>
           </div>
-          <div className="col-span-2 flex flex-col gap-1.5">
+          <div className="col-span-6 flex flex-col gap-1.5 2xl:col-span-4">
             <label htmlFor={`arr-${index}`} className="text-sm font-medium text-ink">Arrives</label>
             {first ? <p className="flex h-9 items-center text-base text-muted">Boarding</p> : <Input id={`arr-${index}`} type="datetime-local" value={row.arrival} onChange={(e) => onChange({ arrival: e.target.value })} disabled={readOnly} className="tabular-nums" />}
           </div>
-          <div className="col-span-2 flex flex-col gap-1.5">
+          <div className="col-span-6 flex flex-col gap-1.5 2xl:col-span-4">
             <label htmlFor={`dep-${index}`} className="text-sm font-medium text-ink">Departs</label>
             {last ? <p className="flex h-9 items-center text-base text-muted">Final port</p> : <Input id={`dep-${index}`} type="datetime-local" value={row.departure} onChange={(e) => onChange({ departure: e.target.value })} disabled={readOnly} className="tabular-nums" />}
           </div>
-          {error ? <p className="col-span-7 text-sm text-danger" role="alert">{error}</p> : (row.arrival || row.departure) ? <p className="col-span-7 text-xs text-muted">{[row.arrival && !first ? `In ${dateTime(row.arrival)}` : "", row.departure && !last ? `out ${dateTime(row.departure)}` : ""].filter(Boolean).join(", ")}</p> : null}
+          {error ? <p className="col-span-12 text-sm text-danger" role="alert">{error}</p> : (row.arrival || row.departure) ? <p className="col-span-12 text-xs text-muted">{[row.arrival && !first ? `In ${dateTime(row.arrival)}` : "", row.departure && !last ? `out ${dateTime(row.departure)}` : ""].filter(Boolean).join(", ")}</p> : null}
         </div>
         {!readOnly ? (
           <div className="mt-6 flex shrink-0 gap-0.5">

@@ -9,16 +9,15 @@ import type { Entertainment, Package, Port, StateroomType } from "@/mock/types";
 import { mutate, nextId, removeWhere, useDb } from "@/mock/store";
 import { money, titleCase } from "@/lib/format";
 import { PageHeader } from "@/components/domain/page-header";
-import { SearchBox, TableFrame, Toolbar, useSort } from "@/components/domain/table-tools";
+import { SearchBox, TableFrame, Toolbar, useSort, RowAction } from "@/components/domain/table-tools";
 import { EmptyState } from "@/components/domain/states";
 import { Button } from "@/components/ui/button";
-import { Field } from "@/components/ui/field";
+import { Field, focusFirstInvalid } from "@/components/ui/field";
 import { Input, InputAddon } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { SortTh, Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
-import { Tag } from "@/components/ui/misc";
 
 type Val = string;
 interface FieldDef { key: string; label: string; kind: "text" | "int" | "decimal" | "money" | "select"; options?: [string, string][]; optional?: boolean; helper?: string; span?: 1 | 2 }
@@ -62,8 +61,8 @@ function CatalogPage<T>({ cfg }: { cfg: CatalogConfig<T> }) {
             <THead><tr>{cfg.columns.map((c) => c.sort ? <SortTh key={c.key} align={c.align} dir={sort.dirFor(c.key)} onSort={() => sort.toggle(c.key)}>{c.label}</SortTh> : <Th key={c.key} align={c.align}>{c.label}</Th>)}</tr></THead>
             <TBody>
               {rows.map((r) => (
-                <Tr key={String(r[cfg.idKey])} className="cursor-pointer" onClick={() => setEditing(r)} tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter") setEditing(r); }}>
-                  {cfg.columns.map((c, i) => <Td key={c.key} align={c.align} className={i === 0 ? "font-medium" : undefined}>{c.render(r)}</Td>)}
+                <Tr key={String(r[cfg.idKey])} className="cursor-pointer" onClick={() => setEditing(r)}>
+                  {cfg.columns.map((c, i) => <Td key={c.key} align={c.align}>{i === 0 ? <RowAction onClick={() => setEditing(r)}>{c.render(r)}</RowAction> : c.render(r)}</Td>)}
                 </Tr>
               ))}
             </TBody>
@@ -90,7 +89,7 @@ function CatalogDrawer<T>({ cfg, target, onClose }: { cfg: CatalogConfig<T>; tar
 
   function save() {
     setTried(true);
-    if (!valid) return;
+    if (!valid) { focusFirstInvalid(); return; }
     mutate(() => {
       const list = cfg.rows();
       if (isNew) list.push(cfg.fromForm(form, nextId(list, cfg.idKey)));
@@ -247,7 +246,7 @@ const pkgCfg: CatalogConfig<Package> = {
   rows: () => db.packages,
   columns: [
     { key: "name", label: "Package", render: (p) => p.packageName, sort: (p) => p.packageName },
-    { key: "cat", label: "Category", render: (p) => <Tag tone={p.packageCategory === "BEVERAGE" ? "info" : p.packageCategory === "DINING" ? "warning" : "neutral"}>{titleCase(p.packageCategory)}</Tag>, sort: (p) => p.packageCategory },
+    { key: "cat", label: "Category", render: (p) => titleCase(p.packageCategory), sort: (p) => p.packageCategory },
     { key: "price", label: "Price", align: "right", render: (p) => money(p.priceUsd), sort: (p) => p.priceUsd },
     { key: "unit", label: "Charged", render: (p) => (p.pricingUnit === "PER_NIGHT" ? "Per night" : "Per trip") },
     { key: "age", label: "Minimum age", align: "right", render: (p) => p.minAge ?? <span className="text-muted">5</span>, sort: (p) => p.minAge ?? 5 },

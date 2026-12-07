@@ -35,7 +35,7 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done. Each phase ends with a **revi
 - [x] Derived calculators: age, trip start/end/nights, group statement and balance (`src/lib/derive.ts`)
 - [x] Rule validators for handoff §7 rules 1 to 9, plus itinerary time order (`src/lib/rules.ts`), sanity-tested
 - [x] Permission map by role (`can(role, capability)`)
-- [ ] Request `AK_Project_Part1_data_mysql.sql` and replace provisional data with the real 771 rows
+- [ ] Replace provisional data with the real 771 rows from `AK_Project_Part1_data_mysql.sql` (on hold: building on demo data until the DB owner shares the file, decided 7 Dec 2026)
 - [ ] **Review gate**
 
 ## Phase 3: Component library and style guide
@@ -115,6 +115,19 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done. Each phase ends with a **revi
 - [x] Empty state when a passenger has no active voyage
 - [x] Checked at 1280, 1440 and 1920 with reduced motion; no console errors
 - [ ] **Review gate** (collected before Phase 10)
+
+## Review of Phases 6 to 9 (7 Dec 2026)
+An independent reviewer that had not seen the work audited every Phase 6 to 9 screen at 1280, 1440 and 1920 against `design.md` sections 0 and 9, ran the flows for all four roles, traced the keyboard, and ran Hallmark's sloplint. 37 findings (3 blockers, 12 major, 17 minor, 5 nit). Fixed:
+- [x] Blockers: one group per trip enforced when the voyage changes after the lead is picked and on the duplicate-match "Use this passenger" card; deck map keeps readable cells at 1280 and 1440 (detail pane moves under the map, deck tabs no longer wrap)
+- [x] Payments capped at the balance (wizard and Payments tab); a trip moved to another ship drops the old ship's prices; itinerary date-time fields show their full value
+- [x] Every clickable row has a real button or link for the keyboard; sheets and dialogs return focus to what opened them; the occupancy menu keeps focus on the moved guest
+- [x] Focus rings appear instantly (outline removed from the focused transition list); the sidebar snaps instead of animating width
+- [x] Destructive actions run with an Undo toast (release cabin, remove reservation, stop offering, remove cabin, unit or restaurant, turn off a login)
+- [x] Cancelled groups' packages are read only; credits show as credits (tags, portal, refund default, "Refund" in Still to do); trip cancel clears occupancy
+- [x] Top bar no longer wraps at 1280; admin sidebar fits at 800px tall; check-in uses secondary buttons and the mock clock
+- [x] Empty states added (passenger logins filtered, ships, recent bookings, check-in with everyone done); copy and plurals; breadcrumb names the record; locked banner links to the trip; statement columns align and print cleanly; package matrix fits at 1280; voyage cards follow the radio keyboard pattern; failed submits focus the first invalid field; neutral package categories; icon sizes; Tailwind scans only `src`
+- [x] Rechecked: full wizard run, portal, 1280 and 1440 screenshots, contrast 32 of 32, no console errors
+- [ ] Left for Phase 10: disabled controls use opacity alone (sloplint 39a, shared `ui/` components); native date inputs show the browser format (documented in design.md 8)
 
 ## Phase 10: Polish
 - [ ] Nine-pass review (`design.md` section 9) on every screen

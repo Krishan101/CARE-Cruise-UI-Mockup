@@ -15,7 +15,7 @@ export function SortTh({ children, dir, onSort, align, className }: { children: 
   const Icon = dir === "asc" ? ArrowUp : dir === "desc" ? ArrowDown : ChevronsUpDown;
   return (
     <Th align={align} aria-sort={dir === "asc" ? "ascending" : dir === "desc" ? "descending" : "none"} className={className}>
-      <button type="button" onClick={onSort} className={cn("inline-flex items-center gap-1 rounded-xs hover:text-ink", align === "right" && "flex-row-reverse")}>
+      <button type="button" onClick={onSort} className={cn("inline-flex items-center gap-1 rounded-xs align-middle hover:text-ink", align === "right" && "flex-row-reverse")}>
         {children}<Icon className={cn("size-3.5", dir ? "text-ink" : "text-muted")} aria-hidden />
       </button>
     </Th>

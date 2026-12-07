@@ -1,7 +1,7 @@
 // Values the app computes and never stores (handoff section 8).
 import * as db from "@/mock/data";
 import type { TripSegment } from "@/mock/types";
-import { money } from "@/lib/format";
+import { money, plural } from "@/lib/format";
 
 const day = (iso: string) => iso.slice(0, 10);
 const diffDays = (a: string, b: string) => Math.round((Date.parse(day(b)) - Date.parse(day(a))) / 86_400_000);
@@ -58,17 +58,17 @@ export function groupStatement(groupId: number) {
   for (const b of db.stateroomBookings.filter((b) => b.groupId === groupId && b.status === "ACTIVE")) {
     const price = db.tripStaterooms.find((p) => p.tripId === b.tripId && p.stateroomId === b.stateroomId)!;
     const room = stateroom(b.stateroomId);
-    lines.push({ kind: "cabin", label: `Cabin ${room.cabinNumber}, ${stateroomType(room.stateroomTypeId).typeName}`, detail: `${nights} nights × ${money(price.pricePerNightUsd)}`, amount: price.pricePerNightUsd * nights });
+    lines.push({ kind: "cabin", label: `Cabin ${room.cabinNumber}, ${stateroomType(room.stateroomTypeId).typeName}`, detail: `${plural(nights, "night")} × ${money(price.pricePerNightUsd)}`, amount: price.pricePerNightUsd * nights });
     if (price.extraPricePerPaxNight) {
       const pax = db.cabinOccupancy.filter((o) => o.tripId === b.tripId && o.stateroomId === b.stateroomId && ageOn(passenger(o.passengerId).dateOfBirth, tripStart) >= 5).length;
-      if (pax) lines.push({ kind: "surcharge", label: `Guest surcharge, cabin ${room.cabinNumber}`, detail: `${pax} guests × ${nights} nights × ${money(price.extraPricePerPaxNight)}`, amount: price.extraPricePerPaxNight * pax * nights });
+      if (pax) lines.push({ kind: "surcharge", label: `Guest surcharge, cabin ${room.cabinNumber}`, detail: `${plural(pax, "guest")} × ${plural(nights, "night")} × ${money(price.extraPricePerPaxNight)}`, amount: price.extraPricePerPaxNight * pax * nights });
     }
   }
   const memberIds = db.groupMembers.filter((m) => m.groupId === groupId).map((m) => m.passengerId);
   for (const pp of db.passengerPackages.filter((p) => active && p.tripId === group.tripId && memberIds.includes(p.passengerId))) {
     const pkg = db.packages.find((p) => p.packageId === pp.packageId)!;
     const amount = pkg.pricingUnit === "PER_NIGHT" ? pkg.priceUsd * nights : pkg.priceUsd;
-    lines.push({ kind: "package", label: `${pkg.packageName}, ${fullName(pp.passengerId)}`, detail: pkg.pricingUnit === "PER_NIGHT" ? `${nights} nights × ${money(pkg.priceUsd)}` : "Per trip", amount });
+    lines.push({ kind: "package", label: `${pkg.packageName}, ${fullName(pp.passengerId)}`, detail: pkg.pricingUnit === "PER_NIGHT" ? `${plural(nights, "night")} × ${money(pkg.priceUsd)}` : "Per trip", amount });
   }
   for (const r of db.entReservations.filter((r) => active && r.groupId === groupId)) {
     const ent = db.entertainment.find((e) => e.entertainmentId === r.entertainmentId)!;

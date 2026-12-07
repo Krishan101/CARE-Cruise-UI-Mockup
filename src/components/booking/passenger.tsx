@@ -9,7 +9,7 @@ import { ageOn, tripSummary } from "@/lib/derive";
 import { oneGroupPerTrip } from "@/lib/rules";
 import { date } from "@/lib/format";
 import { Button } from "@/components/ui/button";
-import { Field } from "@/components/ui/field";
+import { Field, focusFirstInvalid } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -32,8 +32,10 @@ type Form = Record<"firstName" | "lastName" | "dateOfBirth" | "gender" | "nation
 const empty: Form = { firstName: "", lastName: "", dateOfBirth: "", gender: "", nationality: "", email: "", phone: "", streetAddress: "", city: "", state: "", country: "", postalCode: "" };
 
 /** Create or edit a passenger in a drawer. Shows a match card instead of letting a duplicate through. */
-export function PassengerDrawer({ target, onClose, onSaved, prefill, onUseExisting }: {
+export function PassengerDrawer({ target, onClose, onSaved, prefill, onUseExisting, checkUse }: {
   target: Passenger | "new" | null; onClose: () => void; onSaved?: (id: number) => void; prefill?: Partial<Form>; onUseExisting?: (id: number) => void;
+  /** Why the matched record cannot be used here (rule 1, already added), or null. */
+  checkUse?: (id: number) => string | null;
 }) {
   const p = target && target !== "new" ? target : undefined;
   const [f, setF] = React.useState<Form>(empty);
@@ -60,7 +62,7 @@ export function PassengerDrawer({ target, onClose, onSaved, prefill, onUseExisti
   };
   const valid = !Object.values(errs).some(Boolean);
   function save() {
-    setTried(true); if (!valid) return;
+    setTried(true); if (!valid) { focusFirstInvalid("#px-form"); return; }
     const v: Omit<Passenger, "passengerId"> = {
       firstName: f.firstName.trim(), lastName: f.lastName.trim(), dateOfBirth: f.dateOfBirth, gender: f.gender as Gender, nationality: f.nationality.trim(),
       email: f.email.trim(), phone: f.phone.trim(), streetAddress: f.streetAddress.trim(), city: f.city.trim(), state: f.state.trim() || undefined, country: f.country.trim(), postalCode: f.postalCode.trim() || undefined,
@@ -79,12 +81,15 @@ export function PassengerDrawer({ target, onClose, onSaved, prefill, onUseExisti
       <SheetContent>
         <SheetHeader><SheetTitle>{p ? `${p.firstName} ${p.lastName}` : "New passenger"}</SheetTitle><SheetDescription>One record per real person. Email and phone must be unique.</SheetDescription></SheetHeader>
         <SheetBody>
-          {dup && onUseExisting ? (
-            <div role="status" className="mb-5 flex items-center justify-between gap-3 rounded-md border border-sea/30 bg-info-soft px-4 py-3">
-              <p className="text-base text-ink"><span className="font-medium">{dup.firstName} {dup.lastName}</span> is already on file with this {emailDup ? "email" : "phone"}.</p>
-              <Button size="sm" variant="primary" onClick={() => { onUseExisting(dup.passengerId); onClose(); }}>Use this passenger</Button>
-            </div>
-          ) : null}
+          {dup && onUseExisting ? (() => {
+            const blocked = checkUse?.(dup.passengerId) ?? null;
+            return (
+              <div role="status" className="mb-5 flex items-center justify-between gap-3 rounded-md border border-sea/30 bg-info-soft px-4 py-3">
+                <p className="text-base text-ink"><span className="font-medium">{dup.firstName} {dup.lastName}</span> is already on file with this {emailDup ? "email" : "phone"}.{blocked ? <span className="mt-1 block text-sm text-danger">{blocked}</span> : null}</p>
+                <Button size="sm" variant="primary" disabled={!!blocked} onClick={() => { if (blocked) return; onUseExisting(dup.passengerId); onClose(); }}>Use this passenger</Button>
+              </div>
+            );
+          })() : null}
           <form id="px-form" noValidate onSubmit={(e) => { e.preventDefault(); save(); }} className="grid grid-cols-2 gap-x-4 gap-y-2">
             {fld("firstName", "First name", { autoComplete: "off" })}{fld("lastName", "Last name", { autoComplete: "off" })}
             {fld("dateOfBirth", "Date of birth", { type: "date", max: new Date().toISOString().slice(0, 10) }, { helper: f.dateOfBirth ? `Age ${ageOn(f.dateOfBirth)} today` : "Used for beds and package ages" })}
@@ -148,6 +153,7 @@ export function PassengerPicker({ tripId, exclude = [], onPick, label = "Find a 
         </ul>
       ) : <p className="mt-1.5 text-xs text-muted">Search first. Returning guests keep one record across every trip.</p>}
       <PassengerDrawer target={creating ? "new" : null} onClose={() => setCreating(false)} onSaved={(id) => { onPick(id); setQ(""); }} onUseExisting={(id) => { onPick(id); setQ(""); }}
+        checkUse={(id) => (exclude.includes(id) ? "Already in this booking." : tripId ? oneGroupPerTrip(id, tripId) : null)}
         prefill={looksEmail ? { email: q.trim() } : looksPhone ? { phone: q.trim() } : {}} />
     </div>
   );

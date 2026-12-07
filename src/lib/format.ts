@@ -24,3 +24,6 @@ export const titleCase = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().r
 export const time = (hms: string) => hms.slice(0, 5);
 /** "Today" for the mockup, matching the provisional data. */
 export const TODAY_ISO = "2026-12-07";
+
+/** "1 night", "3 nights". */
+export const plural = (n: number, word: string, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;

@@ -1,9 +1,11 @@
 // Passenger logins (Phase 6, admin). Give a passenger from the master directory a portal login:
 // username is their email, first password is their date of birth (DDMMYYYY), changed on first sign-in (handoff 4).
 import * as React from "react";
+import { EmptyState } from "@/components/domain/states";
 import { useSearchParams } from "react-router";
 import * as db from "@/mock/data";
 import { mutate, nextId, useDb } from "@/mock/store";
+import { withUndo } from "@/components/ui/undo";
 import { useSession } from "@/app/session";
 import { date } from "@/lib/format";
 import { PageHeader } from "@/components/domain/page-header";
@@ -54,6 +56,7 @@ export function PassengerLogins() {
           <SelectContent><SelectItem value="all">All passengers</SelectItem><SelectItem value="with">With a login</SelectItem><SelectItem value="without">Without a login</SelectItem></SelectContent>
         </Select>
       </Toolbar>
+      {rows.length === 0 ? <EmptyState title="No passengers match" body="Change the search or the filter." action={<Button size="sm" variant="secondary" onClick={() => setParams({}, { replace: true })}>Clear filters</Button>} /> : (
       <TableFrame footer={`${db.passengerAccounts.length} of ${db.passengers.length} passengers have a login`}>
         <Table>
           <THead><tr><Th>Passenger</Th><Th>Username</Th><Th>Date of birth</Th><Th>Login</Th><Th>Created</Th><Th className="w-48"><span className="sr-only">Actions</span></Th></tr></THead>
@@ -69,7 +72,7 @@ export function PassengerLogins() {
                   {!a ? <Button size="sm" variant="secondary" onClick={() => setConfirming(p.passengerId)}>Create login</Button> : (
                     <div className="flex justify-end gap-1">
                       <Button size="sm" variant="ghost" onClick={() => mutate(() => { a.mustChangePassword = true; })}>Reset to birth date</Button>
-                      <Button size="sm" variant="ghost" onClick={() => mutate(() => { a.isActive = !a.isActive; })}>{a.isActive ? "Turn off" : "Turn on"}</Button>
+                      <Button size="sm" variant="ghost" onClick={() => { const id = a.accountId; const run = () => { const x = db.userAccounts.find((u) => u.accountId === id)!; x.isActive = !x.isActive; }; if (a.isActive) withUndo("Portal login turned off", run); else mutate(run); }}>{a.isActive ? "Turn off" : "Turn on"}</Button>
                     </div>
                   )}
                 </Td>
@@ -78,6 +81,7 @@ export function PassengerLogins() {
           </TBody>
         </Table>
       </TableFrame>
+      )}
 
       <Dialog open={!!target} onOpenChange={(o) => !o && setConfirming(null)}>
         <DialogContent>

@@ -10,7 +10,7 @@ import { date, dateRange, dateTime, money, TODAY_ISO } from "@/lib/format";
 import { PageHeader } from "@/components/domain/page-header";
 import { Stat, StatRow } from "@/components/domain/stat";
 import { EmptyState } from "@/components/domain/states";
-import { SearchBox, TableFrame, Toolbar, useSort } from "@/components/domain/table-tools";
+import { SearchBox, TableFrame, Toolbar, useSort, RowAction } from "@/components/domain/table-tools";
 import { Money } from "@/components/domain/money";
 import { PassengerDrawer, findByContact, paxLine } from "@/components/booking/passenger";
 import { Button } from "@/components/ui/button";
@@ -19,7 +19,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { SortTh, Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
 import { Tag } from "@/components/ui/misc";
 import { Switch } from "@/components/ui/choice";
-import { useSession } from "@/app/session";
 import { cn } from "@/lib/cn";
 
 const daysUntil = (iso?: string) => (iso ? Math.round((Date.parse(iso.slice(0, 10)) - Date.parse(TODAY_ISO)) / 86_400_000) : Infinity);
@@ -27,7 +26,6 @@ const daysUntil = (iso?: string) => (iso ? Math.round((Date.parse(iso.slice(0, 1
 // ================= Dashboard =================
 export function BookingDashboard() {
   useDb();
-  const { session } = useSession();
   const upcoming = db.trips.filter((t) => t.status === "ON_SALE").map((t) => ({ t, s: tripSummary(t.tripId) })).sort((a, b) => (a.s.startDate ?? "").localeCompare(b.s.startDate ?? ""));
   const next = upcoming[0];
   const groups = db.guestGroups.filter((g) => g.status === "ACTIVE");
@@ -37,7 +35,7 @@ export function BookingDashboard() {
   const recent = [...db.stateroomBookings].filter((b) => b.status === "ACTIVE").sort((a, b) => b.bookingDate.localeCompare(a.bookingDate)).slice(0, 6);
   return (
     <div>
-      <PageHeader title="Booking desk" context={`${session?.displayName}. Today is ${date(TODAY_ISO)}.`} actions={<Button asChild variant="primary"><Link to="/staff/bookings/new"><CalendarPlus aria-hidden />New booking</Link></Button>} />
+      <PageHeader title="Booking desk" context={`Departures, balances and check-ins across every voyage on sale. Today is ${date(TODAY_ISO)}.`} actions={<Button asChild variant="primary"><Link to="/staff/bookings/new"><CalendarPlus aria-hidden />New booking</Link></Button>} />
       <StatRow>
         <Stat label="Next departure" value={next ? `${daysUntil(next.s.startDate)} days` : "None"} compare={next ? `${next.t.tripName}, ${date(next.s.startDate)}` : undefined} />
         <Stat label="Guests booked" value={guests} compare={`In ${groups.length} active groups`} />
@@ -83,17 +81,17 @@ export function BookingDashboard() {
       </div>
       <section className="mt-8" aria-labelledby="rec-h">
         <h2 id="rec-h" className="mb-3 text-md font-medium text-ink">Recent cabin bookings</h2>
-        <TableFrame>
+        {recent.length === 0 ? <EmptyState title="No cabin bookings yet" body="Bookings made with New booking appear here." /> : <TableFrame>
           <Table>
             <THead><tr><Th>Booked</Th><Th>Group</Th><Th>Voyage</Th><Th>Cabin</Th><Th /></tr></THead>
             <TBody>{recent.map((b) => { const g = db.guestGroups.find((x) => x.groupId === b.groupId)!; return (
               <Tr key={`${b.tripId}-${b.stateroomId}`}>
-                <Td>{date(b.bookingDate)}</Td><Td className="font-medium">{g.groupName}</Td><Td>{db.trips.find((t) => t.tripId === b.tripId)?.tripName}</Td><Td className="font-mono">{stateroom(b.stateroomId).cabinNumber}</Td>
+                <Td>{date(b.bookingDate)}</Td><Td><RowAction to={`/staff/groups/${g.groupId}`}>{g.groupName}</RowAction></Td><Td>{db.trips.find((t) => t.tripId === b.tripId)?.tripName}</Td><Td className="font-mono">{stateroom(b.stateroomId).cabinNumber}</Td>
                 <Td align="right"><Button asChild size="sm" variant="ghost"><Link to={`/staff/groups/${g.groupId}`}>Open<ArrowRight aria-hidden /></Link></Button></Td>
               </Tr>
             ); })}</TBody>
           </Table>
-        </TableFrame>
+        </TableFrame>}
       </section>
     </div>
   );
@@ -124,7 +122,7 @@ export function PassengersPage() {
                 const acct = db.passengerAccounts.some((a) => a.passengerId === p.passengerId);
                 return (
                   <Tr key={p.passengerId} className="cursor-pointer" onClick={() => setEditing(p)}>
-                    <Td className="font-medium">{p.firstName} {p.lastName}</Td>
+                    <Td><RowAction onClick={() => setEditing(p)}>{p.firstName} {p.lastName}</RowAction></Td>
                     <Td className="text-sm">{p.email}</Td><Td className="text-sm tabular-nums">{p.phone}</Td>
                     <Td align="right">{ageOn(p.dateOfBirth)}</Td><Td>{p.nationality}</Td>
                     <Td className="text-sm" onClick={(e) => e.stopPropagation()}>{gs.length ? gs.map((g, i) => <React.Fragment key={g.groupId}>{i ? ", " : ""}<Link to={`/staff/groups/${g.groupId}`} className="text-sea hover:underline">{g.groupName}</Link></React.Fragment>) : <span className="text-muted">None</span>}</Td>
@@ -175,13 +173,13 @@ export function GroupsPage() {
             <TBody>
               {rows.map(({ g, st, lead }) => (
                 <Tr key={g.groupId} muted={g.status === "CANCELLED"} className="cursor-pointer" onClick={() => nav(`/staff/groups/${g.groupId}`)}>
-                  <Td className="font-medium">{g.groupName}</Td>
+                  <Td><RowAction to={`/staff/groups/${g.groupId}`}>{g.groupName}</RowAction></Td>
                   <Td>{db.trips.find((t) => t.tripId === g.tripId)?.tripName}<span className="block text-sm text-muted">{date(tripSummary(g.tripId).startDate)}</span></Td>
                   <Td>{lead ? paxLine(lead.passengerId).name : <span className="text-muted">None</span>}</Td>
                   <Td align="right">{db.groupMembers.filter((m) => m.groupId === g.groupId).length}</Td>
                   <Td align="right">{db.stateroomBookings.filter((b) => b.groupId === g.groupId && b.status === "ACTIVE").length}</Td>
                   <Td align="right" className="font-medium">{st.balance < 0 ? `${money(-st.balance)} credit` : money(st.balance)}</Td>
-                  <Td className="keep">{g.status === "CANCELLED" ? <Tag tone="danger">Cancelled</Tag> : st.balance > 0 ? <Tag tone="warning">Balance due</Tag> : <Tag tone="success">Paid</Tag>}</Td>
+                  <Td className="keep">{g.status === "CANCELLED" ? <Tag tone="danger">Cancelled</Tag> : st.balance > 0 ? <Tag tone="warning">Balance due</Tag> : st.balance < 0 ? <Tag tone="info">Credit due</Tag> : <Tag tone="success">Paid</Tag>}</Td>
                 </Tr>
               ))}
             </TBody>
@@ -211,7 +209,8 @@ export function CheckInPage() {
         </Select>
         <label className="flex items-center gap-2 text-base text-ink-2"><Switch checked={pendingOnly} onCheckedChange={(v) => { const n = new URLSearchParams(params); v ? n.set("pending", "1") : n.delete("pending"); setParams(n, { replace: true }); }} />Not checked in only</label>
       </Toolbar>
-      {res.length === 0 ? <EmptyState title="No reservations on this voyage" body="Reservations made in a group's Entertainment tab show up here for check-in." /> : (
+      {res.length === 0 ? <EmptyState title="No reservations on this voyage" body="Reservations made in a group's Entertainment tab show up here for check-in." />
+        : pendingOnly && !res.some((r) => db.entReservationGuests.some((x) => x.reservationId === r.reservationId && !x.checkedInAt)) ? <EmptyState title="Everyone is checked in" body="Turn off the filter to see completed check-ins." /> : (
         <div className="flex flex-col gap-4">
           {res.map((r) => {
             const e = db.entertainment.find((x) => x.entertainmentId === r.entertainmentId)!;
@@ -225,7 +224,7 @@ export function CheckInPage() {
                   <Link to={`/staff/groups/${g.groupId}?tab=entertainment`} className="text-sm text-sea hover:underline">{g.groupName}</Link>
                 </header>
                 <ul className="list-none divide-y divide-rule p-0">
-                  {guests.map((x) => <CheckInRow key={x.passengerId} reservationId={r.reservationId} passengerId={x.passengerId} catalogFee={e.feeUsd} />)}
+                  {guests.map((x) => <CheckInRow key={x.passengerId} reservationId={r.reservationId} passengerId={x.passengerId} catalogFee={e.feeUsd} at={r.reservationDatetime} />)}
                 </ul>
               </section>
             );
@@ -236,7 +235,8 @@ export function CheckInPage() {
   );
 }
 
-function CheckInRow({ reservationId, passengerId, catalogFee }: { reservationId: number; passengerId: number; catalogFee: number }) {
+/** In the mockup a guest checks in at the activity's scheduled time; the real app stamps the server time. */
+function CheckInRow({ reservationId, passengerId, catalogFee, at }: { reservationId: number; passengerId: number; catalogFee: number; at?: string }) {
   const row = db.entReservationGuests.find((x) => x.reservationId === reservationId && x.passengerId === passengerId)!;
   const [fee, setFee] = React.useState(catalogFee.toFixed(2));
   const l = paxLine(passengerId);
@@ -254,7 +254,7 @@ function CheckInRow({ reservationId, passengerId, catalogFee }: { reservationId:
         <>
           <div className="w-36"><InputAddon before="$" inputMode="decimal" value={fee} onChange={(e) => setFee(e.target.value)} aria-label={`Fee for ${l.name}`} aria-invalid={bad || undefined} /></div>
           <span className="w-40 text-xs text-muted">{bad ? <span className="text-danger">Enter an amount</span> : override ? `Catalog fee ${money(catalogFee)}` : catalogFee ? "Catalog fee" : "Included"}</span>
-          <Button size="sm" variant="primary" disabled={bad} onClick={() => mutate(() => { row.checkedInAt = new Date().toISOString().slice(0, 16); row.feeAppliedUsd = Number(fee) || undefined; })}><Check aria-hidden />Check in</Button>
+          <Button size="sm" variant="secondary" disabled={bad} onClick={() => mutate(() => { row.checkedInAt = at ?? `${TODAY_ISO}T${new Date().toTimeString().slice(0, 5)}`; row.feeAppliedUsd = Number(fee) || undefined; })}><Check aria-hidden />Check in</Button>
         </>
       )}
     </li>

@@ -1,5 +1,6 @@
 // Helpers for table pages (design.md 5.6): search box, sort state, and a framed table container.
 import * as React from "react";
+import { Link } from "react-router";
 import { Search, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -53,4 +54,12 @@ export function KeyValues({ items, className }: { items: [React.ReactNode, React
       ))}
     </dl>
   );
+}
+
+/** The keyboard handle for a clickable row: the row's name as a real button or link. The row's own click still
+ *  works for the mouse; this gives keyboard and screen-reader users the same action (design.md 7). */
+export function RowAction({ children, onClick, to, className }: { children: React.ReactNode; onClick?: () => void; to?: string; className?: string }) {
+  const cls = cn("rounded-xs text-left font-medium text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus", className);
+  if (to) return <Link to={to} className={cls} onClick={(e) => e.stopPropagation()}>{children}</Link>;
+  return <button type="button" className={cls} onClick={(e) => { e.stopPropagation(); onClick?.(); }}>{children}</button>;
 }

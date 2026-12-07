@@ -20,7 +20,7 @@ export function Field({ id, label, helper, error, optional, className, children 
   const msgId = `${id}-msg`;
   const control = React.cloneElement(children, { id, "aria-invalid": error ? true : undefined, "aria-describedby": helper || error ? msgId : undefined });
   return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
+    <div className={cn("flex flex-col gap-1.5 pb-1", className)}>
       <Label htmlFor={id}>
         {label}
         {optional ? <span className="ml-1.5 font-normal text-muted">Optional</span> : null}
@@ -31,4 +31,13 @@ export function Field({ id, label, helper, error, optional, className, children 
       </p>
     </div>
   );
+}
+
+/** After a failed submit, move focus to the first field marked invalid (design.md 5.4). Waits a frame so the
+ *  error state has rendered. */
+export function focusFirstInvalid(scope?: string) {
+  requestAnimationFrame(() => {
+    const root: ParentNode = (scope && document.querySelector(scope)) || document;
+    (root.querySelector('[aria-invalid="true"]') as HTMLElement | null)?.focus();
+  });
 }

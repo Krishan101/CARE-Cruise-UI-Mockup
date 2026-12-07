@@ -49,7 +49,7 @@ Three text roles only: ink, ink-2, muted.
 
 | Token | Value | Use |
 |---|---|---|
-| `--color-navy-900` | `oklch(22% 0.055 258)` | Landing field, portal header, sidebar active text (#0e1d36) |
+| `--color-navy-900` | `oklch(22% 0.055 258)` | Landing field, sidebar active text (#0e1d36). The portal header uses harbor white with a brass-ink active underline (changed in Phase 9 so the portal reads calmer than the landing page) |
 | `--color-navy-800` | `oklch(28% 0.065 258)` | Primary button hover, raised navy surface |
 | `--color-navy-700` | `oklch(35% 0.08 258)` | **Primary button fill** everywhere (#1f3a63) |
 | `--color-brass` | `oklch(74% 0.105 78)` | Accent on navy surfaces, landing and portal only (#c9a15a) |
@@ -351,6 +351,11 @@ Rules for anything copied in:
 3. Keep the accessibility behavior (Radix focus management, keyboard handling) untouched.
 4. Record origin and license in a header comment on each file.
 - **Formatting:** dates as *14 Mar 2027*, date-times as *14 Mar 2027, 17:00*, money as *$1,240.00*, nights as *7 nights*.
+- **Date entry:** the mockup uses native `date` and `datetime-local` inputs, which show the browser's locale format (mm/dd/yyyy, 12-hour in US Chrome). Every entered value is echoed underneath in the house format. In the real app, swap in the Origin UI date-time picker (8.1) so entry matches display.
+- **Data states:** the mockup's data is synchronous, so loading and error states are not reachable on live screens. `LoadingRows` and `ErrorState` (`components/domain/states.tsx`, shown on `#/design-system`) are the patterns to wire to each API call. Empty states are live on every list.
+- **Destructive actions:** run at once with an Undo toast (`components/ui/undo.ts`); cancellations that need a reason use a dialog.
+- **Clickable rows:** the row is clickable for the mouse, and its first cell holds a real button or link (`RowAction`) for keyboard users.
+- **Sortable right-aligned columns** put the sort icon before the label so the label stays flush with the numbers.
 
 ---
 

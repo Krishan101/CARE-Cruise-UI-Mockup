@@ -6,12 +6,13 @@ import { ArrowRight, Lock, Plus, Trash2, Unlock } from "lucide-react";
 import * as db from "@/mock/data";
 import type { Location, Restaurant, RestaurantCategory, Stateroom } from "@/mock/types";
 import { mutate, nextId, removeWhere, useDb } from "@/mock/store";
+import { withUndo } from "@/components/ui/undo";
 import { isShipLocked, shipLockedBy } from "@/lib/rules";
 import { defaultCabins, defaultRestaurants, defaultUnits } from "@/lib/defaults";
 import { stateroomType } from "@/lib/derive";
-import { time, titleCase } from "@/lib/format";
+import { money, time, titleCase } from "@/lib/format";
 import { PageHeader } from "@/components/domain/page-header";
-import { KeyValues, TableFrame } from "@/components/domain/table-tools";
+import { KeyValues, TableFrame, RowAction } from "@/components/domain/table-tools";
 import { EmptyState, LockedBanner } from "@/components/domain/states";
 import { DeckMap, type DeckCabin } from "@/components/domain/deck-map";
 import { NotFoundPage } from "@/pages/system/StatusPages";
@@ -53,6 +54,7 @@ export function ShipsPage() {
   return (
     <div>
       <PageHeader title="Ships" context="Each ship's cabins, entertainment and restaurants. Structure locks once a trip is scheduled on the ship." actions={<Button variant="primary" onClick={() => setCreating(true)}><Plus aria-hidden />New ship</Button>} />
+      {db.ships.length === 0 ? <EmptyState title="No ships yet" body="Create a ship from the default layout, then adjust its cabins, entertainment and restaurants." action={<Button size="sm" variant="primary" onClick={() => setCreating(true)}>New ship</Button>} /> : (
       <TableFrame>
         <Table>
           <THead><tr><Th>Ship</Th><Th align="right">Cabins</Th><Th align="right">Decks</Th><Th align="right">Entertainment units</Th><Th align="right">Restaurants</Th><Th>Structure</Th><Th /></tr></THead>
@@ -62,7 +64,7 @@ export function ShipsPage() {
               const by = shipLockedBy(s.shipId);
               return (
                 <Tr key={s.shipId} className="cursor-pointer" onClick={() => nav(`/staff/ships/${s.shipId}`)}>
-                  <Td className="font-medium">{s.shipName}</Td>
+                  <Td><RowAction to={`/staff/ships/${s.shipId}`}>{s.shipName}</RowAction></Td>
                   <Td align="right">{rooms.length}</Td>
                   <Td align="right">{new Set(rooms.map((r) => r.deckNumber)).size}</Td>
                   <Td align="right">{db.entertainmentUnits.filter((u) => u.shipId === s.shipId).length}</Td>
@@ -75,6 +77,7 @@ export function ShipsPage() {
           </TBody>
         </Table>
       </TableFrame>
+      )}
 
       <Dialog open={creating} onOpenChange={(o) => { setCreating(o); if (!o) setTried(false); }}>
         <DialogContent>
@@ -96,6 +99,7 @@ export function ShipBuilderPage() {
   useDb();
   const { shipId } = useParams();
   const [params, setParams] = useSearchParams();
+  const nav = useNavigate();
   const ship = db.ships.find((s) => s.shipId === Number(shipId));
   if (!ship) return <NotFoundPage />;
   const locked = isShipLocked(ship.shipId);
@@ -109,7 +113,7 @@ export function ShipBuilderPage() {
         context={<span className="inline-flex items-center gap-2">{locked ? <Tag tone="navy">Locked</Tag> : <Tag tone="success">Editable</Tag>}<span>{rooms.length} cabins on {new Set(rooms.map((r) => r.deckNumber)).size} decks</span></span>}
         actions={<Button asChild variant="ghost"><Link to="/staff/ships">All ships</Link></Button>}
       />
-      {locked ? <div className="mb-6"><LockedBanner shipName={ship.shipName} tripName={by[0].tripName + (by.length > 1 ? ` and ${by.length - 1} more` : "")} /></div> : null}
+      {locked ? <div className="mb-6"><LockedBanner shipName={ship.shipName} tripName={by[0].tripName} more={by.length - 1} onOpenTrip={() => nav(`/staff/trips/${by[0].tripId}`)} /></div> : null}
       <Tabs value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })}>
         <TabsList>
           <TabsTrigger value="cabins">Cabins <span className="text-sm text-muted tabular-nums">{rooms.length}</span></TabsTrigger>
@@ -231,7 +235,7 @@ function CabinDrawer({ shipId, target, defaultDeck, onClose, onDeck }: { shipId:
           {t ? <KeyValues className="mt-6 rounded-md bg-paper-2 p-4" items={[["Size", `${t.sizeSqft} sq ft`], ["Beds, guests 5+", t.numBeds], ["Bathrooms", t.numBathrooms], ["Balconies", t.numBalconies]]} /> : null}
         </SheetBody>
         <SheetFooter className="justify-between">
-          {room ? <Button variant="danger" onClick={() => { mutate(() => removeWhere(db.staterooms, (s) => s === room)); onClose(); }}><Trash2 aria-hidden />Remove cabin</Button> : <span />}
+          {room ? <Button variant="danger" onClick={() => { const id = room.stateroomId; withUndo(`Cabin ${room.cabinNumber} removed`, () => removeWhere(db.staterooms, (s) => s.stateroomId === id)); onClose(); }}><Trash2 aria-hidden />Remove cabin</Button> : <span />}
           <div className="flex gap-2"><SheetClose asChild><Button variant="ghost">Cancel</Button></SheetClose><Button type="submit" form="cabin-form" variant="primary">{isNew ? "Add cabin" : "Save cabin"}</Button></div>
         </SheetFooter>
       </SheetContent>
@@ -276,8 +280,8 @@ function UnitsTab({ shipId, locked }: { shipId: number; locked: boolean }) {
                             className="h-8 w-16 rounded-xs border border-rule-strong bg-surface px-2 text-right tabular-nums focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-focus" />
                         )}
                       </Td>
-                      <Td className="text-sm text-ink-2">{e.feeUsd ? `$${e.feeUsd.toFixed(2)}` : "Free"}{e.minAge ? `, ${e.minAge}+` : ""}</Td>
-                      {!locked ? <Td align="right"><Button size="sm" variant="ghost" onClick={() => mutate(() => removeWhere(db.entertainmentUnits, (x) => x === u))}>Remove</Button></Td> : null}
+                      <Td className="text-sm text-ink-2">{e.feeUsd ? money(e.feeUsd) : "Free"}{e.minAge ? `, ${e.minAge}+` : ""}</Td>
+                      {!locked ? <Td align="right"><Button size="sm" variant="ghost" onClick={() => withUndo("Unit removed", () => removeWhere(db.entertainmentUnits, (x) => x.shipId === u.shipId && x.entertainmentId === u.entertainmentId && x.unitSeq === u.unitSeq))}>Remove</Button></Td> : null}
                     </Tr>
                   );
                 })}
@@ -322,7 +326,7 @@ function RestaurantsTab({ shipId, locked }: { shipId: number; locked: boolean })
             <TBody>
               {venues.map((r) => (
                 <Tr key={r.restaurantId} className={cn(!locked && "cursor-pointer")} onClick={() => !locked && setEditing(r)}>
-                  <Td className="font-medium">{r.restaurantName}</Td>
+                  <Td>{locked ? <span className="font-medium">{r.restaurantName}</span> : <RowAction onClick={() => setEditing(r)}>{r.restaurantName}</RowAction>}</Td>
                   <Td>{titleCase(r.category)}</Td>
                   <Td>{r.cuisine ?? <span className="text-muted">None</span>}</Td>
                   <Td align="right">{r.floorNumber}</Td>
@@ -389,7 +393,7 @@ function RestaurantDrawer({ shipId, target, onClose }: { shipId: number; target:
           </form>
         </SheetBody>
         <SheetFooter className="justify-between">
-          {r ? <Button variant="danger" onClick={() => { mutate(() => removeWhere(db.restaurants, (x) => x === r)); onClose(); }}><Trash2 aria-hidden />Remove</Button> : <span />}
+          {r ? <Button variant="danger" onClick={() => { const id = r.restaurantId; withUndo(`${r.restaurantName} removed`, () => removeWhere(db.restaurants, (x) => x.restaurantId === id)); onClose(); }}><Trash2 aria-hidden />Remove</Button> : <span />}
           <div className="flex gap-2"><SheetClose asChild><Button variant="ghost">Cancel</Button></SheetClose><Button type="submit" form="rest-form" variant="primary">{r ? "Save venue" : "Add venue"}</Button></div>
         </SheetFooter>
       </SheetContent>

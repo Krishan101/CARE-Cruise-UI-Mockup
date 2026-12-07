@@ -6,6 +6,8 @@ export function Toaster() {
   return (
     <Sonner
       position="bottom-right"
+      // Clear of the sticky action bar on long forms such as the booking wizard
+      offset={{ bottom: 88, right: 24 }}
       duration={5000}
       gap={8}
       toastOptions={{

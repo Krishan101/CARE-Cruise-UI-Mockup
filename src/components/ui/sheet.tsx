@@ -3,12 +3,14 @@ import * as React from "react";
 import { Dialog as D } from "radix-ui";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { useReturnFocus } from "./return-focus";
 
 export const Sheet = D.Root;
 export const SheetTrigger = D.Trigger;
 export const SheetClose = D.Close;
 
-export function SheetContent({ className, children, size = "form", ...props }: React.ComponentProps<typeof D.Content> & { size?: "form" | "detail" }) {
+export function SheetContent({ className, children, size = "form", onOpenAutoFocus, onCloseAutoFocus, ...props }: React.ComponentProps<typeof D.Content> & { size?: "form" | "detail" }) {
+  const returnFocus = useReturnFocus(onOpenAutoFocus, onCloseAutoFocus);
   return (
     <D.Portal>
       <D.Overlay className="anim-overlay fixed inset-0 z-(--z-modal) bg-navy-900/30" />
@@ -19,6 +21,7 @@ export function SheetContent({ className, children, size = "form", ...props }: R
           className,
         )}
         {...props}
+        {...returnFocus}
       >
         {children}
         <D.Close className="absolute top-4 right-4 inline-flex size-8 items-center justify-center rounded-sm text-muted transition-colors duration-(--dur-short) hover:bg-paper-2 hover:text-ink">

@@ -15,6 +15,18 @@ import { dateRange } from "@/lib/format";
 import { homeFor, resolveAccount, useSession, type Session } from "./session";
 import { itemFor, portalNav, staffNav, type NavItem } from "./nav";
 import { PortalTripProvider, usePortalTrip } from "./portal-trip";
+import * as db from "@/mock/data";
+
+/** Name of the record a detail route shows, for the last breadcrumb step. */
+function recordName(path: string): string | undefined {
+  const [, kind, id] = path.match(/^\/staff\/(groups|ships|trips)\/([^/]+)/) ?? [];
+  if (!kind) return undefined;
+  if (kind === "trips" && id === "new") return "New trip";
+  const n = Number(id);
+  if (kind === "groups") return db.guestGroups.find((g) => g.groupId === n)?.groupName;
+  if (kind === "ships") return db.ships.find((x) => x.shipId === n)?.shipName;
+  return db.trips.find((t) => t.tripId === n)?.tripName;
+}
 
 // ---------------- shared pieces ----------------
 const initials = (name: string) => name.split(" ").map((p) => p[0]).slice(0, 2).join("");
@@ -28,7 +40,7 @@ function AccountMenu({ tone = "light" }: { tone?: "light" }) {
     <>
       <Menu>
         <MenuTrigger asChild>
-          <button type="button" className={cn("flex h-9 items-center gap-2.5 rounded-sm pr-2 pl-1 transition-colors duration-(--dur-short) hover:bg-paper-2", tone)}>
+          <button type="button" className={cn("flex h-9 shrink-0 items-center gap-2.5 rounded-sm pr-2 pl-1 whitespace-nowrap transition-colors duration-(--dur-short) hover:bg-paper-2", tone)}>
             <span className="flex size-7 items-center justify-center rounded-full bg-navy-700 text-xs font-medium text-white" aria-hidden>{initials(session.displayName)}</span>
             <span className="text-left leading-tight">
               <span className="block text-sm font-medium text-ink">{session.displayName}</span>
@@ -58,7 +70,7 @@ export function RoleSwitcher() {
   return (
     <Menu>
       <MenuTrigger asChild>
-        <button type="button" className="flex h-8 items-center gap-2 rounded-full border border-dashed border-rule-strong px-3 text-sm text-ink-2 transition-colors duration-(--dur-short) hover:bg-paper-2 hover:text-ink">
+        <button type="button" className="flex h-8 shrink-0 items-center gap-2 rounded-full border border-dashed border-rule-strong px-3 text-sm whitespace-nowrap text-ink-2 transition-colors duration-(--dur-short) hover:bg-paper-2 hover:text-ink">
           <Eye className="size-4 text-muted" aria-hidden />Mockup: view as {ROLE_LABEL[session.role]}<ChevronDown className="size-3.5 text-muted" aria-hidden />
         </button>
       </MenuTrigger>
@@ -138,17 +150,18 @@ export function StaffShell() {
   const allowed = sections.flatMap((s) => s.items);
   const current = itemFor(loc.pathname);
   const section = staffNav.find((s) => current && s.items.includes(current))?.title;
+  const detail = recordName(loc.pathname);
 
   return (
     <div className="flex min-h-dvh bg-paper">
-      <aside className={cn("sticky top-0 flex h-dvh shrink-0 flex-col border-r border-rule bg-paper-2 transition-[width] duration-(--dur-long) ease-out",
+      <aside className={cn("sticky top-0 flex h-dvh shrink-0 flex-col border-r border-rule bg-paper-2",
         collapsed ? "w-(--sidebar-w-collapsed)" : "w-(--sidebar-w)")} aria-label="Staff navigation">
         <div className={cn("flex h-14 shrink-0 items-center border-b border-rule", collapsed ? "justify-center" : "px-4")}>
           <Link to="/staff" aria-label="CARE Cruise staff home">{collapsed ? <Mark className="size-7 text-navy-900" /> : <Logo size="sm" />}</Link>
         </div>
         <nav className="flex-1 overflow-y-auto px-2 py-3">
           {sections.map((s, si) => (
-            <div key={si} className={cn(si > 0 && "mt-6")}>
+            <div key={si} className={cn(si > 0 && "mt-4")}>
               {s.title ? (collapsed ? <div className="mx-2 mb-2 h-px bg-rule" aria-hidden /> : <p className="mb-2 px-2.5 text-xs text-muted">{s.title}</p>) : null}
               <ul className="flex list-none flex-col gap-0.5 p-0">
                 {s.items.map((i) => {
@@ -156,7 +169,7 @@ export function StaffShell() {
                   const link = (
                     <Link to={i.to} aria-current={isActive ? "page" : undefined}
                       className={cn(
-                        "flex h-9 items-center gap-2.5 rounded-sm text-base transition-colors duration-(--dur-short)",
+                        "flex h-8 items-center gap-2.5 rounded-sm text-base transition-colors duration-(--dur-short)",
                         collapsed ? "justify-center" : "px-2.5",
                         isActive ? "bg-surface font-medium text-ink shadow-card" : "text-ink-2 hover:bg-paper-3 hover:text-ink",
                       )}>
@@ -181,10 +194,12 @@ export function StaffShell() {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-(--z-sticky-nav) flex h-14 shrink-0 items-center gap-4 border-b border-rule bg-surface px-8">
           <nav aria-label="Breadcrumb" className="min-w-0 truncate text-base">
-            {section ? <span className="text-muted">{section}<span className="px-2" aria-hidden>/</span></span> : null}
-            <span className="font-medium text-ink">{current?.label ?? "Not found"}</span>
+            {section && !(detail && section === current?.label) ? <span className="text-muted">{section}<span className="px-2" aria-hidden>/</span></span> : null}
+            {detail && current ? (
+              <><Link to={current.to} className="text-muted hover:text-ink hover:underline">{current.label}</Link><span className="px-2 text-muted" aria-hidden>/</span><span className="font-medium text-ink" aria-current="page">{detail}</span></>
+            ) : <span className="font-medium text-ink" aria-current="page">{current?.label ?? "Not found"}</span>}
           </nav>
-          <button type="button" onClick={() => setCmd(true)} className="ml-auto flex h-9 w-72 items-center gap-2.5 rounded-sm border border-rule-strong bg-surface px-3 text-base text-muted transition-colors duration-(--dur-short) hover:border-ink-2">
+          <button type="button" onClick={() => setCmd(true)} className="ml-auto flex h-9 w-56 shrink-0 items-center gap-2.5 rounded-sm border border-rule-strong bg-surface px-3 text-base text-muted transition-colors duration-(--dur-short) hover:border-ink-2">
             <Search className="size-4" aria-hidden />Jump to a screen<span className="ml-auto flex gap-1"><Kbd>⌘</Kbd><Kbd>K</Kbd></span>
           </button>
           <RoleSwitcher />

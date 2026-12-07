@@ -6,7 +6,7 @@ import { GripVertical, MoreHorizontal, Printer } from "lucide-react";
 import * as db from "@/mock/data";
 import { stateroom, stateroomType, tripSummary, groupStatement, ship as shipOf } from "@/lib/derive";
 import { bedsAvailable, entertainmentEligible, packageEligible } from "@/lib/rules";
-import { date, dateRange, dateTime, money, titleCase } from "@/lib/format";
+import { date, dateRange, dateTime, money, titleCase, TODAY_ISO } from "@/lib/format";
 import { DeckMap, type DeckCabin } from "@/components/domain/deck-map";
 import { BedMeter } from "@/components/domain/bed-meter";
 import { RouteLine, routeFromTrip } from "@/components/domain/route-line";
@@ -47,13 +47,13 @@ export function CabinPicker({ tripId, value, onChange, groupId }: { tripId: numb
   return (
     <div>
       <div className="mb-4 flex items-center justify-between gap-4">
-        <div role="tablist" aria-label="Deck" className="flex gap-1 rounded-sm bg-paper-2 p-1">
+        <div role="tablist" aria-label="Deck" className="flex flex-wrap gap-1 rounded-sm bg-paper-2 p-1">
           {decks.map((d) => {
             const free = rooms.filter((r) => r.deckNumber === d && prices.has(r.stateroomId) && !bookedBy.has(r.stateroomId)).length;
             const sel = rooms.filter((r) => r.deckNumber === d && value.includes(r.stateroomId)).length;
             return (
               <button key={d} type="button" role="tab" aria-selected={d === deck} onClick={() => setDeck(d)}
-                className={cn("h-8 rounded-xs px-3 text-base transition-colors duration-(--dur-short)", d === deck ? "bg-surface font-medium text-ink shadow-card" : "text-ink-2 hover:text-ink")}>
+                className={cn("whitespace-nowrap h-8 rounded-xs px-3 text-base transition-colors duration-(--dur-short)", d === deck ? "bg-surface font-medium text-ink shadow-card" : "text-ink-2 hover:text-ink")}>
                 Deck {d} <span className="text-sm text-muted tabular-nums">{sel ? `${sel} picked` : `${free} free`}</span>
               </button>
             );
@@ -90,10 +90,10 @@ export function OccupancyBoard({ tripId, cabins, members, assignment, onChange }
   return (
     <DndContext sensors={sensors} onDragEnd={onDragEnd}>
       <div className="grid grid-cols-12 gap-4">
-        <Zone id="unassigned" className="col-span-3 self-start" title="Not in a cabin yet" subtitle={unassigned.length ? `${unassigned.length} guest${unassigned.length === 1 ? "" : "s"}` : "Everyone has a cabin"}>
+        <Zone id="unassigned" className="col-span-4 self-start" title="Not in a cabin yet" subtitle={unassigned.length ? `${unassigned.length} guest${unassigned.length === 1 ? "" : "s"}` : "Everyone has a cabin"}>
           {unassigned.map((pid) => <Chip key={pid} pid={pid} tripId={tripId} cabins={cabins} onMove={move} />)}
         </Zone>
-        <div className="col-span-9 grid grid-cols-2 gap-4">
+        <div className="col-span-8 grid grid-cols-2 gap-4">
           {cabins.map((cid) => {
             const r = stateroom(cid); const t = stateroomType(r.stateroomTypeId);
             const inside = members.filter((m) => assignment[m] === cid);
@@ -135,8 +135,9 @@ function Chip({ pid, tripId, cabins, onMove, current }: { pid: number; tripId: n
       <span className="min-w-0 flex-1 truncate text-base text-ink">{l.name}</span>
       <span className={cn("text-xs tabular-nums", l.under5 ? "font-medium text-sea" : "text-muted")}>{l.under5 ? `${l.age}, no bed` : `age ${l.age}`}</span>
       <Menu>
-        <MenuTrigger asChild><Button size="icon-sm" variant="ghost" aria-label={`Move ${l.name}`}><MoreHorizontal aria-hidden /></Button></MenuTrigger>
-        <MenuContent>
+        <MenuTrigger asChild><Button id={`move-${pid}`} size="icon-sm" variant="ghost" aria-label={`Move ${l.name}`}><MoreHorizontal aria-hidden /></Button></MenuTrigger>
+        {/* The chip remounts in its new cabin, so focus its fresh menu button after a move */}
+        <MenuContent onCloseAutoFocus={(e) => { e.preventDefault(); requestAnimationFrame(() => document.getElementById(`move-${pid}`)?.focus()); }}>
           <MenuLabel>Move {l.name} to</MenuLabel>
           {cabins.map((c) => <MenuItem key={c} disabled={c === current} onSelect={() => onMove(pid, c)}>Cabin {stateroom(c).cabinNumber}</MenuItem>)}
           <MenuItem disabled={current == null} onSelect={() => onMove(pid, undefined)}>Not in a cabin</MenuItem>
@@ -150,16 +151,16 @@ function Chip({ pid, tripId, cabins, onMove, current }: { pid: number; tripId: n
 export const pkKey = (pid: number, pkg: number) => `${pid}:${pkg}`;
 export function packageCost(pkgId: number, nights: number) { const p = db.packages.find((x) => x.packageId === pkgId)!; return p.pricingUnit === "PER_NIGHT" ? p.priceUsd * nights : p.priceUsd; }
 
-export function PackageMatrix({ tripId, members, value, onChange }: { tripId: number; members: number[]; value: Set<string>; onChange: (v: Set<string>) => void }) {
+export function PackageMatrix({ tripId, members, value, onChange, readOnly }: { tripId: number; members: number[]; value: Set<string>; onChange: (v: Set<string>) => void; readOnly?: boolean }) {
   const nights = tripSummary(tripId).nights;
   const toggle = (k: string) => { const n = new Set(value); n.has(k) ? n.delete(k) : n.add(k); onChange(n); };
   const total = [...value].reduce((a, k) => a + packageCost(Number(k.split(":")[1]), nights), 0);
   return (
-    <div className="overflow-hidden rounded-md border border-rule bg-surface">
+    <div className="overflow-x-auto rounded-md border border-rule bg-surface">
       <Table>
         <THead><tr>
           <Th>Guest</Th>
-          {db.packages.map((p) => <Th key={p.packageId} align="right" className="whitespace-normal"><span className="block">{p.packageName}</span><span className="block text-xs font-normal text-muted">{money(p.priceUsd)} {p.pricingUnit === "PER_NIGHT" ? "a night" : "a trip"}{p.minAge ? `, ${p.minAge}+` : ""}</span></Th>)}
+          {db.packages.map((p) => <Th key={p.packageId} align="right" className="whitespace-normal"><span className="block text-balance">{p.packageName}</span><span className="block text-xs font-normal whitespace-nowrap text-muted">{money(p.priceUsd)} {p.pricingUnit === "PER_NIGHT" ? "a night" : "a trip"}{p.minAge ? `, ${p.minAge}+` : ""}</span></Th>)}
           <Th align="right">Guest total</Th>
         </tr></THead>
         <TBody>
@@ -168,11 +169,11 @@ export function PackageMatrix({ tripId, members, value, onChange }: { tripId: nu
             const rowTotal = db.packages.filter((p) => value.has(pkKey(pid, p.packageId))).reduce((a, p) => a + packageCost(p.packageId, nights), 0);
             return (
               <Tr key={pid}>
-                <Td><span className="font-medium">{l.name}</span><span className="ml-2 text-sm text-muted">age {l.age}</span></Td>
+                <Td className="whitespace-nowrap"><span className="block font-medium">{l.name}</span><span className="block text-sm text-muted">age {l.age}</span></Td>
                 {db.packages.map((p) => {
                   const k = pkKey(pid, p.packageId); const why = packageEligible(pid, p.packageId, tripId);
-                  const box = <Checkbox checked={value.has(k)} disabled={!!why && !value.has(k)} onCheckedChange={() => toggle(k)} aria-label={`${p.packageName} for ${l.name}${why ? `, ${why}` : ""}`} />;
-                  return <Td key={p.packageId} align="right">{why && !value.has(k) ? <Tooltip content={why}><span className="inline-flex">{box}</span></Tooltip> : box}</Td>;
+                  const box = <Checkbox checked={value.has(k)} disabled={readOnly || (!!why && !value.has(k))} onCheckedChange={() => !readOnly && toggle(k)} aria-label={`${p.packageName} for ${l.name}${why ? `, ${why}` : ""}`} />;
+                  return <Td key={p.packageId} align="right">{why && !value.has(k) ? <Tooltip content={why}><span className="inline-flex align-middle">{box}</span></Tooltip> : <span className="inline-flex align-middle">{box}</span>}</Td>;
                 })}
                 <Td align="right" className="font-medium"><Money value={rowTotal} /></Td>
               </Tr>
@@ -185,7 +186,7 @@ export function PackageMatrix({ tripId, members, value, onChange }: { tripId: nu
           </Tr>
         </TBody>
       </Table>
-      <p className="border-t border-rule px-3 py-2.5 text-sm text-muted">Whole trip, per guest aged 5 or over. Ages are checked on {date(tripSummary(tripId).startDate)}, the day the trip starts. Hover a greyed box to see why.</p>
+      <p className="border-t border-rule px-3 py-2.5 text-sm text-muted">Whole trip, per guest aged 5 or over. Ages are checked on {date(tripSummary(tripId).startDate)}, the day the trip starts. {readOnly ? "Read only for a cancelled group." : "Hover a greyed box to see why."}</p>
     </div>
   );
 }
@@ -267,12 +268,14 @@ export function StatementView({ groupId, printable }: { groupId: number; printab
           <dt className="text-muted">Issued</dt><dd className="text-ink tabular-nums">{date(db.TODAY)}</dd>
         </dl>
       </header>
-      <div className="mt-6"><RouteLine stops={routeFromTrip(trip.tripId)} variant="card" draw={false} /></div>
+      {/* Labels are laid out for the screen width, so the route is left off the printed page */}
+      <div className="mt-6 print:hidden"><RouteLine stops={routeFromTrip(trip.tripId)} variant="card" draw={false} /></div>
       {g.status === "CANCELLED" ? <p className="mt-6 rounded-sm bg-danger-soft px-4 py-2.5 text-base text-ink">Cancelled on {date(g.cancelledDate)}. {g.cancelReason}</p> : null}
       {kinds.map((k) => (
         <section key={k} className="mt-8 break-inside-avoid">
           <h3 className="mb-2 text-base font-medium text-ink">{KIND_LABEL[k]}</h3>
-          <table className="w-full border-collapse text-base tabular-nums">
+          <table className="w-full table-fixed border-collapse text-base tabular-nums">
+            <colgroup><col className="w-1/2" /><col className="w-1/3" /><col /></colgroup>
             <tbody>
               {st.lines.filter((l) => l.kind === k).map((l, i) => (
                 <tr key={i} className="border-b border-rule">
@@ -285,6 +288,7 @@ export function StatementView({ groupId, printable }: { groupId: number; printab
           </table>
         </section>
       ))}
+      <div className="break-inside-avoid">
       <footer className="mt-10 ml-auto max-w-sm">
         <dl className="grid grid-cols-2 gap-y-2 text-base tabular-nums">
           <dt className="text-ink-2">Charges</dt><dd className="text-right text-ink">{money(st.charges)}</dd>
@@ -294,7 +298,8 @@ export function StatementView({ groupId, printable }: { groupId: number; printab
           <dd className="border-t border-ink pt-2 text-right text-2xl font-semibold text-ink">{money(Math.abs(st.balance))}</dd>
         </dl>
       </footer>
-      <p className="mt-10 text-xs text-muted">Charges follow the CARE statement rule: cabin nightly price times nights, per-guest surcharges for guests aged 5 or over, packages per night or per trip, entertainment fees charged at check-in, less payments. Generated {dateTime(new Date().toISOString().slice(0, 16))}.</p>
+      <p className="mt-10 text-xs text-muted">Charges follow the CARE statement rule: cabin nightly price times nights, per-guest surcharges for guests aged 5 or over, packages per night or per trip, entertainment fees charged at check-in, less payments. Generated {dateTime(`${TODAY_ISO}T${new Date().toTimeString().slice(0, 5)}`)}.</p>
+      </div>
     </article>
   );
 }

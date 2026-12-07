@@ -4,18 +4,16 @@ import { ArrowRight, Lock, Unlock } from "lucide-react";
 import * as db from "@/mock/data";
 import { useDb } from "@/mock/store";
 import { isShipLocked, shipLockedBy, ROLE_LABEL } from "@/lib/rules";
-import { date } from "@/lib/format";
+import { date, TODAY_ISO } from "@/lib/format";
 import { PageHeader } from "@/components/domain/page-header";
 import { Stat, StatRow } from "@/components/domain/stat";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
 import { Tag } from "@/components/ui/misc";
 import { Button } from "@/components/ui/button";
 import { TableFrame } from "@/components/domain/table-tools";
-import { useSession } from "@/app/session";
 
 export function AdminDashboard() {
   useDb();
-  const { session } = useSession();
   const ships = db.ships;
   const locked = ships.filter((s) => isShipLocked(s.shipId)).length;
   const staff = db.userAccounts.filter((a) => a.accountType === "STAFF");
@@ -42,7 +40,7 @@ export function AdminDashboard() {
 
   return (
     <div>
-      <PageHeader title="Fleet and accounts" context={`Signed in as ${session?.displayName}, admin`} actions={<Button asChild variant="primary"><Link to="/staff/accounts/staff?new=1">New staff account</Link></Button>} />
+      <PageHeader title="Fleet and accounts" context={`The fleet, staff and passenger logins, and catalogs. Today is ${date(TODAY_ISO)}.`} actions={<Button asChild variant="primary"><Link to="/staff/accounts/staff?new=1">New staff account</Link></Button>} />
       <StatRow>
         <Stat label="Ships" value={ships.length} compare={`${locked} locked by a trip, ${ships.length - locked} editable`} />
         <Stat label="Trips on sale" value={onSale} compare={`${drafts} in draft`} />

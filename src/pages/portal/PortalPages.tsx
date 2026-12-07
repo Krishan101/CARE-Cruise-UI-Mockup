@@ -20,7 +20,7 @@ import { ChangePasswordDialog } from "@/components/domain/change-password-dialog
 import { StatementView, PrintButton } from "@/components/booking/parts";
 import { EMAIL_RE, PHONE_RE } from "@/components/booking/passenger";
 import { Button } from "@/components/ui/button";
-import { Field } from "@/components/ui/field";
+import { Field, focusFirstInvalid } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Tag } from "@/components/ui/misc";
 import { toast } from "@/components/ui/toaster";
@@ -92,7 +92,7 @@ export function MyVoyagePage() {
           <aside className="col-span-5 flex flex-col gap-4" aria-label="At a glance">
             <h2 className="mb-0 font-display text-h3 text-ink">At a glance</h2>
             <GlanceLink to="/portal/cabin" label="Your cabin" value={occ ? <span className="font-mono">{stateroom(occ.stateroomId).cabinNumber}</span> : "Not assigned yet"} detail={occ ? `${stateroomType(stateroom(occ.stateroomId).stateroomTypeId).typeName}, deck ${stateroom(occ.stateroomId).deckNumber}` : "Your agent assigns cabins"} />
-            <GlanceLink to="/portal/statement" label="Balance" value={st.balance > 0 ? <Money value={st.balance} /> : "Paid in full"} detail={`${v.group.groupName}, ${guests} guest${guests === 1 ? "" : "s"}`} />
+            <GlanceLink to="/portal/statement" label="Balance" value={st.balance > 0 ? <Money value={st.balance} /> : st.balance < 0 ? <>Credit <Money value={-st.balance} /></> : "Paid in full"} detail={`${v.group.groupName}, ${guests} guest${guests === 1 ? "" : "s"}`} />
             <GlanceLink to="/portal/entertainment" label="Next on your list" value={nextRes ? db.entertainment.find((e) => e.entertainmentId === nextRes.entertainmentId)!.entertainmentName : "Nothing reserved"} detail={nextRes ? dateTime(nextRes.reservationDatetime!) : "Your agent can reserve shows and activities"} />
           </aside>
         </div>
@@ -109,7 +109,7 @@ function GlanceLink({ to, label, value, detail }: { to: string; label: string; v
         <span className="mt-1 block text-xl font-medium text-ink tabular-nums">{value}</span>
         <span className="mt-1 block text-sm text-ink-2">{detail}</span>
       </span>
-      <ArrowRight className="size-5 text-muted transition-transform duration-(--dur-short) group-hover:translate-x-0.5" aria-hidden />
+      <ArrowRight className="size-4 text-muted transition-transform duration-(--dur-short) group-hover:translate-x-0.5" aria-hidden />
     </Link>
   );
 }
@@ -201,7 +201,7 @@ export function PackagesPage() {
             <ul className="grid list-none grid-cols-3 gap-4 p-0">
               {mine.map((p) => { const a = accessFor(p); return (
                 <li key={p.packageId} className={card}>
-                  <div className="flex items-start justify-between gap-3"><p className="text-md font-medium text-ink">{p.packageName}</p>{p.packageCategory === "INTERNET" ? <Wifi className="size-5 text-brass-ink" aria-hidden /> : null}</div>
+                  <div className="flex items-start justify-between gap-3"><p className="text-md font-medium text-ink">{p.packageName}</p>{p.packageCategory === "INTERNET" ? <Wifi className="size-4 text-brass-ink" aria-hidden /> : null}</div>
                   <p className="mt-1 text-sm text-muted">{titleCase(p.packageCategory)}, whole voyage{p.minAge ? `, ${p.minAge} and over` : ""}</p>
                   <p className="mt-4 text-base text-ink-2">{a.line}</p>
                 </li>
@@ -278,8 +278,8 @@ export function StatementPage() {
         <PortalHeader title="Statement" context={<>For {v.group.groupName}{leadName ? <>, lead guest <span className="inline-flex items-center gap-1"><Crown className="size-4 text-brass-ink" aria-hidden />{leadName}</span></> : null}. To pay, contact your agent.</>} actions={<PrintButton />} />
         <div className="mb-8 grid grid-cols-3 gap-4">
           <div className={card}><p className="text-sm text-muted">Charges</p><p className="mt-1 text-xl font-medium text-ink tabular-nums"><Money value={st.charges} /></p></div>
-          <div className={card}><p className="text-sm text-muted">Paid</p><p className="mt-1 text-xl font-medium text-ink tabular-nums"><Money value={st.paid} /></p></div>
-          <div className={cn(card, st.balance > 0 && "border-warning")}><p className="text-sm text-muted">Balance</p><p className="mt-1 text-xl font-medium text-ink tabular-nums">{st.balance > 0 ? <Money value={st.balance} /> : "Paid in full"}</p></div>
+          <div className={card}><p className="text-sm text-muted">Paid</p><p className="mt-1 text-xl font-medium text-ink tabular-nums"><Money value={st.paid - st.refunded} /></p>{st.refunded ? <p className="text-sm text-muted">{money(st.refunded)} refunded</p> : null}</div>
+          <div className={cn(card, st.balance > 0 && "border-warning")}><p className="text-sm text-muted">{st.balance < 0 ? "Credit due to you" : "Balance"}</p><p className="mt-1 text-xl font-medium text-ink tabular-nums">{st.balance > 0 ? <Money value={st.balance} /> : st.balance < 0 ? <>Credit <Money value={-st.balance} /></> : "Paid in full"}</p></div>
         </div>
         <StatementView groupId={v.group.groupId} printable />
       </div>
@@ -312,7 +312,7 @@ export function ProfilePage() {
   function save(e: React.FormEvent) {
     e.preventDefault();
     setTried(true);
-    if (Object.values(errs).some(Boolean)) return;
+    if (Object.values(errs).some(Boolean)) { focusFirstInvalid(); return; }
     mutate(() => { Object.assign(p!, { ...f, email: f.email.trim(), state: f.state.trim() || undefined, postalCode: f.postalCode.trim() || undefined }); });
     setTried(false);
     toast.success("Contact details saved");

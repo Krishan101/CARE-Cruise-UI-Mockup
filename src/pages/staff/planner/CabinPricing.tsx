@@ -7,6 +7,7 @@ import { AlertTriangle, Check } from "lucide-react";
 import * as db from "@/mock/data";
 import type { Location } from "@/mock/types";
 import { mutate, removeWhere, useDb } from "@/mock/store";
+import { withUndo } from "@/components/ui/undo";
 import { tripSummary, ship as shipOf, stateroomType } from "@/lib/derive";
 import { LOCATION_ORDER, locationOrderWarning } from "@/lib/rules";
 import { dateRange, money, titleCase } from "@/lib/format";
@@ -81,7 +82,8 @@ function PricingFor({ tripId, trips, onTrip }: { tripId: number; trips: typeof d
     setPicked(new Set()); setTried(false);
   }
   function stopOffering() {
-    mutate(() => removeWhere(db.tripStaterooms, (p) => p.tripId === tripId && selPriced.includes(p.stateroomId)));
+    const n = selPriced.length;
+    withUndo(`${n} cabin${n === 1 ? "" : "s"} no longer offered`, () => removeWhere(db.tripStaterooms, (p) => p.tripId === tripId && selPriced.includes(p.stateroomId)));
     setPicked(new Set());
   }
 
@@ -95,19 +97,20 @@ function PricingFor({ tripId, trips, onTrip }: { tripId: number; trips: typeof d
 
       <div className="grid grid-cols-12 gap-6">
         <div className="col-span-9">
-          <div className="mb-4 flex items-center justify-between gap-4">
-            <div role="tablist" aria-label="Deck" className="flex gap-1 rounded-sm bg-paper-2 p-1">
+          <div className="mb-4 flex flex-col items-start gap-3">
+            <div role="tablist" aria-label="Deck" className="flex flex-wrap gap-1 rounded-sm bg-paper-2 p-1">
               {decks.map((d) => {
                 const n = rooms.filter((r) => r.deckNumber === d), np = n.filter((r) => priceOf.has(r.stateroomId)).length;
                 return (
                   <button key={d} type="button" role="tab" aria-selected={d === deck} onClick={() => { setDeck(d); setPicked(new Set()); }}
-                    className={cn("h-8 rounded-xs px-3 text-base transition-colors duration-(--dur-short)", d === deck ? "bg-surface font-medium text-ink shadow-card" : "text-ink-2 hover:text-ink")}>
+                    className={cn("h-8 rounded-xs px-3 text-base whitespace-nowrap transition-colors duration-(--dur-short)", d === deck ? "bg-surface font-medium text-ink shadow-card" : "text-ink-2 hover:text-ink")}>
                     Deck {d} <span className="text-sm text-muted tabular-nums">{np}/{n.length}</span>
                   </button>
                 );
               })}
             </div>
-            <div className="flex gap-2 text-sm">
+            <div className="-ml-3 flex flex-wrap items-center gap-1 text-sm">
+              <span className="sr-only">Quick select</span>
               <Button size="sm" variant="ghost" onClick={() => selectWhere(() => true)}>Select deck</Button>
               <Button size="sm" variant="ghost" onClick={() => selectWhere((id) => !priceOf.has(id))}>Select not priced</Button>
               {LOCATION_ORDER.map((l) => <Button key={l} size="sm" variant="ghost" onClick={() => selectWhere((id) => db.staterooms.find((r) => r.stateroomId === id)!.location === l)}>{titleCase(l)}</Button>)}

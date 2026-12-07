@@ -6,6 +6,7 @@ import { Crown, Plus, Trash2, XCircle } from "lucide-react";
 import * as db from "@/mock/data";
 import type { PaymentMethod } from "@/mock/types";
 import { mutate, nextId, removeWhere, useDb } from "@/mock/store";
+import { withUndo } from "@/components/ui/undo";
 import { groupStatement, stateroom, stateroomType, tripSummary, ship as shipOf } from "@/lib/derive";
 import { date, dateRange, dateTime, money, titleCase } from "@/lib/format";
 import { TODAY_ISO } from "@/lib/format";
@@ -49,10 +50,10 @@ export function GroupWorkspacePage() {
     <div>
       <PageHeader
         title={g.groupName}
-        context={<span className="inline-flex flex-wrap items-center gap-2">{closed ? <Tag tone="danger">Cancelled</Tag> : st.balance > 0 ? <Tag tone="warning">Balance due</Tag> : <Tag tone="success">Paid in full</Tag>}<Link to={`/staff/trips/${trip.tripId}`} className="text-sea hover:underline">{trip.tripName}</Link><span>{shipOf(trip.shipId).shipName}, {dateRange(s.startDate, s.endDate)}</span></span>}
+        context={<span className="inline-flex flex-wrap items-center gap-2">{closed ? <Tag tone="danger">Cancelled</Tag> : st.balance > 0 ? <Tag tone="warning">Balance due</Tag> : st.balance < 0 ? <Tag tone="info">Credit due</Tag> : <Tag tone="success">Paid in full</Tag>}<Link to={`/staff/trips/${trip.tripId}`} className="text-sea hover:underline">{trip.tripName}</Link><span>{shipOf(trip.shipId).shipName}, {dateRange(s.startDate, s.endDate)}</span></span>}
         actions={!closed ? <Button variant="danger" onClick={() => setCancelOpen(true)}><XCircle aria-hidden />Cancel group</Button> : undefined}
       />
-      {closed ? <p className="mb-6 rounded-md bg-danger-soft px-4 py-3 text-base text-ink">Cancelled on {date(g.cancelledDate)}. {g.cancelReason} Cabins were released. Records stay for the statement.</p> : null}
+      {closed ? <p className="mb-6 rounded-md bg-danger-soft px-4 py-3 text-base text-ink">Cancelled on {date(g.cancelledDate)}. Reason: {g.cancelReason?.replace(/\.$/, "")}. Cabins were released. Records stay for the statement.</p> : null}
 
       <Tabs value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })}>
         <TabsList>
@@ -89,14 +90,15 @@ function Overview({ groupId, onTab }: { groupId: number; onTab: (t: string) => v
     cabins.length === 0 && ["cabins", "Book at least one cabin"],
     cabins.length > 0 && placed < members.length && ["cabins", `Put ${members.length - placed} guest${members.length - placed === 1 ? "" : "s"} in a cabin`],
     st.balance > 0 && ["payments", `Collect ${money(st.balance)}`],
+    st.balance < 0 && ["payments", `Refund ${money(-st.balance)}`],
   ].filter(Boolean) as [string, string][];
   return (
     <div className="flex flex-col gap-6">
       <StatRow>
         <Stat label="Guests" value={members.length} compare={`${placed} in a cabin`} />
         <Stat label="Cabins" value={cabins.length} compare={cabins.map((c) => stateroom(c.stateroomId).cabinNumber).join(", ") || "None yet"} />
-        <Stat label="Charges" value={<Money value={st.charges} />} compare={`${st.nights} nights`} />
-        <Stat label={st.balance < 0 ? "Credit due" : "Balance due"} value={<Money value={Math.abs(st.balance)} />} compare={`${money(st.paid)} paid`} />
+        <Stat label="Charges" value={<Money value={st.charges} />} compare={`${st.nights} night${st.nights === 1 ? "" : "s"}`} />
+        <Stat label={st.balance < 0 ? "Credit due" : "Balance due"} value={<Money value={Math.abs(st.balance)} />} compare={`${money(st.paid - st.refunded)} paid`} />
       </StatRow>
       <div className="grid grid-cols-3 gap-6">
         <section className="col-span-2 rounded-md border border-rule bg-surface p-6">
@@ -148,7 +150,7 @@ function Members({ groupId, closed }: { groupId: number; closed: boolean }) {
                       <Td className="font-medium">{l.name}</Td>
                       <Td align="right">{l.age}{l.under5 ? <span className="ml-1 text-sm text-sea">no bed</span> : null}</Td>
                       <Td className="text-sm text-ink-2">{p.email}<br />{p.phone}</Td>
-                      <Td>{m.isLead ? <span className="inline-flex items-center gap-1.5 text-sm font-medium text-ink"><Crown className="size-4 text-brass-ink" aria-hidden />Lead</span> : !closed ? <Button size="sm" variant="ghost" onClick={() => makeLead(m.passengerId)}>Make lead</Button> : null}</Td>
+                      <Td>{m.isLead ? <span className="inline-flex h-8 items-center gap-1.5 px-3 text-sm font-medium text-ink"><Crown className="size-4 text-brass-ink" aria-hidden />Lead</span> : !closed ? <Button size="sm" variant="ghost" onClick={() => makeLead(m.passengerId)}>Make lead</Button> : null}</Td>
                       {!closed ? <Td align="right"><Button size="sm" variant="ghost" onClick={() => setRemoving(m.passengerId)}>Remove</Button></Td> : null}
                     </Tr>
                   );
@@ -198,10 +200,10 @@ function Cabins({ groupId, closed }: { groupId: number; closed: boolean }) {
     setPicked([]); setPicking(false);
   }
   function release(sid: number) {
-    mutate(() => {
+    withUndo(`Cabin ${stateroom(sid).cabinNumber} released`, () => {
       removeWhere(db.cabinOccupancy, (o) => o.tripId === tripId && o.stateroomId === sid);
       removeWhere(db.stateroomBookings, (b) => b.tripId === tripId && b.stateroomId === sid && b.groupId === groupId);
-    });
+    }, "It is back on sale. Guests in it are now without a cabin.");
   }
   return (
     <div className="flex flex-col gap-6">
@@ -258,7 +260,7 @@ function Packages({ groupId, closed }: { groupId: number; closed: boolean }) {
     });
   }
   if (!members.length) return <EmptyState title="No members yet" body="Add members first, then sell them packages." />;
-  return <PackageMatrix tripId={g.tripId} members={members} value={value} onChange={onChange} />;
+  return <PackageMatrix tripId={g.tripId} members={members} value={value} onChange={onChange} readOnly={closed} />;
 }
 
 // ---------- Entertainment ----------
@@ -284,7 +286,7 @@ function Entertainment({ groupId, closed }: { groupId: number; closed: boolean }
                       <Td className="text-sm">{guests.map((x) => paxLine(x.passengerId).name).join(", ")}</Td>
                       <Td align="right">{e.feeUsd ? money(e.feeUsd) : <span className="text-muted">Included</span>}</Td>
                       <Td>{guests.filter((x) => x.checkedInAt).length} of {guests.length}</Td>
-                      {!closed ? <Td align="right"><Button size="sm" variant="ghost" aria-label={`Remove ${e.entertainmentName} reservation`} onClick={() => mutate(() => { removeWhere(db.entReservationGuests, (x) => x.reservationId === r.reservationId); removeWhere(db.entReservations, (x) => x === r); })}><Trash2 aria-hidden /></Button></Td> : null}
+                      {!closed ? <Td align="right"><Button size="sm" variant="ghost" aria-label={`Remove ${e.entertainmentName} reservation`} onClick={() => withUndo(`${e.entertainmentName} reservation removed`, () => { removeWhere(db.entReservationGuests, (x) => x.reservationId === r.reservationId); removeWhere(db.entReservations, (x) => x.reservationId === r.reservationId); })}><Trash2 aria-hidden /></Button></Td> : null}
                     </Tr>
                   );
                 })}
@@ -313,9 +315,11 @@ function Payments({ groupId, closed }: { groupId: number; closed: boolean }) {
   const st = groupStatement(groupId);
   const pays = db.payments.filter((p) => p.groupId === groupId).sort((a, b) => a.paymentDate.localeCompare(b.paymentDate));
   const [amount, setAmount] = React.useState(""); const [method, setMethod] = React.useState<PaymentMethod>("CREDIT");
-  const [when, setWhen] = React.useState(TODAY_ISO); const [kind, setKind] = React.useState<"PAYMENT" | "REFUND">("PAYMENT"); const [tried, setTried] = React.useState(false);
-  React.useEffect(() => { if (!amount && st.balance > 0) setAmount(st.balance.toFixed(2)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const amtErr = !/^\d+(\.\d{1,2})?$/.test(amount.trim()) || Number(amount) <= 0 ? "Enter an amount above 0." : kind === "REFUND" && Number(amount) > st.paid - st.refunded ? `Refunds cannot exceed ${money(st.paid - st.refunded)} paid.` : undefined;
+  const [when, setWhen] = React.useState(TODAY_ISO); const [kind, setKind] = React.useState<"PAYMENT" | "REFUND">(st.balance < 0 ? "REFUND" : "PAYMENT"); const [tried, setTried] = React.useState(false);
+  React.useEffect(() => { if (!amount && st.balance !== 0) setAmount(Math.abs(st.balance).toFixed(2)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const amtErr = !/^\d+(\.\d{1,2})?$/.test(amount.trim()) || Number(amount) <= 0 ? "Enter an amount above 0."
+    : kind === "REFUND" && Number(amount) > st.paid - st.refunded ? `Refunds cannot exceed ${money(st.paid - st.refunded)} paid.`
+    : kind === "PAYMENT" && Number(amount) > Math.max(0, st.balance) ? (st.balance > 0 ? `Payments cannot exceed the ${money(st.balance)} balance.` : "Nothing is owed. Record a refund instead.") : undefined;
   function record() {
     setTried(true); if (amtErr) return;
     mutate(() => db.payments.push({ paymentId: nextId(db.payments, "paymentId"), groupId, paymentDate: when, amountUsd: Math.round(Number(amount) * 100) / 100, paymentMethod: method, paymentType: kind }));
@@ -355,7 +359,7 @@ function Payments({ groupId, closed }: { groupId: number; closed: boolean }) {
               <label className="flex min-h-10 cursor-pointer items-center gap-2.5 text-base"><Radio value="REFUND" />Refund</label>
             </RadioGroup>
             <Field id="pay-amt" label="Amount" error={tried ? amtErr : undefined}><InputAddon before="$" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
-            <div className="flex flex-wrap gap-1.5">{st.balance > 0 && kind === "PAYMENT" ? <><Button size="sm" variant="ghost" onClick={() => setAmount(st.balance.toFixed(2))}>Full balance</Button><Button size="sm" variant="ghost" onClick={() => setAmount((Math.round(st.balance * 50) / 100).toFixed(2))}>Half</Button></> : null}</div>
+            <div className="-mt-1 flex flex-wrap gap-2">{st.balance > 0 && kind === "PAYMENT" ? <><Button size="sm" variant="secondary" onClick={() => setAmount(st.balance.toFixed(2))}>Full balance</Button><Button size="sm" variant="secondary" onClick={() => setAmount((Math.round(st.balance * 50) / 100).toFixed(2))}>Half</Button></> : null}</div>
             <fieldset className="mt-1">
               <legend className="mb-1.5 text-sm font-medium text-ink">Method</legend>
               <RadioGroup value={method} onValueChange={(v) => setMethod(v as PaymentMethod)} className="grid-cols-2" aria-label="Method">

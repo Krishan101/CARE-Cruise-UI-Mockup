@@ -58,6 +58,15 @@ export function DeckMap({ cabins, onToggle, surface = "staff", title, className,
   const refs = React.useRef(new Map<number, HTMLButtonElement>());
   // When cells get narrow, show the cabin number without its deck prefix (the deck is in the title); labels stay full.
   const gridRef = React.useRef<HTMLDivElement>(null);
+  // Below ~1000px the detail pane moves under the map so the cells keep a readable width
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const [stack, setStack] = React.useState(false);
+  React.useEffect(() => {
+    if (!rootRef.current) return;
+    const ro = new ResizeObserver(([e]) => setStack(e.contentRect.width < 1000));
+    ro.observe(rootRef.current);
+    return () => ro.disconnect();
+  }, []);
   const [cellW, setCellW] = React.useState(60);
   React.useEffect(() => {
     if (!gridRef.current) return;
@@ -99,10 +108,10 @@ export function DeckMap({ cabins, onToggle, surface = "staff", title, className,
   const selectedRing = surface === "portal" ? "ring-brass" : "ring-focus";
 
   return (
-    <div className={cn("flex gap-6", className)}>
+    <div ref={rootRef} className={cn("flex gap-6", stack && "flex-col gap-4", className)}>
       <div className="min-w-0 flex-1">
         {title ? <div className="mb-3">{title}</div> : null}
-        <div className="relative pt-12 pr-16 pb-12 pl-6">
+        <div className="overflow-x-auto"><div className="relative pt-12 pr-16 pb-12 pl-6" style={{ minWidth: (sideCols + 4) * 28 + (sideCols + 3) * 6 + 104 }}>
           {/* Hull outline: flat stern left, bow right */}
           <div className="absolute inset-x-0 top-6 bottom-6" aria-hidden><svg viewBox="0 0 100 100" preserveAspectRatio="none" className="size-full">
             <path d="M2.5 6 Q0.4 6 0.4 14 L0.4 86 Q0.4 94 2.5 94 L84 94 Q97 90 99.6 50 Q97 10 84 6 Z" fill="var(--color-paper-2)" stroke="var(--color-rule-strong)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
@@ -157,10 +166,10 @@ export function DeckMap({ cabins, onToggle, surface = "staff", title, className,
               );
             })}
           </div>
-        </div>
+        </div></div>
         {!preview ? <Legend surface={surface} selectable={selectable} selectedLabel={selectedLabel} /> : null}
       </div>
-      {!preview ? <CabinPeek cabin={peek} /> : null}
+      {!preview ? <CabinPeek cabin={peek} wide={stack} /> : null}
     </div>
   );
 }
@@ -181,9 +190,18 @@ function Legend({ surface, selectable, selectedLabel }: { surface: "staff" | "po
   );
 }
 
-function CabinPeek({ cabin }: { cabin?: DeckCabin }) {
-  if (!cabin) return <aside className="w-60 shrink-0" />;
+function CabinPeek({ cabin, wide }: { cabin?: DeckCabin; wide?: boolean }) {
+  if (!cabin) return wide ? <p className="text-sm text-muted">Point at or focus a cabin to see its details.</p> : <aside className="w-60 shrink-0" />;
   const t = stateroomType(cabin.room.stateroomTypeId);
+  if (wide) return (
+    <aside className="flex flex-wrap items-baseline gap-x-6 gap-y-1 rounded-md border border-rule bg-surface px-4 py-3 text-sm" aria-live="polite">
+      <span className="font-mono text-md font-medium text-ink">{cabin.room.cabinNumber}</span>
+      <span className="text-ink">{t.typeName}</span>
+      <span className="text-ink-2">{titleCase(cabin.room.location)}, deck {cabin.room.deckNumber}</span>
+      <span className="text-ink-2 tabular-nums">{t.numBeds} bed{t.numBeds === 1 ? "" : "s"}, {t.sizeSqft} sq ft</span>
+      <span className="text-ink tabular-nums">{cabin.price != null ? `${money(cabin.price)} a night` : "Not priced"}{cabin.extra ? `, +${money(cabin.extra)} a guest` : ""}</span>
+    </aside>
+  );
   return (
     <aside className="w-60 shrink-0 self-start rounded-md border border-rule bg-surface p-4" aria-live="polite">
       <p className="font-mono text-xs text-muted">Cabin</p>
