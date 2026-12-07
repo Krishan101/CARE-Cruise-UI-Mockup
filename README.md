@@ -6,7 +6,7 @@ A high-fidelity, interactive UI mockup of the **CARE (Cruise Anytime Recreation 
 
 It covers the public marketing site, login, three staff role areas (admin, trip planning, booking desk) and the passenger self-service portal, all running on mock data shaped exactly like the Part 1 `AK_` database schema.
 
-> **Status:** Phase 9 of 11 complete (every screen built; polish and packaging next). Progress is tracked in [docs/checklist.md](docs/checklist.md).
+> **Status:** Phases 0 to 9 approved (every screen built and reviewed); landing fixes, then polish and packaging next. Progress is tracked in [docs/checklist.md](docs/checklist.md).
 
 ## Open it
 

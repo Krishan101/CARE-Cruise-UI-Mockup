@@ -10,14 +10,14 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done. Each phase ends with a **revi
 - [x] Read handoff doc and Part 1 report
 - [x] Gap analysis and question round 1
 - [x] Draft `plan.md` and `checklist.md`
-- [ ] Confirm cancellation conflict (gap 5 vs Q12)
+- [x] Cancellation conflict resolved: cancellation included as soft statuses (gap 5), built in Phases 7 and 8
 - [x] Receive design references (Hallmark, unslop, Astryx, 21st MCP)
 - [x] Draft `direction.md` and `design.md`
 - [x] Motion: parallax and expressive scroll on landing (exception, guardrails in design.md 4.2)
 - [x] 21st MCP: skipped
 - [x] Evaluate component and animation libraries (design.md 8.1)
 - [x] Library picks: shadcn/ui + Origin UI + Motion + Lenis + 2 Magic UI pieces
-- [ ] **Review gate: plan, direction and design approved**
+- [x] **Review gate: plan, direction and design approved 7 Dec 2026**
 
 ## Phase 1: Foundations
 - [x] Final color tokens per `design.md` section 1, AA contrast verified (32 of 32)
@@ -36,7 +36,7 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done. Each phase ends with a **revi
 - [x] Rule validators for handoff §7 rules 1 to 9, plus itinerary time order (`src/lib/rules.ts`), sanity-tested
 - [x] Permission map by role (`can(role, capability)`)
 - [ ] Replace provisional data with the real 771 rows from `AK_Project_Part1_data_mysql.sql` (on hold: building on demo data until the DB owner shares the file, decided 7 Dec 2026)
-- [ ] **Review gate**
+- [ ] **Review gate** (after the real data swap)
 
 ## Phase 3: Component library and style guide
 - [x] Vite + React 19 + Tailwind v4 project, single-file build that opens from disk
@@ -46,7 +46,7 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done. Each phase ends with a **revi
 - [x] Domain: logo, route line (3 sizes), itinerary timeline, deck map (keyboard), bed meter, stats, money tween
 - [x] Empty, loading, error, locked states and error summary
 - [x] Living style guide at `#/design-system`, checked at 1440, no console errors
-- [ ] Moved to the phase that first needs them: date-time picker and stepper (Phase 7), passenger combobox and occupancy drag (Phase 8)
+- [x] Moved to the phase that first needs them, and built there: date-time fields and stepper (Phase 7), passenger search and occupancy drag (Phase 8)
 - [x] **Review gate: Phase 3 approved 7 Dec 2026**
 
 ## Phase 4: Public
@@ -79,7 +79,7 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done. Each phase ends with a **revi
 - [x] Catalogs (ports, stateroom types, entertainment, packages): one table-and-drawer pattern, validation mirrors the CHECK constraints, rows in use cannot be deleted and the drawer says where they are used
 - [x] Ships: list with lock status, create from the default layout
 - [x] Ship builder: cabins on the deck map (select to edit, unique cabin number per ship), entertainment units with floors, restaurants (cuisine only for specialty, 24-hour toggle); read only with a locked banner once a trip uses the ship
-- [ ] **Review gate** (collected before Phase 10)
+- [x] **Review gate: approved 7 Dec 2026** (after the independent review and visual sweep below)
 
 ## Phase 7: Trip planner
 - [x] Trips list: derived route, dates and nights, cabins priced and booked, status; filters in the URL; put on sale, back to draft
@@ -87,7 +87,7 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done. Each phase ends with a **revi
 - [x] Cabin pricing: deck map selection (by deck, location or not priced), price and per-guest surcharge, stop offering; booked cabins keep their price; location averages with the order warning
 - [x] Trip cancellation: reason required, acknowledgement when groups exist, cancels groups and releases cabins
 - [x] Date-time picker: native `datetime-local` styled with our tokens (accessible, no extra library)
-- [ ] **Review gate** (collected before Phase 10)
+- [x] **Review gate: approved 7 Dec 2026** (after the independent review and visual sweep below)
 
 ## Phase 8: Booking desk
 - [x] Booking dashboard (operations only): next departure, guests booked, outstanding balance, check-ins to do, cabins booked by voyage, balances to collect, recent cabin bookings
@@ -102,7 +102,7 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done. Each phase ends with a **revi
 - [x] Printable statement (print shows only the statement)
 - [x] Group cancellation (cancels cabins, clears occupancy, packages and reservations drop off the statement) and single cabin release
 - [x] Checked at 1440 with a full wizard run to a confirmed booking; no console errors
-- [ ] **Review gate** (collected before Phase 10)
+- [x] **Review gate: approved 7 Dec 2026** (after the independent review and visual sweep below)
 
 ## Phase 9: Passenger portal
 - [x] My voyage: voyage title, days-to-go countdown, boarding port and sailing time, hero route line, itinerary, at-a-glance links (cabin, balance, next reservation)
@@ -114,7 +114,7 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done. Each phase ends with a **revi
 - [x] Profile: contact details with validation and duplicate checks, email change keeps the username, change password
 - [x] Empty state when a passenger has no active voyage
 - [x] Checked at 1280, 1440 and 1920 with reduced motion; no console errors
-- [ ] **Review gate** (collected before Phase 10)
+- [x] **Review gate: approved 7 Dec 2026** (after the independent review and visual sweep below)
 
 ## Review of Phases 6 to 9 (7 Dec 2026)
 An independent reviewer that had not seen the work audited every Phase 6 to 9 screen at 1280, 1440 and 1920 against `design.md` sections 0 and 9, ran the flows for all four roles, traced the keyboard, and ran Hallmark's sloplint. 37 findings (3 blockers, 12 major, 17 minor, 5 nit). Fixed:
@@ -128,7 +128,7 @@ An independent reviewer that had not seen the work audited every Phase 6 to 9 sc
 - [x] Empty states added (passenger logins filtered, ships, recent bookings, check-in with everyone done); copy and plurals; breadcrumb names the record; locked banner links to the trip; statement columns align and print cleanly; package matrix fits at 1280; voyage cards follow the radio keyboard pattern; failed submits focus the first invalid field; neutral package categories; icon sizes; Tailwind scans only `src`
 - [x] Rechecked: full wizard run, portal, 1280 and 1440 screenshots, contrast 32 of 32, no console errors
 - [x] Visual sweep of every page and overlay at 1280, 1440 and 1920 (7 Dec 2026): table alignment rule (text left, figures right in compact columns, edge padding); selects and menus now open above drawers, dialogs and the portal header; two-line menu items; wizard action bar spans the full width; route labels spaced by their width so long names never collide; deck map bow fixed at 120px and no stray scroll at 1280; Book cabins sheet layout; check-in rows; trip editor summary; form card padding; staff 404 breadcrumb; portal nav and title alignment; landing strip, contact select, marquee control and voyage gap; copy that read as unfinished; eyebrow labels removed
-- [ ] Left for Phase 10: disabled controls use opacity alone (sloplint 39a, shared `ui/` components); native date inputs show the browser format (documented in design.md 8)
+- [ ] Carried into Phase 10: disabled controls use opacity alone (sloplint 39a, shared `ui/` components); native date inputs show the browser format (documented in design.md 8)
 
 ## Phase 10: Polish
 - [ ] Nine-pass review (`design.md` section 9) on every screen
