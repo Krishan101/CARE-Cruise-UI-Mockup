@@ -470,7 +470,7 @@ function AgentSheet({ note }: { note: string }) {
   React.useEffect(() => { if (note) setMessage(note); }, [note]);
   const [paused, setPaused] = React.useState(false);
   const names = [...new Set(db.ports.map((p) => p.city))];
-  const row = names.map((n) => <span key={n} className="font-display text-h2 text-navy-700">{n}</span>);
+  const row = names.map((n) => <span key={n} className="font-display text-h2 text-brass">{n}</span>);
   return (
     <section id="agent" aria-labelledby="ag-title" className="bg-paper-2 px-6 pt-8">
       <motion.div initial={reduce ? false : { y: 96 }} whileInView={{ y: 0 }} viewport={{ once: true, amount: 0.05 }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
@@ -502,7 +502,7 @@ function AgentSheet({ note }: { note: string }) {
         </div>
 
         <div className="marquee relative overflow-hidden border-y border-harbor-line py-8" data-paused={paused}>
-          <div className="marquee-track flex w-max gap-16 pr-16 [&_span]:text-navy-700" aria-hidden>{row}{row}</div>
+          <div className="marquee-track flex w-max gap-16 pr-16" aria-hidden>{row}{row}</div>
           <div className="absolute inset-y-0 right-0 flex items-center border-l border-harbor-line bg-navy-900 pr-10 pl-6">
             <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Play port names" : "Pause port names"}
               className="inline-flex size-9 items-center justify-center rounded-full border border-harbor-line text-mist hover:text-harbor">
