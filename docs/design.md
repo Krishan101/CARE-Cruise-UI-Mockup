@@ -2,7 +2,7 @@
 
 The locked system. Every screen reads this first. `direction.md` explains the reasoning; this file holds the rules and values. Change it on purpose, never locally in a component.
 
-**Status:** v1.2, Phase 1 locked. Colors contrast-verified (32 of 32 pairs pass, see `docs/phase1-review.html`). Fonts: Castoro, Hanken Grotesk, JetBrains Mono. Logo: Cradle (`brand/logo/`).
+**Status:** v1.3 (8 Dec 2026): Phase 1 locked; updated through Phase 10 with the landing components (5.8), control states (5.2) and deck plan semantics. Colors contrast-verified (32 of 32 pairs pass, see `docs/phase1-review.html`). Fonts: Castoro, Hanken Grotesk, JetBrains Mono. Logo: Cradle (`brand/logo/`).
 **Stack:** React + Tailwind v4. Tokens live in `src/design-system/tokens.css` as CSS custom properties and are exposed to Tailwind through `@theme`.
 
 ---
@@ -35,7 +35,7 @@ All values in OKLCH. Hex in comments is approximate, for reference only.
 | `--color-paper` | `oklch(98.6% 0.003 250)` | Staff app page background (#f8f9fb) |
 | `--color-paper-2` | `oklch(96.6% 0.005 250)` | Sidebar, wells, table header band (#f1f3f6) |
 | `--color-paper-3` | `oklch(93.8% 0.007 250)` | Active row, raised input, hover surface (#e7eaef) |
-| `--color-surface` | `oklch(100% 0 0)` | Cards, drawers, dialogs, inputs |
+| `--color-surface` | `oklch(99.8% 0.005 250)` | Cards, drawers, dialogs, inputs (tinted a touch toward the neutral hue, Phase 10) |
 | `--color-harbor` | `oklch(97.6% 0.008 232)` | Landing and portal ground (cool harbor white, never cream) |
 | `--color-ink` | `oklch(21% 0.025 258)` | Primary text (#141b29) |
 | `--color-ink-2` | `oklch(42% 0.02 258)` | Secondary text (#4a5263) |
@@ -217,10 +217,10 @@ The exception to the references is allowed only under these rules:
 5. **Pinned sections:** scroll length at most 3 viewport heights; a visible progress cue (port count or the route) shows how far is left; content is reachable by keyboard and by anchor links that skip the pin.
 6. **Reveals:** 16 to 24px rise plus fade, 500 to 700ms, `--ease-out`, stagger 60 to 100ms, each section reveals once.
 7. **Loops:** the marquee runs at 60s, pauses on hover and focus, and has a pause control. Autoplaying pieces (the venue cards) step every 3.2s at most and pause on hover and focus.
-10. **Video:** the hero video is muted, looped and at most 2 MB, plays only while the hero is on screen, and has a visible pause control. Under reduced motion it stays on its poster frame.
-11. **Interactive pieces** (section 5.8) animate transform and opacity only (layout changes through Motion's transform-based layout animation, never a width transition), work by mouse, touch and keyboard, and fall back to instant state changes under reduced motion.
 8. **Reduced motion:** every layer shows its final position, pins become normal sections, the marquee is static and its pause control is hidden, smooth scroll is off, the video shows its poster. The page is complete without any of it.
 9. **Performance:** 60fps target at 1440; `will-change` only on active parallax layers, removed when off screen; images in parallax layers at most 300 KB each.
+10. **Video:** the hero video is muted, looped and at most 2 MB, plays only while the hero is on screen, and has a visible pause control. Under reduced motion it stays on its poster frame.
+11. **Interactive pieces** (section 5.8) animate transform and opacity only (layout changes through Motion's transform-based layout animation, never a width transition), work by mouse, touch and keyboard, and fall back to instant state changes under reduced motion.
 
 ---
 
@@ -328,7 +328,7 @@ Landing only, in `src/components/marketing/` and `src/pages/public/LandingPage.t
 - Motion per `direction.md` section 6 and section 4.2 here.
 - One idea per screen, about 80 words per screen, 6 to 9 sections.
 - Hero: headline of 7 words or fewer, one sentence of 12 words or fewer, one primary action ("Talk to a booking agent") and at most one secondary ("See itineraries").
-- Nav: wordmark, 4 to 5 links, one button. "Staff and guest login" is a quiet text link.
+- Nav: wordmark, 4 to 5 links, one button ("Talk to an agent"). "Sign in" is a quiet text link. The nav turns navy over the hero and harbor white past it.
 - Section heads say what the visitor will see, in plain words, never category labels (*Features*, *Why us*). Avoid number formulas (*Nine places to eat, eight ways to play*).
 - Section header layout: the heading with its short intro directly under it, left aligned, max 2xl wide. No split headers with the intro pushed to the far right.
 - Photos: stateroom photos are 16:9 at 1600px, venue photos are cut portrait on their subject; all live in `public/media/photos` and are wired in `landing-media.ts`. Generated images have their watermark edge cropped off before use (prompts in `docs/image-prompts.md`).
@@ -346,6 +346,7 @@ Landing only, in `src/components/marketing/` and `src/pages/public/LandingPage.t
 - Focus moves into drawers and dialogs, returns on close. Background `inert` while open.
 - `aria-live="polite"` for totals, balances and validation results.
 - Every field has a `<label>`, the right `type`, `autocomplete` and `inputmode`.
+- Checked in Phase 10 with axe-core on every screen at 1280, 1440 and 1920: zero violations. Targets in tables and inline links rely on the WCAG 2.5.8 spacing exception.
 
 ---
 

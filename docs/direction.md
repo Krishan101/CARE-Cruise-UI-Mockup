@@ -2,7 +2,7 @@
 
 The creative brief. It decides **why** things look the way they do. `design.md` holds the exact values. When the two disagree, fix `design.md` to match this file, or change this file on purpose.
 
-**Status:** Draft v1, awaiting approval.
+**Status:** Approved 7 Dec 2026; updated 8 Dec 2026 to match the landing page as built.
 **Built from:** our locked decisions in `plan.md`, plus practices taken from four references (credited at the end).
 
 ---
@@ -27,7 +27,7 @@ The world stays the same everywhere. How loud it gets changes with how long peop
 
 | Surface | Who / how long | Posture | What carries the richness |
 |---|---|---|---|
-| **Landing page** | Visitors, a few minutes | **Committed.** Deep navy carries 30 to 60% of the surface. Brass is the single accent. | The hero route chart and one scroll sequence along an itinerary. |
+| **Landing page** | Visitors, a few minutes | **Committed.** Deep navy carries 30 to 60% of the surface. Brass is the single accent. | The hero video, one scroll sequence along an itinerary, and hands-on previews (stateroom cards, deck plan with boarding pass, venue cards). |
 | **Passenger portal** | Guests, short visits | **Restrained, warm.** Harbor-white ground, navy ink, brass accent used rarely. | The voyage route and the trip countdown. |
 | **Staff app** (admin, planner, booking desk) | Employees, hours per day | **Restrained, neutral.** Near-grey ground tinted very slightly cool, navy for primary actions, one functional accent (sea blue) for selection and focus. No brass in the chrome. | The deck map and the itinerary timeline. Everything else stays quiet. |
 
@@ -114,4 +114,5 @@ Still out on every surface: custom cursors, cursor trails, glows, sparkles, puls
 - **unslop** (heydamir/unslop, by Damir Sokolovsky, CC BY 4.0): the five-line direction, quiet chrome with rich moments, the nine-pass review order, the signs-of-slop audit, starter token values.
 - **Astryx** (meta/astryx): system structure. Foundations, components and patterns as three layers; theming through CSS custom properties; consistent prop names; one guide that serves humans and AI.
 - **21st MCP** (21st-dev/magic-mcp): optional source of React + Tailwind component starting points, always re-styled to our tokens.
+- **Landing interactions:** Thinking Gods component briefs (Expanded Cards, Card Folder, Flick Cards, Send Hello, Focus Reveal), and the Veloria and Solenne reference pages, all rebuilt on our tokens.
 - **Component and motion libraries:** shadcn/ui (foundation), Origin UI (patterns), Motion (animation engine), Magic UI (two pieces). Evaluation and reasons for skipping TailGrids, React Bits and Eldora UI are in `design.md` section 8.1.
