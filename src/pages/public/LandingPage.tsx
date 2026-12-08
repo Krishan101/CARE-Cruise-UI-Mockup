@@ -7,7 +7,7 @@ import * as React from "react";
 import { Link } from "react-router";
 import Lenis from "lenis";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { ArrowDown, ArrowRight, Pause, Play } from "lucide-react";
+import { ArrowDown, ArrowRight, Minus, Pause, Play, Plus } from "lucide-react";
 import * as db from "@/mock/data";
 import { segmentsOf, tripSummary, portName, ship as shipOf, stateroomType } from "@/lib/derive";
 import { date as fmtDate, dateRange, money, nights as fmtNights, time } from "@/lib/format";
@@ -287,9 +287,9 @@ function Staterooms() {
   return (
     <section id="staterooms" aria-labelledby="st-title" className="bg-navy-900 py-32 text-harbor">
       <div className="mx-auto max-w-site px-10">
-        <div className="flex items-end justify-between gap-10">
+        <div className="max-w-2xl">
           <Reveal><h2 id="st-title" className="font-display text-h2">Seven ways to sleep aboard</h2></Reveal>
-          <Reveal delay={0.05}><p className="max-w-sm text-body text-mist">Point at a stateroom to open it. Every bed counts a guest aged 5 or over; children under 5 share.</p></Reveal>
+          <Reveal delay={0.05}><p className="mt-4 max-w-xl text-body text-mist">Point at a stateroom to open it. Every bed counts a guest aged 5 or over; children under 5 share.</p></Reveal>
         </div>
         <Reveal delay={0.1} className="mt-12"><ExpandedCards items={items} label="Stateroom types" /></Reveal>
       </div>
@@ -318,9 +318,9 @@ function DeckPreview({ onHold }: { onHold: (note: string) => void }) {
   return (
     <section id="cabin" aria-labelledby="deck-title" className="bg-harbor py-32">
       <div className="mx-auto max-w-site px-10">
-        <div className="flex items-end justify-between gap-10">
+        <div className="max-w-2xl">
           <Reveal><h2 id="deck-title" className="font-display text-h2 text-ink">Pick your cabin on the deck plan</h2></Reveal>
-          <Reveal delay={0.05}><p className="max-w-md text-body text-ink-2">Forward cabins cost the least and the right side the most. Choose an open cabin and its boarding pass opens beside the plan.</p></Reveal>
+          <Reveal delay={0.05}><p className="mt-4 max-w-xl text-body text-ink-2">Forward cabins cost the least and the right side the most. Choose an open cabin and its boarding pass opens beside the plan.</p></Reveal>
         </div>
         <div className="mt-12 grid grid-cols-12 items-start gap-8">
           <Reveal delay={0.1} className="col-span-8 rounded-lg border border-rule bg-surface p-8 shadow-card">
@@ -393,9 +393,9 @@ function Onboard() {
   return (
     <section id="onboard" aria-labelledby="ob-title" className="bg-harbor py-32">
       <div className="mx-auto max-w-site px-10">
-        <div className="flex items-end justify-between gap-10">
+        <div className="max-w-2xl">
           <Reveal><h2 id="ob-title" className="font-display text-h2 text-ink">Between ports</h2></Reveal>
-          <Reveal delay={0.05}><p className="max-w-sm text-body text-ink-2">The ship has {(nWords[venues.length] ?? String(venues.length)).toLowerCase()} restaurants and bars, and {(nWords[ents.length] ?? String(ents.length)).toLowerCase()} things to do at sea. Flick through a few here; the full list is below.</p></Reveal>
+          <Reveal delay={0.05}><p className="mt-4 max-w-xl text-body text-ink-2">The ship has {(nWords[venues.length] ?? String(venues.length)).toLowerCase()} restaurants and bars, and {(nWords[ents.length] ?? String(ents.length)).toLowerCase()} things to do at sea. Flick through a few here; the full list is below.</p></Reveal>
         </div>
         {/* The fanned deck needs the full width; the venue lists sit below it */}
         <Reveal className="mx-auto mt-12 max-w-4xl"><FlickCards cards={venueCards} label="Venues on board" actionLabel="Ask about it" onAction={() => scrollToId("agent")} /></Reveal>
@@ -438,9 +438,9 @@ function Packages() {
   return (
     <section id="packages" aria-labelledby="pk-title" className="bg-paper-2 py-32">
       <div className="mx-auto max-w-site px-10">
-        <div className="flex items-end justify-between gap-10">
+        <div className="max-w-2xl">
           <Reveal><h2 id="pk-title" className="font-display text-h2 text-ink">Packages for the whole voyage</h2></Reveal>
-          <Reveal delay={0.05}><p className="max-w-md text-body text-ink-2">Bought per guest aged 5 or over, for every night of the trip. Your portal shows which venues each one opens.</p></Reveal>
+          <Reveal delay={0.05}><p className="mt-4 max-w-xl text-body text-ink-2">Bought per guest aged 5 or over, for every night of the trip. Your portal shows which venues each one opens.</p></Reveal>
         </div>
         <div className="mt-12 grid grid-cols-3 gap-6">
           {cats.map(([key, label], i) => (
@@ -469,6 +469,7 @@ function Packages() {
 function AgentSheet({ note }: { note: string }) {
   const reduce = useReducedMotion();
   const [message, setMessage] = React.useState(note);
+  const [guests, setGuests] = React.useState(2);
   React.useEffect(() => { if (note) setMessage(note); }, [note]);
   const [paused, setPaused] = React.useState(false);
   const names = [...new Set(db.ports.map((p) => p.city))];
@@ -488,7 +489,7 @@ function AgentSheet({ note }: { note: string }) {
           </div>
           <form data-endpoint="" onSubmit={(e) => e.preventDefault()} className="col-span-6 col-start-7 grid grid-cols-2 gap-x-4 gap-y-2 [&_label]:text-mist [&_label_span]:text-mist">
             <Field id="c-name" label="Your name"><Input name="name" autoComplete="name" className="border-harbor-line bg-navy-800 text-harbor" /></Field>
-            <Field id="c-guests" label="Guests sailing"><Input name="guests" type="number" inputMode="numeric" min={1} defaultValue={2} className="border-harbor-line bg-navy-800 text-harbor tabular-nums" /></Field>
+            <Field id="c-guests" label="Guests sailing"><GuestStepper value={guests} onChange={setGuests} /></Field>
             <Field id="c-voyage" label="Voyage" className="col-span-2">
               <Select name="voyage" defaultValue={String(FEATURED)}>
                 <SelectTrigger id="c-voyage" className="border-harbor-line bg-navy-800 text-harbor"><SelectValue /></SelectTrigger>
@@ -539,5 +540,19 @@ function AgentSheet({ note }: { note: string }) {
         <div className="mx-auto max-w-site px-10"><p className="border-t border-harbor-line py-6 text-sm text-mist">© 2026 CARE Cruise. Sample voyages and prices for the UI mockup. Hero footage from Pexels, edited.</p></div>
       </motion.div>
     </section>
+  );
+}
+
+/** Guests sailing: minus and plus around the count (typing still works). Takes its id from Field, for the label. */
+function GuestStepper({ id, value, onChange }: { id?: string; value: number; onChange: (n: number) => void }) {
+  const step = "inline-flex size-9 shrink-0 items-center justify-center rounded-sm text-harbor transition-colors duration-(--dur-short) hover:bg-navy-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass disabled:cursor-not-allowed disabled:text-mist disabled:hover:bg-transparent";
+  return (
+    <div className="flex h-9 items-center rounded-sm border border-harbor-line bg-navy-800 has-[input:focus]:outline-2 has-[input:focus]:outline-offset-2 has-[input:focus]:outline-brass">
+      <button type="button" aria-label="One fewer guest" disabled={value <= 1} onClick={() => onChange(Math.max(1, value - 1))} className={step}><Minus className="size-4" aria-hidden /></button>
+      <input id={id} name="guests" inputMode="numeric" value={value}
+        onChange={(e) => { const v = parseInt(e.target.value.replace(/\D/g, ""), 10); onChange(Number.isNaN(v) ? 1 : Math.max(1, v)); }}
+        className="h-full min-w-0 flex-1 bg-transparent text-center text-base text-harbor tabular-nums focus:outline-none" />
+      <button type="button" aria-label="One more guest" onClick={() => onChange(value + 1)} className={step}><Plus className="size-4" aria-hidden /></button>
+    </div>
   );
 }
