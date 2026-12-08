@@ -6,7 +6,7 @@ A high-fidelity, interactive UI mockup of the **CARE (Cruise Anytime Recreation 
 
 It covers the public marketing site, login, three staff role areas (admin, trip planning, booking desk) and the passenger self-service portal, all running on mock data shaped exactly like the Part 1 `AK_` database schema.
 
-> **Status:** Phases 0 to 9 approved (every screen built and reviewed); landing page rebuilt (photos to come), then polish and packaging next. Progress is tracked in [docs/checklist.md](docs/checklist.md).
+> **Status:** Phases 0 to 9 approved (every screen built and reviewed); landing page rebuilt with photos, then polish and packaging next. Progress is tracked in [docs/checklist.md](docs/checklist.md).
 
 ## Open it
 
@@ -30,7 +30,7 @@ It covers the public marketing site, login, three staff role areas (admin, trip 
 | CARE components (route line, deck map, itinerary, bed meter, stats, states) | Done | `src/components/domain/` |
 | Living style guide | Done | `#/design-system` |
 | Provisional data, derived values, business rules | Done (real sample data pending) | `src/mock/`, `src/lib/` |
-| Landing page (video hero, pinned voyage scroll, stateroom rail, deck plan boarding pass, venue cards, agent form) | Done, photos pending | `#/` |
+| Landing page (video hero, pinned voyage scroll, stateroom rail, deck plan boarding pass, venue cards, agent form) | Done | `#/` |
 | Sign in, forgot password, forced password change | Done | `#/login`, `#/set-password` |
 | Staff shell (role-filtered sidebar, command menu, account menu) and passenger portal shell | Done | `#/staff`, `#/portal` |
 | 403 and 404 pages | Done | try `#/staff/ships` as Bookings only |

@@ -53,7 +53,7 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done. Each phase ends with a **revi
 - [x] Landing page: parallax hero (chart grid, horizon, route line), pinned voyage scroll, upcoming voyages, scroll-linked stateroom strip, deck map preview, onboard, packages, agent contact (posts nowhere, says so), footer with pausable port marquee
 - [x] Lenis smooth scroll on landing only; every effect has a reduced-motion fallback (checked: full static page)
 - [x] Landing rebuild (7 Dec 2026): looping debranded aerial video hero with pause control and focus-reveal headline, next-departure card; pinned voyage scroll and upcoming voyages kept; stateroom rail that expands on hover or focus; deck plan that opens a boarding pass in a folder and pre-fills the agent note; fanned venue cards you can flick, drag or step through, above the dining and entertainment lists; agent sheet with a send-and-fly email pill; section index on screens 1400px and wider. Checked at 1280, 1440 and 1920 and with reduced motion
-- [ ] Landing photos: 13 Gemini images from docs/image-prompts.md (crop the watermark corner, compress), wired through src/components/marketing/landing-media.ts
+- [x] Landing photos: 13 Gemini images from docs/image-prompts.md, right edge cut to remove the watermark, staterooms 16:9 at 1600px, venues cut portrait on the subject, 1.6 MB in all (`public/media/photos`, wired in `landing-media.ts`)
 - [x] Login with demo accounts, unknown, wrong password and turned-off account errors
 - [x] Forgot password message (no email reset in the schema: admin or agent sets a temporary password)
 - [x] Forced password change with live rules (10+ chars, letter and number, not username or date of birth)

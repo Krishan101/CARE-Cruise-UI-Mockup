@@ -89,7 +89,7 @@ export function FlickCards({ cards, onAction, actionLabel, label }: { cards: Fli
               whileDrag={{ rotateZ: -4, cursor: "grabbing" }}
               aria-hidden={!isFront} aria-roledescription="slide" aria-label={`${i + 1} of ${n}: ${c.title}`}>
               {c.image
-                ? <img src={c.image} alt={c.alt ?? ""} draggable={false} className="pointer-events-none size-full object-cover object-left" />
+                ? <img src={c.image} alt={c.alt ?? ""} draggable={false} className="pointer-events-none size-full object-cover" />
                 : <div className={cn("size-full", i % 2 ? "bg-navy-700" : "bg-navy-800")}></div>}
               <div className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-navy-900 to-transparent" aria-hidden />
               {/* Back cards are shaded by distance */}

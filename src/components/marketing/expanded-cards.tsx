@@ -39,11 +39,13 @@ export function ExpandedCards({ items, className, label }: { items: ExpandedItem
             {/* Photo (or a tonal stand-in until photos arrive), fixed at the open width and anchored left */}
             <motion.div layout={!reduce} transition={{ duration: 0.62, ease: EASE }} className="absolute inset-y-0 left-0" style={{ width: `${OPEN}cqw` }}>
               {it.image
-                ? <img src={it.image} alt={it.alt ?? ""} className={cn("size-full object-cover object-left transition-[filter] duration-(--dur-long)", isOpen ? "brightness-105" : "brightness-80")} />
+                ? <img src={it.image} alt={it.alt ?? ""} className={cn("size-full object-cover object-left transition-[filter] duration-(--dur-long)", isOpen ? "brightness-105" : "brightness-75")} />
                 : <div className={cn("size-full", i % 2 ? "bg-navy-700" : "bg-navy-800")}></div>}
             </motion.div>
             {/* Bottom-up scrim keeps the caption legible on any photo */}
             <div className="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-navy-900 to-transparent" aria-hidden />
+            {/* Top-down scrim behind the closed label, so the number and name read on a bright ceiling */}
+            <div className={cn("absolute inset-x-0 top-0 h-3/5 bg-linear-to-b from-navy-900 via-navy-900/70 to-transparent transition-opacity duration-(--dur-long)", isOpen ? "opacity-0" : "opacity-100")} aria-hidden />
             {/* Closed: index and a vertical name */}
             <motion.div layout={!reduce} transition={{ duration: 0.62, ease: EASE }} className={cn("absolute inset-x-0 top-0 flex flex-col items-center gap-3 pt-5 transition-opacity duration-(--dur-short)", isOpen ? "opacity-0" : "opacity-100")} aria-hidden={isOpen}>
               <span className="font-mono text-xs text-brass tabular-nums">{String(i + 1).padStart(2, "0")}</span>
