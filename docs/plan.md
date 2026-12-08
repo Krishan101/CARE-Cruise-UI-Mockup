@@ -45,7 +45,7 @@ Quality bar: industry-grade, current-trend product design (personal portfolio pi
 ## 3. Information architecture
 
 ### 3.1 Public
-- **Landing page** (`/`): hero, featured itineraries, fleet, staterooms, dining and venues, packages, entertainment, "how booking works", contact/agent CTA, footer.
+- **Landing page** (`/`), as built: video hero with the next departure, the route (pinned voyage scroll), upcoming voyages, staterooms, pick a cabin on the deck plan, between ports (venues, dining and entertainment), packages, talk to an agent (form, port marquee, footer).
 - **Login** (`/login`): single form, staff and passengers, role routed after login.
 - **Forced password change** (`/set-password`): first login when `MUST_CHANGE_PASSWORD = 'T'`.
 - **Forgot password** (contact admin message; no email flow in schema).
@@ -125,7 +125,7 @@ Quality bar: industry-grade, current-trend product design (personal portfolio pi
 
 Staff screens: mostly white and slate with navy/brass used sparingly. Landing/portal: ivory, navy, brass forward.
 
-### 5.2 Typography (draft)
+### 5.2 Typography (draft; final choices in design.md section 2)
 - Display (landing, portal headings): a refined serif, e.g. Fraunces or Instrument Serif.
 - UI and body: a modern grotesk, e.g. Inter or Geist, with tabular numbers for money and counts.
 - Final pairing confirmed after your design guidance.
@@ -133,7 +133,7 @@ Staff screens: mostly white and slate with navy/brass used sparingly. Landing/po
 ### 5.3 Components
 Buttons, inputs, selects, date-time pickers, comboboxes (port/passenger search), tables (sort, filter, sticky header), side drawers, modals, tabs, stepper (wizard), badges/status pills, toasts, tooltips, timeline (itinerary), deck map grid, bed-capacity meter, stat cards, empty states, skeletons, printable statement layout.
 
-### 5.4 Motion
+### 5.4 Motion (draft; final rules in design.md section 4 and 5.8)
 - Landing: hero entrance, scroll-reveal sections, parallax ocean/ship layer, animated route line across itinerary map.
 - App: 150 to 250 ms transitions, drawer/modal slides, list item add/remove, toast slide, skeleton shimmer.
 - All gated by `prefers-reduced-motion`.
@@ -199,21 +199,21 @@ care-ui-mockup/
   README.md                 how to run, how to navigate, role switcher
   dist/                     prebuilt static site, open index.html
   src/
-    design-system/          tokens, Tailwind config, base components
-    components/             shared UI (tables, drawers, deck map, timeline...)
+    design-system/          tokens.css, motion.css
+    components/             ui (controls), domain (route line, deck map...), booking, marketing (landing pieces)
     pages/
       public/               landing, login, set-password
-      admin/
-      planner/
-      booking/
+      staff/admin/
+      staff/planner/
+      staff/booking/
       portal/
-      system/               403, 404, states gallery
-    mock/                   schema-shaped mock data + derived calculators
-    lib/                    permissions, rule validators, formatters
+      system/               style guide (#/design-system), 403, 404
+    mock/                   schema-shaped mock data and the in-memory store
+    lib/                    derived values, rules and permissions, formatters
+  public/media/             hero video and landing photos
   docs/
-    design-system.html      living style guide (colors, type, components, motion)
     screen-index.html       thumbnail map of every screen
-    db-assumptions.md       section 8 list
+    db-assumptions.md       section 8 list, expanded
   brand/
     logo/                   SVG variants + favicon
 ```

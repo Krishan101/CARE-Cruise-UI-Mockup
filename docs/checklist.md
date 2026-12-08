@@ -148,4 +148,5 @@ An independent reviewer that had not seen the work audited every Phase 6 to 9 sc
 - [x] `docs/db-assumptions.md`: columns to add with suggested types, the booking key issue, rules to enforce in the database, derived values, accounts and roles
 - [x] README: status, how to run, routes, roles and demo accounts, docs, project layout, credits
 - [x] Zip and deliver: `CARE-Cruise-UI-Mockup.zip` (source, docs, brand and the ready-to-open build, without `node_modules`)
+- [x] Docs brought up to date (8 Dec 2026): README trimmed to what is needed to understand and run the mockup; `design.md` gains the landing components (5.8), the disabled, loading and focus states, deck plan semantics and media notes; `direction.md` and `plan.md` match the landing as built; unused landing files removed
 - [ ] **Final review**

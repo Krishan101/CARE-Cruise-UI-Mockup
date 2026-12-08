@@ -202,7 +202,7 @@ base 1, raised 10, dropdown 100, sticky 200, sticky-nav 300, modal 400, toast 50
 
 | Surface | Allowed |
 |---|---|
-| Landing | Parallax, pinned scroll sequences, scroll-linked horizontal strip, section reveals, load entrance, one pausable marquee, smooth scroll. See `direction.md` section 6. |
+| Landing | Looping hero video with a pause control and slow drift, one-time focus reveal on the headline, the pinned voyage scroll, section reveals, the interactive pieces in section 5.8, one pausable marquee, smooth scroll. See `direction.md` section 6. |
 | Portal | Load fade-and-rise, route draw, countdown tick, light header parallax (max 40px travel). |
 | Staff app | State transitions only, `--dur-micro` and `--dur-short`. |
 
@@ -216,8 +216,10 @@ The exception to the references is allowed only under these rules:
 4. **Readability first:** headlines are fully legible and still at their resting position; parallax never pushes text out of the 1280 x 800 first screen.
 5. **Pinned sections:** scroll length at most 3 viewport heights; a visible progress cue (port count or the route) shows how far is left; content is reachable by keyboard and by anchor links that skip the pin.
 6. **Reveals:** 16 to 24px rise plus fade, 500 to 700ms, `--ease-out`, stagger 60 to 100ms, each section reveals once.
-7. **Loops:** the marquee runs at 40s or slower, pauses on hover and focus, and has a pause control.
-8. **Reduced motion:** every layer shows its final position, pins become normal sections, the marquee is static, smooth scroll is off. The page is complete without any of it.
+7. **Loops:** the marquee runs at 60s, pauses on hover and focus, and has a pause control. Autoplaying pieces (the venue cards) step every 3.2s at most and pause on hover and focus.
+10. **Video:** the hero video is muted, looped and at most 2 MB, plays only while the hero is on screen, and has a visible pause control. Under reduced motion it stays on its poster frame.
+11. **Interactive pieces** (section 5.8) animate transform and opacity only (layout changes through Motion's transform-based layout animation, never a width transition), work by mouse, touch and keyboard, and fall back to instant state changes under reduced motion.
+8. **Reduced motion:** every layer shows its final position, pins become normal sections, the marquee is static and its pause control is hidden, smooth scroll is off, the video shows its poster. The page is complete without any of it.
 9. **Performance:** 60fps target at 1440; `will-change` only on active parallax layers, removed when off screen; images in parallax layers at most 300 KB each.
 
 ---
@@ -233,6 +235,10 @@ Structure borrowed from Astryx: three layers, consistent props, theming only thr
 
 ### 5.2 Every control draws all states
 Default, hover, focus-visible, active (pressed), disabled, loading, invalid, and selected where it applies. A component is not done until each state exists in the style guide.
+
+- **Disabled** is its own state, never a faded copy: a flat well (`paper-2` or `paper-3`) with `muted` text, a quiet border and no hover. A checked checkbox or switch that is disabled fills with `muted`. Disabled menu and select items use `muted` text.
+- **Loading** buttons are disabled for input but keep their colour and show a spinner (`aria-busy`), so they read as progress rather than refusal.
+- **Focus** is a 2px outline in `focus` (on navy, `brass`), offset 2px, shown instantly. Tab panels, cards that open on focus and composite fields (outline on the wrapper when the inner input has focus) all show it.
 
 ### 5.3 Controls
 
@@ -267,7 +273,7 @@ Default, hover, focus-visible, active (pressed), disabled, loading, invalid, and
 | Component | Spec |
 |---|---|
 | **RouteLine** (signature) | Ports as small marks on a thin plotted line, port names below, nights between calls as mono labels, embark and disembark marks distinct. Sizes: `inline` (table cell), `card`, `hero`. Draws in once on first view. Built in SVG from segment data. |
-| **DeckMap** | Deck tabs or stacked decks, cabins as cells positioned by location (forward, after, left, right bands), colored per section 1.4, cabin number in mono. Hover or focus shows a popover with type, beds, price, surcharge. Fully keyboard operable (arrow keys move, Space selects). Table view toggle. Legend always visible. |
+| **DeckMap** | Deck tabs or stacked decks, cabins as cells positioned by location (forward, after, left, right bands), colored per section 1.4, cabin number in mono. Hover or focus shows the cabin’s type, beds, price and surcharge beside the plan. A labelled group of toggle buttons (`aria-pressed`) with one tab stop; arrow keys move, Space or Enter selects. Each cabin’s name starts with the number it shows. Legend always visible. |
 | **ItineraryEditor** | Vertical timeline of port calls with drag handle and keyboard reorder, arrival and departure fields, live derived summary (start port, end port, nights) and RouteLine preview. Overlap and time-order errors inline. |
 | **OccupancyBoard** | Booked cabins as columns, group members as chips. Drag a member into a cabin, or use the "Assign to" menu (keyboard path). Each cabin shows a bed meter: guests 5+ against `NUM_BEDS`, under-5 guests shown separately as "no bed". Over capacity blocks the drop with a reason. |
 | **BedMeter** | Segmented bar, one segment per bed, filled per guest aged 5+. |
@@ -290,6 +296,23 @@ Default, hover, focus-visible, active (pressed), disabled, loading, invalid, and
 ### 5.7 Every data region has four states
 Loading (skeleton), empty (reason + one action), error (what broke + Retry), full. A screen that only draws "full" is a quarter done.
 
+### 5.8 Landing components (interactive and animated)
+Landing only, in `src/components/marketing/` and `src/pages/public/LandingPage.tsx`. Several are adapted from Thinking Gods component briefs and Veloria, recoloured to our tokens with no glows or sheens.
+
+| Component | What it does | Input | Reduced motion |
+|---|---|---|---|
+| **Hero video** | Debranded aerial cruise loop under a navy scrim; drifts slower than the page and the copy fades as you leave the hero. Next-departure card in the corner. | Pause and play button | Poster frame, no drift |
+| **FocusReveal** | Hero headline starts soft; a focus frame travels word to word and each word sharpens as the frame covers it. Runs once, then the frame fades. | None | Sharp text, no frame |
+| **VoyageScroll** | Pinned section: scrolling sails the route port by port; the current call and the night count update. | Scroll, or anchor links that skip the pin | Normal section, all ports listed |
+| **ExpandedCards** (staterooms) | Rail of tall slivers, one per stateroom type; the hovered or focused one widens into a card with photo, beds, size and starting price. | Hover, focus, Tab; cycles on touch | Instant open, no slide |
+| **DeckPreview + BoardingFolder** | Deck plan of a real ship; picking an open cabin drops the folder face and raises a boarding pass for that cabin. "Ask an agent to hold it" fills the agent note. | Click or keyboard on the plan | Instant open |
+| **FlickCards** (venues) | Fanned 3D deck of venue photos; the front card can be dragged or flicked and the fan turns one step. All cards move on one 0.7s curve, stacking order animates with the move, the card that wraps is hidden while it crosses. | Drag, arrow buttons, arrow keys, autoplay 3.2s (paused on hover and focus) | Instant step, no autoplay |
+| **SendHello** | Email pill in the agent form; sending lifts the text off as a paper plane and turns the button into a tick, then resets. Posts nowhere and says so. | Enter or the send button | Instant states |
+| **GuestStepper** | Guests sailing count with minus and plus buttons (minimum 1); the number can also be typed. | Buttons, typing | n/a |
+| **SectionIndex** | Numbered rail on the right edge marking the section in view; jumps to any section. Only at 1400px and wider. | Click, keyboard | n/a |
+| **Marquee** | Port names in brass in the agent band, 60s loop. | Pause control; pauses on hover and focus | Static, control hidden |
+| **Reveal** | Section blocks rise 20px and fade in once as they enter. | None | Shown in place |
+
 ---
 
 ## 6. Screen rules
@@ -306,8 +329,9 @@ Loading (skeleton), empty (reason + one action), error (what broke + Retry), ful
 - One idea per screen, about 80 words per screen, 6 to 9 sections.
 - Hero: headline of 7 words or fewer, one sentence of 12 words or fewer, one primary action ("Talk to a booking agent") and at most one secondary ("See itineraries").
 - Nav: wordmark, 4 to 5 links, one button. "Staff and guest login" is a quiet text link.
-- Section heads say what the visitor will see (*Seven ports, one ship, eight nights*), never category labels (*Features*, *Why us*).
-- Photos in sized slots with stand-ins, each slot listed in the handoff.
+- Section heads say what the visitor will see, in plain words, never category labels (*Features*, *Why us*). Avoid number formulas (*Nine places to eat, eight ways to play*).
+- Section header layout: the heading with its short intro directly under it, left aligned, max 2xl wide. No split headers with the intro pushed to the far right.
+- Photos: stateroom photos are 16:9 at 1600px, venue photos are cut portrait on their subject; all live in `public/media/photos` and are wired in `landing-media.ts`. Generated images have their watermark edge cropped off before use (prompts in `docs/image-prompts.md`).
 
 ### Portal
 - First screen answers: which trip, when, which cabin, what I owe.
@@ -338,12 +362,13 @@ One primitive layer only: **Radix**. Libraries built on a different primitive la
 |---|---|---|---|
 | **shadcn/ui** (Radix + Tailwind v4) | MIT | **Foundation** | Button, input, field, select, combobox, command, dialog, alert-dialog, sheet/drawer, popover, tooltip, tabs, table, sidebar, breadcrumb, pagination, badge, kbd, skeleton, empty, sonner toast, calendar, chart, checkbox, radio, switch, scroll-area, separator. Copied into `src/components/ui`, then fully re-tokenized. |
 | **Origin UI** (legacy `apps/origin`, 600 shadcn-compatible comps) | MIT | **Pattern source** | Date and date-time pickers (uses `@internationalized/date`), steppers, vertical timeline (itinerary editor base), TanStack table with sort, filter and pagination (all table pages), dnd-kit drag patterns (occupancy board), input variants with addons ($, nights), number field. Not the newer coss ui package (Base UI). |
-| **Motion** (framer-motion) | MIT | **Adopt** | `AnimatePresence` for drawers, toasts and rows entering and leaving; `layout` animations for occupancy chips moving between cabins and the itinerary reorder; `pathLength` for the RouteLine draw; `useScroll` and `useTransform` for landing parallax, pinned voyage scroll and the stateroom strip. |
+| **Motion** (framer-motion) | MIT | **Adopt** | `AnimatePresence` for drawers, toasts and rows entering and leaving; `layout` animations for occupancy chips moving between cabins and the itinerary reorder; `pathLength` for the RouteLine draw; `useScroll` and `useTransform` for the hero drift and the pinned voyage scroll; drag, keyframes and layout animation for the landing pieces in section 5.8 (used instead of GSAP, which some of the briefs called for). |
 | **Lenis** | MIT | **Adopt (landing only)** | Smooth scrolling that makes parallax feel continuous. Off under reduced motion. Always through our duration and easing tokens, always with `useReducedMotion`. |
 | **Magic UI** | MIT | **Cherry-pick 2** | `NumberTicker` (totals and balances tween, section 4) and `BlurFade` restyled as an 8px fade-and-rise without blur (the one portal load entrance). Possibly `ScrollProgress` as a 2px reading spine on the landing page. |
 | **TailGrids** | MIT | **Skip** | Built on React Aria Components, overlaps shadcn almost 1:1. Origin UI covers its date and time fields. |
 | **React Bits** | MIT + Commons Clause | **Skip** | Nearly all items are cursor effects, WebGL backgrounds, glows and text distortions that `design.md` section 0 and 4 ban. License also forbids selling the components. |
 | **Eldora UI** | MIT | **Skip** | Text animations, device and browser frames, globes and shiny buttons: all on the banned list. |
+| **Thinking Gods** component briefs, Veloria and Solenne references | Prompts and reference pages | **Adapted (landing only)** | Expanded Cards, Card Folder, Flick Cards, Send Hello and Focus Reveal rebuilt from their briefs on Motion and our tokens; the section index and hero composition from Veloria; layout ideas from Solenne. Glows, sheens and iridescence dropped. |
 
 Rules for anything copied in:
 1. Strip default colors, radii, shadows and fonts; map to our tokens. Shadcn's stock look (zinc greys, border plus shadow cards, default radius) is itself a template tell.
@@ -356,6 +381,7 @@ Rules for anything copied in:
 - **Destructive actions:** run at once with an Undo toast (`components/ui/undo.ts`); cancellations that need a reason use a dialog.
 - **Clickable rows:** the row is clickable for the mouse, and its first cell holds a real button or link (`RowAction`) for keyboard users.
 - **Sortable right-aligned columns** put the sort icon before the label so the label stays flush with the numbers.
+- **Landing media:** the hero video, its poster and the photos live in `public/media` and are copied next to `index.html` on build (`scripts/publish-pages.mjs` also copies them to `docs/media`). Swap files there and update `landing-media.ts`; keep the video under 2 MB and photos around 100 to 150 KB.
 
 ---
 

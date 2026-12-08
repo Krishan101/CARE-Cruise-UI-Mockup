@@ -65,9 +65,9 @@ Write the way an experienced booking agent talks across a counter: specific, cal
 
 ## 5. Imagery
 
-- **Show the product, not a mood board.** The landing hero shows a real-looking voyage: the route chart, built in code from sample data. Product previews (a portal card, a deck-map slice) prove what the copy says.
-- **Photography only where the subject is physical:** ships, ports, cabins, dining. These go in clearly sized slots with a stand-in until real photos are supplied. At most one photo-led section in a row, and photos take no more than a third of the page below the hero.
-- **Hero parallax layers** are photographic (a horizon plate, a sea plate, a cut-out ship photo) in sized slots, with flat tonal stand-ins in the mockup until real photos arrive. The route chart on the front layer is built in code.
+- **Show the product, not a mood board.** Below the hero the page shows real-looking product: the route of each voyage, built in code from sample data, a live deck plan with a boarding pass, and the packages a guest can buy.
+- **Hero (final, 7 Dec 2026):** a looping aerial video of a cruise ship at sea (stock footage with the ship's name and funnel colours removed) under a navy scrim, with a pause control. It replaced the planned three-layer photo parallax.
+- **Photography only where the subject is physical:** cabins and venues. Seven stateroom photos and six venue photos, generated and cropped (`docs/image-prompts.md`). At most one photo-led section in a row.
 - **No drawn illustrations, blobs, orbs, glowing grids, 3D renders or stock "happy couple on deck" scenes.**
 - **Inside the app, no decorative images at all.** Empty states use one line of text and one action, or a small line icon.
 
@@ -81,7 +81,7 @@ Write the way an experienced booking agent talks across a counter: specific, cal
 
 | Surface | What moves |
 |---|---|
-| **Landing** | (1) **Hero parallax:** three depth layers (sky and horizon, sea, ship silhouette) moving at different scroll speeds, with the headline and the route chart on the front layer. The route line plots itself on load. (2) **Voyage scroll:** a pinned section where scrolling sails the ship along the itinerary; each port call slides in, the route advances, the night counter ticks. (3) **Section reveals:** each section rises in with a short stagger as it enters. (4) **Depth on imagery:** photo slots (ships, cabins, dining) drift slightly slower than the page. (5) **Stateroom scroll:** a horizontal, scroll-linked strip of the seven stateroom types. (6) A slow, pausable port-name marquee in the footer band. Smooth scrolling on the landing page only. |
+| **Landing** | (1) **Hero:** the video drifts slower than the page and the headline sharpens word by word once on load (focus reveal). (2) **Voyage scroll:** a pinned section where scrolling sails the ship along the itinerary; each port call slides in, the route advances, the night counter ticks. (3) **Section reveals:** each section rises in once as it enters. (4) **Staterooms:** a rail of slivers that opens into a full card on hover or focus. (5) **Pick a cabin:** choosing a cabin on the deck plan opens a folder and raises its boarding pass. (6) **Between ports:** a fanned deck of venue cards you can flick, drag or step through. (7) **Agent form:** the email pill sends as a paper plane. (8) A slow, pausable port-name marquee in brass. Smooth scrolling on the landing page only. Every piece is specified in `design.md` section 5.8. |
 | **Portal** | A fade-and-rise on load, the route line drawing in, the countdown ticking, light parallax on the voyage header image. |
 | **Staff app** | State changes only: drawers, menus, toasts, rows entering and leaving, guests moving between cabins, the bed meter filling, totals updating. 120 to 220ms. No load or scroll animations. |
 
