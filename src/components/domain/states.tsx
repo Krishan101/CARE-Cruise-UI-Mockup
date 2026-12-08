@@ -33,7 +33,7 @@ export function ErrorState({ title = "This list did not load", body, onRetry }: 
 /** Loading rows in the shape of a table. Shown after 200ms in real use. */
 export function LoadingRows({ rows = 5, cols = 5 }: { rows?: number; cols?: number }) {
   return (
-    <div aria-busy="true" aria-label="Loading" className="divide-y divide-rule">
+    <div role="status" aria-busy="true" aria-label="Loading" className="divide-y divide-rule">
       {Array.from({ length: rows }, (_, r) => (
         <div key={r} className="flex h-11 items-center gap-6 px-3">
           {Array.from({ length: cols }, (_, c) => <Skeleton key={c} className={cn("h-3", c === 0 ? "w-16" : c === 1 ? "w-40" : "w-24")} />)}

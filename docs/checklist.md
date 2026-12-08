@@ -130,15 +130,16 @@ An independent reviewer that had not seen the work audited every Phase 6 to 9 sc
 - [x] Empty states added (passenger logins filtered, ships, recent bookings, check-in with everyone done); copy and plurals; breadcrumb names the record; locked banner links to the trip; statement columns align and print cleanly; package matrix fits at 1280; voyage cards follow the radio keyboard pattern; failed submits focus the first invalid field; neutral package categories; icon sizes; Tailwind scans only `src`
 - [x] Rechecked: full wizard run, portal, 1280 and 1440 screenshots, contrast 32 of 32, no console errors
 - [x] Visual sweep of every page and overlay at 1280, 1440 and 1920 (7 Dec 2026): table alignment rule (text left, figures right in compact columns, edge padding); selects and menus now open above drawers, dialogs and the portal header; two-line menu items; wizard action bar spans the full width; route labels spaced by their width so long names never collide; deck map bow fixed at 120px and no stray scroll at 1280; Book cabins sheet layout; check-in rows; trip editor summary; form card padding; staff 404 breadcrumb; portal nav and title alignment; landing strip, contact select, marquee control and voyage gap; copy that read as unfinished; eyebrow labels removed
-- [ ] Carried into Phase 10: disabled controls use opacity alone (sloplint 39a, shared `ui/` components); native date inputs show the browser format (documented in design.md 8)
+- [x] Carried into Phase 10: disabled controls now have their own state (done in Phase 10); native date inputs keep the browser format (documented in design.md 8, kept on purpose)
 
 ## Phase 10: Polish
-- [ ] Nine-pass review (`design.md` section 9) on every screen
-- [ ] Hallmark `sloplint` clean on every built page
-- [ ] Motion pass (landing: parallax, voyage pin, reveals, stateroom strip; portal: light; app: state only; reduced-motion; 60fps check)
-- [ ] Accessibility pass (contrast, focus, keyboard)
-- [ ] Empty, loading, error states on every screen
-- [ ] Visual QA at 1280, 1440, 1920 px
+- [x] Nine-pass review (`design.md` section 9) on every screen: 34 screens (23 staff, 6 portal, landing, sign in, set password, style guide, 404) at 1280, 1440 and 1920, full-page screenshots
+- [x] Hallmark `sloplint` clean: every FAIL fixed except the Hallmark stamp comment (a Hallmark house convention, not applicable); remaining REFLEX and WARN items are justified (mono on IDs and codes, in-memory success messages in a mockup, FocusReveal renders an h1)
+- [x] Disabled controls: buttons, inputs, selects, checkboxes, radios, switches, tabs and menu items use a flat well and muted text instead of fading; loading buttons keep their colour
+- [x] Motion pass: no width or height animation and no `transition-all` anywhere; landing scroll holds 60 fps (median and 95th percentile frame 16.7 ms); reduced motion: static voyage section with even spacing, still port names with no idle pause control
+- [x] Accessibility pass: axe-core on all 34 screens at 3 widths, zero violations (fixed: deck plan roles and cabin names, logo link names, empty action headers, heading order on group tabs, ship builder and statement, style guide loading region, “Optional” contrast on the agent form); contrast 32 of 32 with the tinted surface; Tab walk on 8 key pages, every stop shows a focus ring (fixed: tab panels, stateroom cards, agent email pill)
+- [x] Empty, loading, error states: every list shows a specific empty state when a search finds nothing (wording and quotes made consistent); data is in memory so there is no loading wait in the mockup (skeletons live in the style guide for the developer)
+- [x] Visual QA fixes: dashboard fleet table no longer wraps at 1280, passenger phone numbers on one line; typographic apostrophes and quotes in all copy
 - [ ] **Review gate**
 
 ## Phase 11: Packaging

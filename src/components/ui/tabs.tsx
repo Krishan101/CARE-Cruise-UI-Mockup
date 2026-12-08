@@ -20,4 +20,4 @@ export function TabsTrigger({ className, ...props }: React.ComponentProps<typeof
     />
   );
 }
-export const TabsContent = ({ className, ...p }: React.ComponentProps<typeof T.Content>) => <T.Content className={cn("pt-6 focus-visible:outline-none", className)} {...p} />;
+export const TabsContent = ({ className, ...p }: React.ComponentProps<typeof T.Content>) => <T.Content className={cn("mt-6 rounded-xs focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus", className)} {...p} />;

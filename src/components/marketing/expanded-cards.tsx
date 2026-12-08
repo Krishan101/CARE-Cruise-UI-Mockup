@@ -1,5 +1,5 @@
 // Expanded Cards (adapted from the Thinking Gods brief): a rail of tall slivers; hovering or focusing one widens
-// it into a full card and slides its neighbours aside. The width change runs through Motion's layout animation
+// it into a full card and slides its neighbours aside. The width change runs through Motion’s layout animation
 // (transform based, design.md Floor 2) rather than a CSS width transition. The caption is laid out once at the
 // open width (container units, no wrapping), so it never rewraps while the card grows; it fades in just after.
 // The photo is anchored left at the open width too, so a closed sliver shows the left edge of the image (and the
@@ -32,8 +32,8 @@ export function ExpandedCards({ items, className, label }: { items: ExpandedItem
         return (
           <motion.div key={it.id} role="listitem" layout={!reduce} transition={{ duration: 0.62, ease: EASE }}
             style={{ width: `calc(${isOpen ? OPEN : closed}% - ${(0.5 * (items.length - 1)) / items.length}rem)`, borderRadius: 12 }}
-            className={cn("relative shrink-0 grow-0 cursor-pointer overflow-hidden bg-navy-800 outline-none",
-              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus")}
+            className={cn("relative shrink-0 grow-0 cursor-pointer overflow-hidden bg-navy-800",
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass")}
             tabIndex={0} aria-expanded={isOpen}
             onMouseEnter={() => setOpen(i)} onFocus={() => setOpen(i)} onClick={() => { setTouched(true); setOpen(i); }}>
             {/* Photo (or a tonal stand-in until photos arrive), fixed at the open width and anchored left */}

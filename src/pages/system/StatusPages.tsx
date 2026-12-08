@@ -46,7 +46,7 @@ export function NotFoundPage({ standalone }: { standalone?: boolean }) {
   if (!standalone) return body;
   return (
     <div className="flex min-h-dvh flex-col bg-harbor">
-      <header className="mx-auto flex h-16 w-full max-w-site items-center px-10"><Link to="/" aria-label="CARE Cruise home"><Logo size="sm" /></Link></header>
+      <header className="mx-auto flex h-16 w-full max-w-site items-center px-10"><Link to="/"><Logo size="sm" /><span className="sr-only">, home</span></Link></header>
       <main className="mx-auto flex w-full max-w-site flex-1 items-center px-10 pb-24">{body}</main>
     </div>
   );

@@ -58,7 +58,7 @@ export function FlickCards({ cards, onAction, actionLabel, label }: { cards: Fli
 
   const onDragEnd = (_: unknown, info: PanInfo) => {
     const far = Math.abs(info.offset.x) > w * 0.22;
-    const fast = Math.abs(info.velocity.x) > 500; // px per second (the brief's 0.5 px/ms)
+    const fast = Math.abs(info.velocity.x) > 500; // px per second (the brief’s 0.5 px/ms)
     if (far || fast) go(info.offset.x < 0 ? 1 : -1);
   };
 

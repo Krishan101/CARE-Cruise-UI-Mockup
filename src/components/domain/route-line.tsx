@@ -104,7 +104,7 @@ export function RouteLine({ stops, variant = "card", draw = true, tone = "light"
 
       {variant !== "inline" ? (() => {
         // Labels that would collide with the previous one drop to a second row. Extents are estimated from the
-        // label's length (names and dates), so long names such as "Fort Lauderdale" are spaced by their width.
+        // label’s length (names and dates), so long names such as "Fort Lauderdale" are spaced by their width.
         const charW = variant === "hero" ? 8.6 : 7.6;
         const gap = 14;
         const lastEnd = [-Infinity, -Infinity];

@@ -56,7 +56,7 @@ export function KeyValues({ items, className }: { items: [React.ReactNode, React
   );
 }
 
-/** The keyboard handle for a clickable row: the row's name as a real button or link. The row's own click still
+/** The keyboard handle for a clickable row: the row’s name as a real button or link. The row’s own click still
  *  works for the mouse; this gives keyboard and screen-reader users the same action (design.md 7). */
 export function RowAction({ children, onClick, to, className }: { children: React.ReactNode; onClick?: () => void; to?: string; className?: string }) {
   const cls = cn("rounded-xs text-left font-medium whitespace-nowrap text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus", className);

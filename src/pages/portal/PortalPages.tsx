@@ -300,8 +300,8 @@ export function ProfilePage() {
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF((x) => ({ ...x, [k]: e.target.value }));
   const other = db.passengers.filter((x) => x.passengerId !== p.passengerId);
   const errs: Partial<Record<keyof typeof f, string>> = {
-    email: !EMAIL_RE.test(f.email.trim()) ? "Enter an email like name@example.com." : other.some((x) => x.email.toLowerCase() === f.email.trim().toLowerCase()) ? "This email is on another guest's record. Contact your agent." : undefined,
-    phone: !PHONE_RE.test(f.phone.trim()) ? "Enter a phone number with 7 or more digits." : other.some((x) => x.phone.replace(/\D/g, "") === f.phone.replace(/\D/g, "")) ? "This phone is on another guest's record. Contact your agent." : undefined,
+    email: !EMAIL_RE.test(f.email.trim()) ? "Enter an email like name@example.com." : other.some((x) => x.email.toLowerCase() === f.email.trim().toLowerCase()) ? "This email is on another guest’s record. Contact your agent." : undefined,
+    phone: !PHONE_RE.test(f.phone.trim()) ? "Enter a phone number with 7 or more digits." : other.some((x) => x.phone.replace(/\D/g, "") === f.phone.replace(/\D/g, "")) ? "This phone is on another guest’s record. Contact your agent." : undefined,
     streetAddress: !f.streetAddress.trim() ? "Enter your street address." : undefined,
     city: !f.city.trim() ? "Enter your city." : undefined,
     country: !f.country.trim() ? "Enter your country." : undefined,

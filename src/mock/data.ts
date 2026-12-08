@@ -1,6 +1,6 @@
 // PROVISIONAL mock data, shaped exactly like the AK_ schema.
 // Built from the handoff doc while the Part 1 sample SQL is pending (Phase 2).
-// Replace this file's contents with the converted SQL rows later; every screen reads from here.
+// Replace this file’s contents with the converted SQL rows later; every screen reads from here.
 import type * as T from "./types";
 
 export const TODAY = "2026-12-07";

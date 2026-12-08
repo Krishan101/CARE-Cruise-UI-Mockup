@@ -93,7 +93,7 @@ function SiteNav() {
     <header className={cn("fixed inset-x-0 top-0 z-(--z-sticky-nav) transition-[background-color,border-color] duration-(--dur-long) ease-out",
       solid ? "border-b border-rule bg-harbor" : dark ? "border-b border-harbor-line bg-navy-900" : "border-b border-transparent bg-transparent")}>
       <div className="mx-auto flex h-16 max-w-site items-center gap-10 px-10">
-        <Link to="/" aria-label="CARE Cruise home"><Logo size="sm" variant={solid ? "navy" : "white"} /></Link>
+        <Link to="/"><Logo size="sm" variant={solid ? "navy" : "white"} /><span className="sr-only">, home</span></Link>
         <nav aria-label="Main" className="flex gap-7">
           {navLinks.map(([id, label]) => (
             <button key={id} type="button" onClick={() => scrollToId(id)} className={cn("text-base transition-colors duration-(--dur-short)", solid ? "text-ink-2 hover:text-ink" : "text-mist hover:text-white")}>{label}</button>
@@ -244,9 +244,8 @@ function VoyageScroll() {
 // ---------- upcoming voyages ----------
 function Upcoming() {
   // The pinned voyage section above ends with half a screen of its own space, so the top padding is small
-  const reduce = useReducedMotion();
   return (
-    <section id="upcoming" aria-labelledby="up-title" className={cn("bg-harbor pb-32", reduce ? "pt-32" : "pt-0")}>
+    <section id="upcoming" aria-labelledby="up-title" className="bg-harbor pt-0 pb-32">
       <div className="mx-auto max-w-site px-10">
         <Reveal><h2 id="up-title" className="font-display text-h2 text-ink">{onSale.length === 3 ? "Three" : onSale.length} voyages open for booking</h2></Reveal>
         <ul className="mt-12 list-none border-t border-rule p-0">
@@ -487,7 +486,7 @@ function AgentSheet({ note }: { note: string }) {
               <div><dt className="text-sm text-mist">Hours</dt><dd><span className="fill-slot border-harbor-line text-mist" data-fill="agent-hours">Opening hours to be announced</span></dd></div>
             </dl>
           </div>
-          <form data-endpoint="" onSubmit={(e) => e.preventDefault()} className="col-span-6 col-start-7 grid grid-cols-2 gap-x-4 gap-y-2 [&_label]:text-mist">
+          <form data-endpoint="" onSubmit={(e) => e.preventDefault()} className="col-span-6 col-start-7 grid grid-cols-2 gap-x-4 gap-y-2 [&_label]:text-mist [&_label_span]:text-mist">
             <Field id="c-name" label="Your name"><Input name="name" autoComplete="name" className="border-harbor-line bg-navy-800 text-harbor" /></Field>
             <Field id="c-guests" label="Guests sailing"><Input name="guests" type="number" inputMode="numeric" min={1} defaultValue={2} className="border-harbor-line bg-navy-800 text-harbor tabular-nums" /></Field>
             <Field id="c-voyage" label="Voyage" className="col-span-2">
@@ -506,7 +505,8 @@ function AgentSheet({ note }: { note: string }) {
 
         <div className="marquee relative overflow-hidden border-y border-harbor-line py-8" data-paused={paused}>
           <div className="marquee-track flex w-max gap-16 pr-16" aria-hidden>{row}{row}</div>
-          <div className="absolute inset-y-0 right-0 flex items-center border-l border-harbor-line bg-navy-900 pr-10 pl-6">
+          {/* With reduced motion the names stand still, so there is nothing to pause */}
+          <div className="absolute inset-y-0 right-0 flex items-center border-l border-harbor-line bg-navy-900 pr-10 pl-6 motion-reduce:hidden">
             <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Play port names" : "Pause port names"}
               className="inline-flex size-9 items-center justify-center rounded-full border border-harbor-line text-mist hover:text-harbor">
               {paused ? <Play className="size-4" /> : <Pause className="size-4" />}

@@ -1,7 +1,7 @@
 // Card Folder (adapted from the Thinking Gods brief): a folder whose front face, cut with a tab-shaped notch by an
 // SVG mask, drops away to reveal what is inside. Here the thing inside is a boarding pass for the cabin picked on
 // the deck map: with no cabin picked the folder is closed; picking one slides the face down and raises the pass.
-// Navy and brass instead of the brief's iridescent sheen (design.md Floor 7).
+// Navy and brass instead of the brief’s iridescent sheen (design.md Floor 7).
 import * as React from "react";
 import { useReducedMotion } from "motion/react";
 import { cn } from "@/lib/cn";
@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
 export function BoardingFolder({ open, label, children, empty }: { open: boolean; label: string; children: React.ReactNode; empty: React.ReactNode }) {
   const reduce = useReducedMotion();
   const id = React.useId().replace(/:/g, "");
-  // --ease-out is the brief's cubic-bezier(.22,1,.36,1)
+  // --ease-out is the brief’s cubic-bezier(.22,1,.36,1)
   const t = reduce ? "duration-0" : "duration-(--dur-long) ease-out";
   return (
     <div className={cn("relative h-140 overflow-hidden rounded-lg transition-transform motion-reduce:transition-none", t, open ? "-translate-y-2" : "")}>

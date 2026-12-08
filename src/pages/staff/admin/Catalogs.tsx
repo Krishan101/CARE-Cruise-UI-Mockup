@@ -23,7 +23,7 @@ type Val = string;
 interface FieldDef { key: string; label: string; kind: "text" | "int" | "decimal" | "money" | "select"; options?: [string, string][]; optional?: boolean; helper?: string; span?: 1 | 2 }
 interface ColDef<T> { key: string; label: string; align?: "right"; render: (r: T) => React.ReactNode; sort?: (r: T) => string | number }
 interface CatalogConfig<T> {
-  title: string; singular: string; context: string; idKey: keyof T;
+  title: string; singular: string; plural?: string; context: string; idKey: keyof T;
   rows: () => T[];
   columns: ColDef<T>[];
   fields: FieldDef[];
@@ -53,7 +53,7 @@ function CatalogPage<T>({ cfg }: { cfg: CatalogConfig<T> }) {
       <PageHeader title={cfg.title} context={cfg.context} actions={<Button variant="primary" onClick={() => setEditing("new")}><Plus aria-hidden />New {cfg.singular}</Button>} />
       <Toolbar><SearchBox value={q} onChange={(v) => setParams(v ? { q: v } : {}, { replace: true })} placeholder={`Search ${cfg.title.toLowerCase()}`} /></Toolbar>
       {rows.length === 0 ? (
-        <EmptyState title={q ? `No ${cfg.title.toLowerCase()} match "${q}"` : `No ${cfg.title.toLowerCase()} yet`} body={q ? "Check the spelling or clear the search." : `Add the first ${cfg.singular} so trips and bookings can use it.`}
+        <EmptyState title={q ? `No ${cfg.plural ?? cfg.title.toLowerCase()} match “${q}”` : `No ${cfg.plural ?? cfg.title.toLowerCase()} yet`} body={q ? "Check the spelling or clear the search." : `Add the first ${cfg.singular} so trips and bookings can use it.`}
           action={q ? <Button size="sm" onClick={() => setParams({}, { replace: true })}>Clear search</Button> : <Button size="sm" variant="primary" onClick={() => setEditing("new")}>New {cfg.singular}</Button>} />
       ) : (
         <TableFrame footer={`${rows.length} of ${cfg.rows().length}`}>
@@ -213,7 +213,7 @@ const typesCfg: CatalogConfig<StateroomType> = {
 
 // ---------------- Entertainment ----------------
 const entCfg: CatalogConfig<Entertainment> = {
-  title: "Entertainment", singular: "activity", context: "Activity types. Free by default; a fee, if set, is charged at check-in.", idKey: "entertainmentId",
+  title: "Entertainment", singular: "activity", plural: "activities", context: "Activity types. Free by default; a fee, if set, is charged at check-in.", idKey: "entertainmentId",
   rows: () => db.entertainment,
   columns: [
     { key: "name", label: "Activity", render: (e) => e.entertainmentName, sort: (e) => e.entertainmentName },
@@ -242,7 +242,7 @@ const entCfg: CatalogConfig<Entertainment> = {
 
 // ---------------- Packages ----------------
 const pkgCfg: CatalogConfig<Package> = {
-  title: "Packages", singular: "package", context: "Bought per guest aged 5 and over, for the whole trip. Minimum age is checked at the trip's start date.", idKey: "packageId",
+  title: "Packages", singular: "package", context: "Bought per guest aged 5 and over, for the whole trip. Minimum age is checked at the trip’s start date.", idKey: "packageId",
   rows: () => db.packages,
   columns: [
     { key: "name", label: "Package", render: (p) => p.packageName, sort: (p) => p.packageName },

@@ -205,7 +205,7 @@ export function NewBookingPage() {
         {step === 6 && d.tripId ? (
           <div className="grid grid-cols-3 gap-6">
             <div className="col-span-2">
-              {d.reservations.length === 0 ? <EmptyState title="No reservations yet" body="Optional. Reserve activities now or later from the group's page." /> : (
+              {d.reservations.length === 0 ? <EmptyState title="No reservations yet" body="Optional. Reserve activities now or later from the group’s page." /> : (
                 <ul className="flex list-none flex-col gap-2 p-0">
                   {d.reservations.map((r, i) => { const e = db.entertainment.find((x) => x.entertainmentId === r.entertainmentId)!; return (
                     <li key={i} className="flex items-center justify-between gap-4 rounded-md border border-rule bg-surface px-4 py-3">
@@ -350,7 +350,7 @@ function EstimateCard({ est, pay }: { est: Estimate; pay: number }) {
   );
 }
 
-/** Fill cabins in order, never past a cabin's beds for guests aged 5 or over. */
+/** Fill cabins in order, never past a cabin’s beds for guests aged 5 or over. */
 function autoAssign(d: Draft): Assignment {
   const out: Assignment = {};
   const used = new Map<number, number>();

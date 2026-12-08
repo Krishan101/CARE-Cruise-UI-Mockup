@@ -86,7 +86,7 @@ function Overview({ groupId, onTab }: { groupId: number; onTab: (t: string) => v
   const cabins = db.stateroomBookings.filter((b) => b.groupId === groupId && b.status === "ACTIVE");
   const placed = members.filter((m) => db.cabinOccupancy.some((o) => o.passengerId === m.passengerId && cabins.some((c) => c.stateroomId === o.stateroomId && c.tripId === o.tripId))).length;
   const todo = g.status === "CANCELLED" ? [st.balance < 0 && ["payments", `Refund ${money(-st.balance)}`]].filter(Boolean) as [string, string][] : [
-    members.length === 0 && ["members", "Add the group's members"],
+    members.length === 0 && ["members", "Add the group’s members"],
     cabins.length === 0 && ["cabins", "Book at least one cabin"],
     cabins.length > 0 && placed < members.length && ["cabins", `Put ${members.length - placed} guest${members.length - placed === 1 ? "" : "s"} in a cabin`],
     st.balance > 0 && ["payments", `Collect ${money(st.balance)}`],
@@ -162,7 +162,7 @@ function Members({ groupId, closed }: { groupId: number; closed: boolean }) {
       </div>
       {!closed ? (
         <aside className="self-start rounded-md border border-rule bg-surface p-5">
-          <h3 className="mb-3 text-md font-medium text-ink">Add a member</h3>
+          <h2 className="mb-3 text-md font-medium text-ink">Add a member</h2>
           <PassengerPicker tripId={g.tripId} exclude={members.map((m) => m.passengerId)} onPick={add} label="Search the directory" />
         </aside>
       ) : null}
@@ -209,7 +209,7 @@ function Cabins({ groupId, closed }: { groupId: number; closed: boolean }) {
     <div className="flex flex-col gap-6">
       <section>
         <div className="mb-3 flex items-center justify-between"><h2 className="text-md font-medium text-ink">Booked cabins</h2>{!closed ? <Button variant="secondary" onClick={() => setPicking(true)}><Plus aria-hidden />Book cabins</Button> : null}</div>
-        {bookings.length === 0 ? <EmptyState title="No cabins booked" body="Book cabins from this trip's priced cabins, then put each guest in one." action={!closed ? <Button size="sm" variant="primary" onClick={() => setPicking(true)}>Book cabins</Button> : undefined} /> : (
+        {bookings.length === 0 ? <EmptyState title="No cabins booked" body="Book cabins from this trip’s priced cabins, then put each guest in one." action={!closed ? <Button size="sm" variant="primary" onClick={() => setPicking(true)}>Book cabins</Button> : undefined} /> : (
           <TableFrame>
             <Table>
               <THead><tr><Th>Cabin</Th><Th>Type</Th><Th>Location</Th><Th align="right">Beds</Th><Th align="right">Per night</Th><Th align="right">Surcharge</Th><Th>Booked</Th>{!closed ? <Th className="w-28"><span className="sr-only">Release</span></Th> : null}</tr></THead>
@@ -297,7 +297,7 @@ function Entertainment({ groupId, closed }: { groupId: number; closed: boolean }
       </div>
       {!closed && members.length ? (
         <aside className="self-start rounded-md border border-rule bg-surface p-5">
-          <h3 className="mb-3 text-md font-medium text-ink">Reserve an activity</h3>
+          <h2 className="mb-3 text-md font-medium text-ink">Reserve an activity</h2>
           <ReservationForm tripId={g.tripId} members={members} onSubmit={(d) => mutate(() => {
             const reservationId = nextId(db.entReservations, "reservationId");
             db.entReservations.push({ reservationId, groupId, entertainmentId: d.entertainmentId, reservationDatetime: d.datetime });
@@ -352,7 +352,7 @@ function Payments({ groupId, closed }: { groupId: number; closed: boolean }) {
       </div>
       {!closed || st.balance < 0 ? (
         <aside className="self-start rounded-md border border-rule bg-surface p-5">
-          <h3 className="mb-3 text-md font-medium text-ink">Record a {kind === "REFUND" ? "refund" : "payment"}</h3>
+          <h2 className="mb-3 text-md font-medium text-ink">Record a {kind === "REFUND" ? "refund" : "payment"}</h2>
           <form noValidate onSubmit={(e) => { e.preventDefault(); record(); }} className="flex flex-col gap-2">
             <RadioGroup value={kind} onValueChange={(v) => setKind(v as "PAYMENT" | "REFUND")} className="mb-2 grid-cols-2" aria-label="Type">
               <label className="flex min-h-10 cursor-pointer items-center gap-2.5 text-base"><Radio value="PAYMENT" />Payment</label>

@@ -15,7 +15,7 @@ export interface NavSection { title?: string; items: NavItem[] }
 
 export const staffNav: NavSection[] = [
   { items: [
-    { to: "/staff", label: "Dashboard", icon: LayoutDashboard, phase: 6, will: ["Departures in the next 30 days", "Cabin occupancy by upcoming trip", "Groups with a balance due", "Today's bookings and pending check-ins"] },
+    { to: "/staff", label: "Dashboard", icon: LayoutDashboard, phase: 6, will: ["Departures in the next 30 days", "Cabin occupancy by upcoming trip", "Groups with a balance due", "Today’s bookings and pending check-ins"] },
   ] },
   { title: "Bookings", items: [
     { to: "/staff/bookings/new", label: "New booking", icon: CalendarPlus, cap: "book", phase: 8, will: ["Nine-step wizard: trip, lead passenger, group, cabins, occupancy, packages, entertainment, payment, review", "Rules checked at each step"] },
@@ -46,7 +46,7 @@ export const portalNav: NavItem[] = [
   { to: "/portal", label: "My voyage", icon: Anchor, phase: 9, will: ["Countdown, ship and itinerary", "Trip switcher when you have more than one voyage"] },
   { to: "/portal/cabin", label: "Cabin", icon: BedDouble, phase: 9, will: ["Your cabin, deck and cabin mates"] },
   { to: "/portal/packages", label: "Packages and dining", icon: Utensils, phase: 9, will: ["Your packages and the venues they open", "Restaurant hours by deck"] },
-  { to: "/portal/entertainment", label: "Entertainment", icon: PartyPopper, phase: 9, will: ["Your group's reservations and who is included"] },
+  { to: "/portal/entertainment", label: "Entertainment", icon: PartyPopper, phase: 9, will: ["Your group’s reservations and who is included"] },
   { to: "/portal/statement", label: "Statement", icon: Receipt, phase: 9, will: ["Charges, payments and balance", "Printable statement"] },
   { to: "/portal/profile", label: "Profile", icon: UserRound, phase: 9, will: ["Contact details", "Change password"] },
 ];

@@ -153,12 +153,12 @@ export function StaffShell() {
   const detail = recordName(loc.pathname);
 
   return (
-    // --shell-left lets full-width fixed bars (the booking wizard's action bar) start at the sidebar's edge
+    // --shell-left lets full-width fixed bars (the booking wizard’s action bar) start at the sidebar’s edge
     <div className="flex min-h-dvh bg-paper" style={{ "--shell-left": collapsed ? "var(--sidebar-w-collapsed)" : "var(--sidebar-w)" } as React.CSSProperties}>
       <aside className={cn("sticky top-0 flex h-dvh shrink-0 flex-col border-r border-rule bg-paper-2",
         collapsed ? "w-(--sidebar-w-collapsed)" : "w-(--sidebar-w)")} aria-label="Staff navigation">
         <div className={cn("flex h-14 shrink-0 items-center border-b border-rule", collapsed ? "justify-center" : "px-4")}>
-          <Link to="/staff" aria-label="CARE Cruise staff home">{collapsed ? <Mark className="size-7 text-navy-900" /> : <Logo size="sm" />}</Link>
+          <Link to="/staff">{collapsed ? <Mark className="size-7 text-navy-900" title="CARE Cruise" /> : <Logo size="sm" />}<span className="sr-only">, staff home</span></Link>
         </div>
         <nav className="flex-1 overflow-y-auto px-2 py-3">
           {sections.map((s, si) => (
@@ -229,7 +229,7 @@ function PortalFrame() {
     <div className="flex min-h-dvh flex-col bg-harbor">
       <header className="sticky top-0 z-(--z-sticky-nav) border-b border-rule bg-harbor">
         <div className="mx-auto flex h-16 max-w-site items-center gap-8 px-10">
-          <Link to="/portal" aria-label="My voyage"><Logo size="sm" /></Link>
+          <Link to="/portal"><Logo size="sm" /><span className="sr-only">, my voyage</span></Link>
           {current ? (
             voyages.length > 1 ? (
               <Menu>

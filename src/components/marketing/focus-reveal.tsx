@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 
 const MAX_BLUR = 4.5;
 const LERP = 0.14;
-const HOLD_FRAMES = 14; // shorter than the brief's 40: one pass on load, not a loop
+const HOLD_FRAMES = 14; // shorter than the brief’s 40: one pass on load, not a loop
 
 export function FocusReveal({ text, className, as: Tag = "h1", id }: { text: string; className?: string; as?: "h1" | "h2" | "p"; id?: string }) {
   const reduce = useReducedMotion();

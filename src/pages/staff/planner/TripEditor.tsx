@@ -102,7 +102,7 @@ function TripEditor() {
     mutate(() => {
       if (trip) {
         trip.tripName = name.trim();
-        // A new ship means new cabins: the old ship's prices no longer apply
+        // A new ship means new cabins: the old ship’s prices no longer apply
         if (!hasBookings && trip.shipId !== Number(shipId)) { removeWhere(db.tripStaterooms, (p) => p.tripId === trip.tripId); trip.shipId = Number(shipId); }
         if (status) trip.status = status;
       }
@@ -134,14 +134,14 @@ function TripEditor() {
           <section className="rounded-md border border-rule bg-surface px-6 pt-6 pb-2">
             <div className="grid grid-cols-2 gap-x-4">
               <Field id="trip-name" label="Trip name" error={tried && !name.trim() ? "Enter a trip name." : undefined}><Input value={name} onChange={(e) => setName(e.target.value)} disabled={readOnly} placeholder="Caribbean Loop" /></Field>
-              <Field id="trip-ship" label="Ship" helper={hasBookings ? "Locked: this trip has bookings" : willLock ? "Scheduling this trip locks the ship's layout" : undefined} error={tried && !shipId ? "Choose a ship." : overlap ?? undefined}>
+              <Field id="trip-ship" label="Ship" helper={hasBookings ? "Locked: this trip has bookings" : willLock ? "Scheduling this trip locks the ship’s layout" : undefined} error={tried && !shipId ? "Choose a ship." : overlap ?? undefined}>
                 <Select value={shipId} onValueChange={setShipId} disabled={hasBookings || readOnly}>
                   <SelectTrigger id="trip-ship"><SelectValue placeholder="Choose a ship" /></SelectTrigger>
                   <SelectContent>{db.ships.map((s) => <SelectItem key={s.shipId} value={String(s.shipId)}>{s.shipName}{isShipLocked(s.shipId) ? "" : ", layout not locked yet"}</SelectItem>)}</SelectContent>
                 </Select>
               </Field>
             </div>
-            {shipChanging && st!.priced > 0 ? <p className="-mt-1 flex items-center gap-2 text-sm text-ink"><AlertTriangle className="size-4 text-warning" aria-hidden />Changing the ship drops this trip's cabin prices; you will price the new ship's cabins.</p> : null}
+            {shipChanging && st!.priced > 0 ? <p className="-mt-1 flex items-center gap-2 text-sm text-ink"><AlertTriangle className="size-4 text-warning" aria-hidden />Changing the ship drops this trip’s cabin prices; you will price the new ship’s cabins.</p> : null}
           </section>
 
           <section className="mt-6" aria-labelledby="calls-h">

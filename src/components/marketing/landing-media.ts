@@ -1,5 +1,5 @@
 // Media for the landing page. Files live in public/media and ship next to index.html (not inlined), so the page
-// stays light. Photos are generated landscape with the subject on the left; the right edge, where the generator's watermark
+// stays light. Photos are generated landscape with the subject on the left; the right edge, where the generator’s watermark
 // sat, was cut off when the files were prepared (stateroom photos 16:9, venue photos portrait). Leave a path undefined until its photo exists.
 export const HERO_VIDEO = "media/hero.mp4";
 export const HERO_POSTER = "media/hero-poster.jpg";

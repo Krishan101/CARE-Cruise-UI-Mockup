@@ -1,7 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
-// Teach tailwind-merge our custom token names so `text-md` (size) and `text-ink` (color) don't collide.
+// Teach tailwind-merge our custom token names so `text-md` (size) and `text-ink` (color) don’t collide.
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {

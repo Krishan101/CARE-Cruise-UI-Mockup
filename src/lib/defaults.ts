@@ -19,7 +19,7 @@ export function defaultCabins(shipId: number): Stateroom[] {
 }
 
 export function defaultUnits(shipId: number): EntertainmentUnit[] {
-  // Copy the reference ship's placements
+  // Copy the reference ship’s placements
   return db.entertainmentUnits.filter((u) => u.shipId === 1).map((u) => ({ ...u, shipId }));
 }
 

@@ -53,7 +53,7 @@ export function AdminDashboard() {
           <div className="mb-3 flex items-baseline justify-between"><h2 id="fleet-h" className="text-md font-medium text-ink">Fleet</h2><Link to="/staff/ships" className="text-sm text-sea hover:underline">All ships</Link></div>
           <TableFrame>
             <Table>
-              <THead><tr><Th>Ship</Th><Th align="right">Cabins</Th><Th align="right">Decks</Th><Th align="right">Venues</Th><Th>Structure</Th><Th /></tr></THead>
+              <THead><tr><Th>Ship</Th><Th align="right" className="w-20">Cabins</Th><Th align="right" className="w-20">Decks</Th><Th align="right" className="w-20">Venues</Th><Th>Structure</Th><Th><span className="sr-only">Actions</span></Th></tr></THead>
               <TBody>
                 {ships.map((s) => {
                   const rooms = db.staterooms.filter((r) => r.shipId === s.shipId);
@@ -61,11 +61,11 @@ export function AdminDashboard() {
                   const by = shipLockedBy(s.shipId);
                   return (
                     <Tr key={s.shipId}>
-                      <Td className="font-medium">{s.shipName}</Td>
+                      <Td className="font-medium whitespace-nowrap">{s.shipName}</Td>
                       <Td align="right">{rooms.length}</Td>
                       <Td align="right">{decks}</Td>
                       <Td align="right">{db.restaurants.filter((r) => r.shipId === s.shipId).length}</Td>
-                      <Td>{by.length ? <span className="inline-flex items-center gap-1.5 text-sm text-ink-2"><Lock className="size-3.5" aria-hidden />Locked by {by.length} trip{by.length > 1 ? "s" : ""}</span> : <span className="inline-flex items-center gap-1.5 text-sm text-success"><Unlock className="size-3.5" aria-hidden />Editable</span>}</Td>
+                      <Td>{by.length ? <span className="inline-flex items-center gap-1.5 text-sm whitespace-nowrap text-ink-2"><Lock className="size-3.5" aria-hidden />Locked by {by.length} trip{by.length > 1 ? "s" : ""}</span> : <span className="inline-flex items-center gap-1.5 text-sm text-success"><Unlock className="size-3.5" aria-hidden />Editable</span>}</Td>
                       <Td align="right"><Button asChild size="sm" variant="ghost"><Link to={`/staff/ships/${s.shipId}`}>Open<ArrowRight aria-hidden /></Link></Button></Td>
                     </Tr>
                   );

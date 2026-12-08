@@ -18,7 +18,7 @@ export function oneGroupPerTrip(passengerId: number, tripId: number, exceptGroup
   return `${fullName(passengerId)} is already in ${g.groupName} on this trip. Remove them from that group first.`;
 }
 
-/** Rule 2: guests aged 5+ in a cabin cannot exceed the cabin type's beds. Age at trip start. */
+/** Rule 2: guests aged 5+ in a cabin cannot exceed the cabin type’s beds. Age at trip start. */
 export function bedsAvailable(tripId: number, stateroomId: number, passengerIds: number[]): RuleResult {
   const start = tripSummary(tripId).startDate ?? db.TODAY;
   const beds = stateroomType(stateroom(stateroomId).stateroomTypeId).numBeds;
@@ -40,13 +40,13 @@ export function noShipOverlap(shipId: number, segs: TripSegment[], exceptTripId?
   return null;
 }
 
-/** Rule 4: a booked cabin must belong to the trip's ship. */
+/** Rule 4: a booked cabin must belong to the trip’s ship. */
 export function cabinOnTripShip(tripId: number, stateroomId: number): RuleResult {
   const trip = db.trips.find((t) => t.tripId === tripId)!;
-  return stateroom(stateroomId).shipId === trip.shipId ? null : "This cabin is on a different ship. Choose a cabin from this trip's ship.";
+  return stateroom(stateroomId).shipId === trip.shipId ? null : "This cabin is on a different ship. Choose a cabin from this trip’s ship.";
 }
 
-/** Rule 5: a ship's structure is locked once it has any trip. */
+/** Rule 5: a ship’s structure is locked once it has any trip. */
 export function shipLockedBy(shipId: number) {
   return db.trips.filter((t) => t.shipId === shipId);
 }
@@ -69,7 +69,7 @@ export function entertainmentEligible(passengerId: number, entertainmentId: numb
   return ageOn(passenger(passengerId).dateOfBirth, start) >= ent.minAge ? null : `Under ${ent.minAge}`;
 }
 
-/** Rule 7: a cabin occupant must be a member of the booking's group. */
+/** Rule 7: a cabin occupant must be a member of the booking’s group. */
 export function occupantInGroup(tripId: number, stateroomId: number, passengerId: number): RuleResult {
   const b = db.stateroomBookings.find((b) => b.tripId === tripId && b.stateroomId === stateroomId && b.status === "ACTIVE");
   if (!b) return "This cabin is not booked on this trip.";
@@ -98,7 +98,7 @@ export function segmentTimeErrors(segs: TripSegment[]): Record<number, string> {
     if (seg.arrivalDatetime && seg.departureDatetime && seg.departureDatetime <= seg.arrivalDatetime) errs[seg.segmentSequence] = "Departure must be after arrival.";
     const prev = s[i - 1];
     const prevOut = prev?.departureDatetime;
-    if (prevOut && seg.arrivalDatetime && seg.arrivalDatetime <= prevOut) errs[seg.segmentSequence] = "Arrival must be after the previous port's departure.";
+    if (prevOut && seg.arrivalDatetime && seg.arrivalDatetime <= prevOut) errs[seg.segmentSequence] = "Arrival must be after the previous port’s departure.";
   });
   return errs;
 }

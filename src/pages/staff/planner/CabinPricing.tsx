@@ -1,4 +1,4 @@
-// Cabin pricing (Phase 7). Choose which of the ship's cabins a trip offers and at what nightly price
+// Cabin pricing (Phase 7). Choose which of the ship’s cabins a trip offers and at what nightly price
 // (AK_TRIP_STATEROOM). Select cabins on the deck map, then set a price and an optional per-guest surcharge.
 // Booked cabins keep the price they were sold at. Location averages warn when FORWARD < AFTER < LEFT < RIGHT breaks.
 import * as React from "react";

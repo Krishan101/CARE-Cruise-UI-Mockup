@@ -11,7 +11,7 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid min-h-dvh grid-cols-12 bg-harbor">
       <aside className="col-span-6 flex flex-col justify-between bg-navy-900 px-14 py-12 text-harbor xl:col-span-7">
-        <Link to="/" aria-label="CARE Cruise home" className="self-start"><Logo variant="white" /></Link>
+        <Link to="/" className="self-start"><Logo variant="white" /><span className="sr-only">, home</span></Link>
         <div>
           <p className="max-w-lg font-display text-h2">Your whole voyage, in one place</p>
           <p className="mt-4 max-w-md text-body text-mist">Guests see their cabin, packages and statement. Staff plan trips and take bookings.</p>

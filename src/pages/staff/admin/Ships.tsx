@@ -1,4 +1,4 @@
-// Ships list and ship builder (Phase 6, admin). A ship's structure (cabins, entertainment units, restaurants)
+// Ships list and ship builder (Phase 6, admin). A ship’s structure (cabins, entertainment units, restaurants)
 // is editable until any trip references it; then it locks (handoff rule 5). New ships start from the default layout.
 import * as React from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
@@ -53,11 +53,11 @@ export function ShipsPage() {
 
   return (
     <div>
-      <PageHeader title="Ships" context="Each ship's cabins, entertainment and restaurants. Structure locks once a trip is scheduled on the ship." actions={<Button variant="primary" onClick={() => setCreating(true)}><Plus aria-hidden />New ship</Button>} />
+      <PageHeader title="Ships" context="Each ship’s cabins, entertainment and restaurants. Structure locks once a trip is scheduled on the ship." actions={<Button variant="primary" onClick={() => setCreating(true)}><Plus aria-hidden />New ship</Button>} />
       {db.ships.length === 0 ? <EmptyState title="No ships yet" body="Create a ship from the default layout, then adjust its cabins, entertainment and restaurants." action={<Button size="sm" variant="primary" onClick={() => setCreating(true)}>New ship</Button>} /> : (
       <TableFrame>
         <Table>
-          <THead><tr><Th>Ship</Th><Th align="right">Cabins</Th><Th align="right">Decks</Th><Th align="right">Entertainment units</Th><Th align="right">Restaurants</Th><Th>Structure</Th><Th /></tr></THead>
+          <THead><tr><Th>Ship</Th><Th align="right">Cabins</Th><Th align="right">Decks</Th><Th align="right">Entertainment units</Th><Th align="right">Restaurants</Th><Th>Structure</Th><Th><span className="sr-only">Actions</span></Th></tr></THead>
           <TBody>
             {db.ships.map((s) => {
               const rooms = db.staterooms.filter((r) => r.shipId === s.shipId);
@@ -159,7 +159,7 @@ function CabinsTab({ shipId, locked }: { shipId: number; locked: boolean }) {
         <DeckMap cabins={cabins} selectable={false} onToggle={locked ? undefined : (id) => setEditing(db.staterooms.find((s) => s.stateroomId === id) ?? null)}
           title={<p className="text-md font-medium text-ink">Deck {current}{!locked ? <span className="ml-2 text-sm font-normal text-muted">Select a cabin to edit it</span> : null}</p>} />
       </div>
-      <h3 className="mt-8 mb-3 text-md font-medium text-ink">Deck {current} by type and location</h3>
+      <h2 className="mt-8 mb-3 text-md font-medium text-ink">Deck {current} by type and location</h2>
       <TableFrame>
         <Table>
           <THead><tr><Th>Stateroom type</Th>{LOCS.map((l) => <Th key={l} align="right">{titleCase(l)}</Th>)}<Th align="right">Total</Th></tr></THead>
@@ -262,7 +262,7 @@ function UnitsTab({ shipId, locked }: { shipId: number; locked: boolean }) {
   return (
     <div className="grid grid-cols-3 gap-6">
       <div className="col-span-2">
-        {units.length === 0 ? <EmptyState title="No entertainment units yet" body="Place activities from the entertainment catalog on this ship's floors." /> : (
+        {units.length === 0 ? <EmptyState title="No entertainment units yet" body="Place activities from the entertainment catalog on this ship’s floors." /> : (
           <TableFrame>
             <Table>
               <THead><tr><Th>Activity</Th><Th align="right">Unit</Th><Th align="right">Floor</Th><Th>Fee and age</Th>{!locked ? <Th className="w-24"><span className="sr-only">Remove</span></Th> : null}</tr></THead>
@@ -291,7 +291,7 @@ function UnitsTab({ shipId, locked }: { shipId: number; locked: boolean }) {
         )}
       </div>
       <aside className="self-start rounded-md border border-rule bg-surface p-5">
-        <h3 className="text-md font-medium text-ink">Place a unit</h3>
+        <h2 className="text-md font-medium text-ink">Place a unit</h2>
         {locked ? <p className="mt-2 text-base text-ink-2">Read only while the ship is locked.</p> : (
           <form noValidate onSubmit={(e) => { e.preventDefault(); add(); }} className="mt-4 flex flex-col gap-2">
             <Field id="u-ent" label="Activity" error={tried && !entId ? "Choose an activity." : undefined}>

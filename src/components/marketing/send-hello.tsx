@@ -32,8 +32,8 @@ export function SendHello({ onSend, placeholder = "Your email", label }: { onSen
   const sent = phase === "sent";
   return (
     <div>
-      {/* Width changes run through Motion's layout animation (transform based, design.md Floor 2) */}
-      <motion.div layout={!reduce} transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }} className={cn("relative flex h-14 items-center rounded-full border pr-1.5 pl-5 transition-[background-color,border-color] duration-(--dur-long) ease-out",
+      {/* Width changes run through Motion’s layout animation (transform based, design.md Floor 2) */}
+      <motion.div layout={!reduce} transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }} className={cn("relative flex h-14 items-center rounded-full border pr-1.5 pl-5 transition-[background-color,border-color] duration-(--dur-long) ease-out has-[input:focus]:outline-2 has-[input:focus]:outline-offset-2 has-[input:focus]:outline-brass",
         sent ? "w-1/2 border-brass bg-brass/15" : "w-full border-harbor-line bg-navy-800", error && "border-danger-soft")}>
         <label htmlFor="hello-email" className="sr-only">{label}</label>
         <input id="hello-email" type="email" inputMode="email" autoComplete="email" value={value} placeholder={placeholder}

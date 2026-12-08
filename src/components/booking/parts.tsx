@@ -257,7 +257,7 @@ export function StatementView({ groupId, printable }: { groupId: number; printab
         <div>
           <Logo size="md" />
           <p className="mt-6 text-sm text-muted">Statement for</p>
-          <p className="text-lg font-medium text-ink">{g.groupName}</p>
+          <h2 className="text-lg font-medium text-ink">{g.groupName}</h2>
           {lead ? <p className="text-base text-ink-2">Lead: {paxLine(lead.passengerId).name}</p> : null}
         </div>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-right text-sm">

@@ -189,7 +189,7 @@ function FormSection() {
           <div className="grid grid-cols-2 gap-x-4 gap-y-2">
             <Field id="f-first" label="First name"><Input defaultValue="Anika" autoComplete="off" /></Field>
             <Field id="f-last" label="Last name"><Input defaultValue="Patel" autoComplete="off" /></Field>
-            <Field id="f-email" label="Email" helper="Also the passenger's portal username" error={err}>
+            <Field id="f-email" label="Email" helper="Also the passenger’s portal username" error={err}>
               <Input type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} />
             </Field>
             <Field id="f-phone" label="Phone"><Input type="tel" inputMode="tel" defaultValue="+1 (305) 555-0101" /></Field>
@@ -410,7 +410,7 @@ function DeckSection() {
 
 function BedSection() {
   return (
-    <Section id="beds" title="Bed meter" intro="Guests aged 5 and over against the cabin type's beds. Children under 5 do not take a bed.">
+    <Section id="beds" title="Bed meter" intro="Guests aged 5 and over against the cabin type’s beds. Children under 5 do not take a bed.">
       <div className="grid grid-cols-3 gap-4">
         <Panel label="Family Balcony, 9008"><BedMeter beds={4} used={3} underFive={1} /></Panel>
         <Panel label="Inside, 8003"><BedMeter beds={2} used={2} /></Panel>

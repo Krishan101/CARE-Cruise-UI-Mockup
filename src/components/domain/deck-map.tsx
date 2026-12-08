@@ -1,4 +1,4 @@
-// DeckMap: the staff app's moment (design.md 5.5). A plan view of one deck: stern on the left, bow on the right,
+// DeckMap: the staff app’s moment (design.md 5.5). A plan view of one deck: stern on the left, bow on the right,
 // port side (LEFT) on top, starboard (RIGHT) below. Location sets the fill (price ramp), status sits on top.
 import * as React from "react";
 import type { Stateroom, Location } from "@/mock/types";
@@ -43,7 +43,7 @@ interface DeckMapProps {
   interactive?: CabinStatus[];
   /** Legend label for the selected state. */
   selectedLabel?: string;
-  /** Picture only: no legend and no cabin detail panel (the portal's "where is my cabin" view). */
+  /** Picture only: no legend and no cabin detail panel (the portal’s "where is my cabin" view). */
   preview?: boolean;
 }
 
@@ -127,7 +127,7 @@ export function DeckMap({ cabins, onToggle, surface = "staff", title, className,
           <span className="absolute top-0 left-1/2 -translate-x-1/2 text-xs text-muted">Port side, left</span>
           <div
             ref={gridRef}
-            role="grid"
+            role="group"
             aria-label="Deck plan"
             className="relative grid gap-1.5"
             style={{ gridTemplateColumns: `repeat(2, minmax(0,1fr)) 8px repeat(${sideCols}, minmax(0,1fr)) 8px repeat(2, minmax(0,1fr))`, gridTemplateRows: `repeat(${rows}, 40px)` }}
@@ -145,11 +145,10 @@ export function DeckMap({ cabins, onToggle, surface = "staff", title, className,
                   key={id}
                   ref={(el) => { if (el) refs.current.set(id, el); else refs.current.delete(id); }}
                   type="button"
-                  role="gridcell"
                   tabIndex={focusId === id ? 0 : -1}
                   aria-disabled={!canClick || !onToggle || undefined}
                   aria-pressed={c.status === "selected"}
-                  aria-label={`Cabin ${c.room.cabinNumber}, ${type.typeName}, ${titleCase(c.room.location)}, ${statusLabel[c.status]}${c.price ? `, ${money(c.price)} per night` : ""}`}
+                  aria-label={`${shown(c.room)}, cabin ${c.room.cabinNumber}, ${type.typeName}, ${titleCase(c.room.location)}, ${statusLabel[c.status]}${c.price ? `, ${money(c.price)} per night` : ""}`}
                   onFocus={() => setFocusId(id)}
                   onMouseEnter={() => setPeekId(id)}
                   onMouseLeave={() => setPeekId(undefined)}
@@ -196,19 +195,19 @@ function Legend({ surface, selectable, selectedLabel }: { surface: "staff" | "po
 }
 
 function CabinPeek({ cabin, wide }: { cabin?: DeckCabin; wide?: boolean }) {
-  if (!cabin) return wide ? <p className="text-sm text-muted">Point at or focus a cabin to see its details.</p> : <aside className="w-60 shrink-0" />;
+  if (!cabin) return wide ? <p className="text-sm text-muted">Point at or focus a cabin to see its details.</p> : <div className="w-60 shrink-0" />;
   const t = stateroomType(cabin.room.stateroomTypeId);
   if (wide) return (
-    <aside className="flex flex-wrap items-baseline gap-x-6 gap-y-1 rounded-md border border-rule bg-surface px-4 py-3 text-sm" aria-live="polite">
+    <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 rounded-md border border-rule bg-surface px-4 py-3 text-sm" aria-live="polite">
       <span className="font-mono text-md font-medium text-ink">{cabin.room.cabinNumber}</span>
       <span className="text-ink">{t.typeName}</span>
       <span className="text-ink-2">{titleCase(cabin.room.location)}, deck {cabin.room.deckNumber}</span>
       <span className="text-ink-2 tabular-nums">{t.numBeds} bed{t.numBeds === 1 ? "" : "s"}, {t.sizeSqft} sq ft</span>
       <span className="text-ink tabular-nums">{cabin.price != null ? `${money(cabin.price)} a night` : "Not priced"}{cabin.extra ? `, +${money(cabin.extra)} a guest` : ""}</span>
-    </aside>
+    </div>
   );
   return (
-    <aside className="w-60 shrink-0 self-start rounded-md border border-rule bg-surface p-4" aria-live="polite">
+    <div className="w-60 shrink-0 self-start rounded-md border border-rule bg-surface p-4" aria-live="polite">
       <p className="text-xs text-muted">Cabin</p>
       <p className="font-mono text-xl font-medium text-ink">{cabin.room.cabinNumber}</p>
       <p className="mt-1 text-base text-ink">{t.typeName}</p>
@@ -222,6 +221,6 @@ function CabinPeek({ cabin, wide }: { cabin?: DeckCabin; wide?: boolean }) {
         {cabin.extra ? (<><dt className="text-muted">Per guest</dt><dd className="tabular-nums text-ink">+{money(cabin.extra)}</dd></>) : null}
       </dl>
       <p className="mt-3 border-t border-rule pt-3 text-sm text-ink-2">{cabin.note ?? statusLabel[cabin.status]}</p>
-    </aside>
+    </div>
   );
 }
