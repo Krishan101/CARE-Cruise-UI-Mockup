@@ -1,6 +1,8 @@
 // Flick Cards (adapted from the Thinking Gods brief, built on Motion instead of GSAP): a fanned 3D deck. The
-// front card can be dragged or flicked; it arcs out to one side and settles into the back of the deck while the
-// others step forward. Arrow buttons, arrow keys and a slow autoplay (paused on hover or focus) also move it.
+// front card can be dragged or flicked and the whole fan turns one step. Arrow buttons, arrow keys and a slow
+// autoplay (paused on hover or focus) also turn it. Smoothness: every card moves on one curve with no stagger, the
+// stacking order is animated with the move instead of jumping, and the card that wraps from one end of the fan to
+// the other is hidden while it crosses, so nothing sweeps behind the deck.
 // No ambient glow behind the deck (design.md Floor 7). Reduced motion: instant changes, no autoplay.
 import * as React from "react";
 import { motion, useReducedMotion, type PanInfo } from "motion/react";
@@ -9,7 +11,8 @@ import { cn } from "@/lib/cn";
 
 export interface FlickCard { id: string | number; title: string; detail?: string; meta?: string; image?: string; alt?: string }
 
-const EXPO = [0.16, 1, 0.3, 1] as const;
+const EASE = [0.22, 1, 0.36, 1] as const;
+const DUR = 0.7;
 const AUTOPLAY_MS = 3200;
 
 /** Signed distance from the front card, wrapping so the deck loops. */
@@ -28,7 +31,8 @@ function pose(d: number, w: number) {
     rotateY: -s * Math.min(a, 3) * 20,
     rotateZ: s * a * 2.2,
     scale: 1 - a * 0.035,
-    opacity: a > 3 ? 0 : 1,
+    opacity: a >= 3 ? 0 : 1,
+    zIndex: 20 - a * 2,
   };
 }
 
@@ -36,7 +40,9 @@ export function FlickCards({ cards, onAction, actionLabel, label }: { cards: Fli
   const reduce = useReducedMotion();
   const n = cards.length;
   const [active, setActive] = React.useState(0);
-  const [leaving, setLeaving] = React.useState<{ id: FlickCard["id"]; dir: 1 | -1 } | null>(null);
+  // The front card before this turn, to spot the card that wraps around the end of the fan
+  const prevActive = React.useRef(0);
+  React.useEffect(() => { prevActive.current = active; }, [active]);
   const [paused, setPaused] = React.useState(false);
   const cardRef = React.useRef<HTMLDivElement>(null);
   const [w, setW] = React.useState(300);
@@ -45,10 +51,7 @@ export function FlickCards({ cards, onAction, actionLabel, label }: { cards: Fli
     const ro = new ResizeObserver(() => setW(el.offsetWidth)); ro.observe(el); return () => ro.disconnect();
   }, []);
 
-  const go = React.useCallback((dir: 1 | -1) => {
-    setLeaving({ id: cards[active].id, dir });
-    setActive((a) => (a + dir + n) % n);
-  }, [active, cards, n]);
+  const go = React.useCallback((dir: 1 | -1) => setActive((a) => (a + dir + n) % n), [n]);
 
   React.useEffect(() => {
     if (reduce || paused) return;
@@ -68,23 +71,22 @@ export function FlickCards({ cards, onAction, actionLabel, label }: { cards: Fli
       onKeyDown={(e) => { if (e.key === "ArrowRight") { e.preventDefault(); go(1); } if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); } }}>
       <div className="relative flex h-136 items-center justify-center" style={{ perspective: 1400 }}>
         {cards.map((c, i) => {
-          const d = dist(i, active, n);
+          const pd = dist(i, prevActive.current, n);
+          // With an even deck the hidden slot sits at both ends; keep a card on the side it is leaving from
+          const d0 = dist(i, active, n);
+          const d = Math.abs(d0) === n / 2 && pd !== 0 ? Math.sign(pd) * (n / 2) : d0;
           const p = pose(d, w);
           const isFront = d === 0;
-          const out = leaving?.id === c.id ? leaving.dir : 0;
-          // The card that just left arcs out to the side first, then eases into its new slot at the back
-          const animate = out && !reduce
-            ? { x: [-out * w * 1.05, p.x], y: [-w * 0.06, p.y], z: [0, p.z], rotateZ: [-out * 14, p.rotateZ], rotateY: [out * 30, p.rotateY], scale: [0.96, p.scale], opacity: [1, p.opacity] }
-            : p;
+          // Wrapping card: jump to its new slot while hidden, then fade in there
+          const wraps = Math.abs(pd - d) > 1;
           const transition = reduce ? { duration: 0 }
-            : out ? { duration: 1.06, times: [0.38, 1], ease: EXPO }
-            : { duration: 0.95, ease: EXPO, delay: 0.03 * Math.abs(d) };
+            : wraps ? { default: { duration: 0 }, opacity: { duration: DUR * 0.6, delay: DUR * 0.4, ease: EASE } }
+            : { duration: DUR, ease: EASE };
           return (
             <motion.div key={c.id} ref={i === 0 ? cardRef : undefined}
               className="absolute overflow-hidden rounded-lg bg-navy-800 shadow-overlay select-none"
-              style={{ width: "clamp(220px, min(24vw, 46vh), 340px)", aspectRatio: "3 / 4.1", zIndex: 20 - Math.abs(d) * 2, transformStyle: "preserve-3d" }}
-              animate={animate} transition={transition}
-              onAnimationComplete={() => { if (out) setLeaving(null); }}
+              style={{ width: "clamp(220px, min(24vw, 46vh), 340px)", aspectRatio: "3 / 4.1", transformStyle: "preserve-3d", willChange: "transform" }}
+              initial={false} animate={wraps && !reduce ? { ...p, opacity: [0, p.opacity] } : p} transition={transition}
               drag={isFront && !reduce ? "x" : false} dragSnapToOrigin dragElastic={0.6} onDragEnd={onDragEnd}
               whileDrag={{ rotateZ: -4, cursor: "grabbing" }}
               aria-hidden={!isFront} aria-roledescription="slide" aria-label={`${i + 1} of ${n}: ${c.title}`}>
