@@ -191,7 +191,7 @@ function TripEditor() {
             {trip && !readOnly ? (
               <div className="flex flex-col gap-2">
                 {trip.status === "DRAFT" ? <Button variant="secondary" disabled={st!.priced === 0} onClick={() => save("ON_SALE")}>Save and put on sale</Button> : null}
-                <Button asChild variant="secondary"><Link to={`/staff/pricing?trip=${trip.tripId}`}>Price this trip's cabins</Link></Button>
+                <Button asChild variant="secondary"><Link to={`/staff/pricing?trip=${trip.tripId}`}>Price this trip’s cabins</Link></Button>
               </div>
             ) : null}
           </div>

@@ -8,19 +8,21 @@ import { cn } from "@/lib/cn";
 export const buttonVariants = cva(
   "inline-flex shrink-0 items-center justify-center gap-2 rounded-sm font-medium whitespace-nowrap select-none border border-transparent " +
     "transition-[background-color,border-color,color,transform] duration-(--dur-short) ease-out active:translate-y-px " +
-    "disabled:opacity-55 disabled:cursor-not-allowed disabled:active:translate-y-0 aria-disabled:opacity-55 aria-disabled:cursor-not-allowed " +
+    // Disabled is its own state, not a faded copy: a flat well with muted text and no hover. A loading button is
+    // disabled too but keeps its colour (aria-busy), so the spinner reads as progress rather than refusal.
+    "disabled:cursor-not-allowed disabled:active:translate-y-0 aria-busy:cursor-wait " +
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        primary: "bg-navy-700 text-white hover:bg-navy-800",
-        secondary: "bg-surface text-ink border-rule-strong hover:bg-paper-2",
-        ghost: "bg-transparent text-ink-2 hover:bg-paper-2 hover:text-ink",
-        danger: "bg-surface text-danger border-rule-strong hover:bg-danger-soft",
-        "danger-solid": "bg-danger text-white hover:bg-danger-strong",
-        brass: "bg-brass text-navy-900 hover:bg-brass-hover",
-        "on-navy": "bg-transparent text-harbor border-harbor-line hover:bg-navy-800",
-        link: "border-0 bg-transparent px-0 text-sea underline-offset-4 hover:underline h-auto",
+        primary: "bg-navy-700 text-white hover:bg-navy-800 disabled:not-aria-busy:bg-paper-3 disabled:not-aria-busy:text-muted",
+        secondary: "bg-surface text-ink border-rule-strong hover:bg-paper-2 disabled:not-aria-busy:bg-paper-2 disabled:not-aria-busy:text-muted disabled:not-aria-busy:border-rule",
+        ghost: "bg-transparent text-ink-2 hover:bg-paper-2 hover:text-ink disabled:not-aria-busy:bg-transparent disabled:not-aria-busy:text-muted",
+        danger: "bg-surface text-danger border-rule-strong hover:bg-danger-soft disabled:not-aria-busy:bg-paper-2 disabled:not-aria-busy:text-muted disabled:not-aria-busy:border-rule",
+        "danger-solid": "bg-danger text-white hover:bg-danger-strong disabled:not-aria-busy:bg-paper-3 disabled:not-aria-busy:text-muted",
+        brass: "bg-brass text-navy-900 hover:bg-brass-hover disabled:not-aria-busy:bg-navy-800 disabled:not-aria-busy:text-mist",
+        "on-navy": "bg-transparent text-harbor border-harbor-line hover:bg-navy-800 disabled:not-aria-busy:bg-transparent disabled:not-aria-busy:text-mist",
+        link: "border-0 bg-transparent px-0 text-sea underline-offset-4 hover:underline h-auto disabled:not-aria-busy:text-muted disabled:not-aria-busy:no-underline",
       },
       size: {
         sm: "h-8 px-3 text-sm",

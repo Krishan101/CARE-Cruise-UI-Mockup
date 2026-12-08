@@ -36,7 +36,7 @@ export function MenuItem({ className, tone, ...props }: React.ComponentProps<typ
   return (
     <M.Item
       className={cn(
-        "flex min-h-8 cursor-default items-center gap-2.5 rounded-xs px-2.5 py-1.5 text-base outline-none select-none data-[highlighted]:bg-paper-2 data-[disabled]:opacity-55",
+        "flex min-h-8 cursor-default items-center gap-2.5 rounded-xs px-2.5 py-1.5 text-base outline-none select-none data-[highlighted]:bg-paper-2 data-[disabled]:text-muted data-[disabled]:cursor-not-allowed",
         "[&_svg]:size-4 [&_svg]:text-muted",
         tone === "danger" ? "text-danger [&_svg]:text-danger" : "text-ink",
         className,

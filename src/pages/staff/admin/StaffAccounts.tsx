@@ -175,7 +175,7 @@ function StaffDrawer({ id, onClose, selfId }: { id: number | "new" | null; onClo
             <fieldset disabled={isSelf} className="flex flex-col gap-2 disabled:opacity-100">
               <legend className="mb-1.5 text-sm font-medium text-ink">Permission level</legend>
               {LEVELS.map((l) => (
-                <label key={l} className={`flex cursor-pointer items-start gap-3 rounded-sm border px-3 py-2.5 transition-colors duration-(--dur-short) ${level === l ? "border-navy-700 bg-paper-2" : "border-rule-strong hover:bg-paper-2"} ${isSelf ? "cursor-not-allowed opacity-55" : ""}`}>
+                <label key={l} className={`flex cursor-pointer items-start gap-3 rounded-sm border px-3 py-2.5 transition-colors duration-(--dur-short) ${level === l ? "border-navy-700 bg-paper-2" : "border-rule-strong hover:bg-paper-2"} ${isSelf ? "cursor-not-allowed text-muted" : ""}`}>
                   <input type="radio" name="level" value={l} checked={level === l} onChange={() => setLevel(l)} className="mt-1 accent-navy-700" />
                   <span><span className="block text-base font-medium text-ink">{ROLE_LABEL[l]}</span><span className="block text-sm text-ink-2">{LEVEL_HELP[l]}</span></span>
                 </label>
@@ -183,7 +183,7 @@ function StaffDrawer({ id, onClose, selfId }: { id: number | "new" | null; onClo
               {isSelf ? <p className="text-sm text-muted">You cannot change your own permission level. Ask another admin.</p> : null}
             </fieldset>
             {!isNew ? (
-              <label className={`mt-4 flex min-h-11 items-center justify-between border-t border-rule pt-4 text-base ${isSelf ? "opacity-55" : ""}`}>
+              <label className={`mt-4 flex min-h-11 items-center justify-between border-t border-rule pt-4 text-base ${isSelf ? "text-muted" : ""}`}>
                 <span><span className="block text-ink">Account is on</span><span className="block text-sm text-muted">{isSelf ? "You cannot turn off your own account" : "Turned-off accounts cannot sign in"}</span></span>
                 <Switch checked={active} onCheckedChange={setActive} disabled={isSelf} />
               </label>

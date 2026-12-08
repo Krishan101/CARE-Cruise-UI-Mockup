@@ -145,7 +145,7 @@ export function RouteLine({ stops, variant = "card", draw = true, tone = "light"
             const mid = (pts[i][0] + pts[i + 1][0]) / 2 / W;
             const yLow = Math.max(pts[i][1], pts[i + 1][1]) / H;
             return (
-              <span key={i} className={cn("absolute -translate-x-1/2 font-mono text-xs", metaCls)} style={{ left: `${mid * 100}%`, top: `calc(${yLow * 100}% + 12px)` }}>
+              <span key={i} className={cn("absolute -translate-x-1/2 text-xs tabular-nums whitespace-nowrap", metaCls)} style={{ left: `${mid * 100}%`, top: `calc(${yLow * 100}% + 12px)` }}>
                 {nb} nights
               </span>
             );

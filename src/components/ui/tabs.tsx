@@ -13,7 +13,7 @@ export function TabsTrigger({ className, ...props }: React.ComponentProps<typeof
       className={cn(
         "relative -mb-px inline-flex h-10 items-center gap-2 border-b-2 border-transparent text-base text-ink-2",
         "transition-colors duration-(--dur-short) ease-out hover:text-ink data-[state=active]:border-sea data-[state=active]:text-ink",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-55",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:text-muted disabled:cursor-not-allowed",
         className,
       )}
       {...props}

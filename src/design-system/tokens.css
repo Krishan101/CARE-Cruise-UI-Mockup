@@ -14,14 +14,14 @@
   --color-paper: oklch(98.6% 0.003 250);        /* #f9fbfc staff page */
   --color-paper-2: oklch(96.6% 0.005 250);      /* #f1f4f7 sidebar, wells */
   --color-paper-3: oklch(93.8% 0.007 250);      /* #e7ebef active row */
-  --color-surface: oklch(100% 0 0);             /* cards, drawers, inputs */
+  --color-surface: oklch(99.8% 0.005 250);             /* cards, drawers, inputs */
   --color-harbor: oklch(97.6% 0.008 232);       /* #f2f8fc landing + portal ground */
   --color-ink: oklch(21% 0.025 258);            /* #111924 primary text */
   --color-ink-2: oklch(42% 0.02 258);           /* #464e58 secondary text */
   --color-muted: oklch(51% 0.016 258);          /* #60676f meta, icons */
   --color-rule: oklch(21% 0.025 258 / 0.09);    /* hairlines, dividers */
   --color-rule-strong: oklch(21% 0.025 258 / 0.48); /* input + control borders, 3.2:1 */
-  --color-white: oklch(100% 0 0);
+  --color-white: oklch(99.8% 0.005 250);
 
   /* Brand */
   --color-navy-900: oklch(22% 0.055 258);       /* #091a34 landing field */

@@ -7,7 +7,7 @@ const base =
   "w-full min-w-0 rounded-sm border border-rule-strong bg-surface text-ink text-base placeholder:text-muted " +
   "transition-[border-color,background-color] duration-(--dur-short) ease-out hover:border-ink-2 " +
   "focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-focus " +
-  "disabled:opacity-55 disabled:cursor-not-allowed disabled:bg-paper-2 " +
+  "disabled:cursor-not-allowed disabled:bg-paper-2 disabled:text-muted disabled:border-rule " +
   "aria-invalid:border-danger aria-invalid:hover:border-danger";
 
 export function Input({ className, type = "text", ...props }: React.ComponentProps<"input">) {

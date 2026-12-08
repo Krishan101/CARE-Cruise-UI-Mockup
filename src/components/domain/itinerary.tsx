@@ -29,10 +29,10 @@ export function ItineraryTimeline({ segments, errors = {}, className }: { segmen
               </span>
             </span>
             <div className={cn("min-w-0 flex-1 pb-6", errors[s.segmentSequence] && "pb-4")}>
-              {gap >= 2 && !first ? <p className="-mt-1 mb-2 font-mono text-xs text-muted">{gap - 1} {gap - 1 === 1 ? "day" : "days"} at sea</p> : null}
+              {gap >= 2 && !first ? <p className="-mt-1 mb-2 text-xs text-muted">{gap - 1} {gap - 1 === 1 ? "day" : "days"} at sea</p> : null}
               <div className="flex items-baseline justify-between gap-4 pt-3">
                 <p className="text-md font-medium text-ink">{port.city}<span className="ml-2 text-sm font-normal text-muted">{port.portName}</span></p>
-                <span className="font-mono text-xs text-muted">Call {s.segmentSequence}</span>
+                <span className="text-xs text-muted tabular-nums">Call {s.segmentSequence}</span>
               </div>
               <dl className="mt-1 grid grid-cols-2 gap-4 text-sm">
                 <div><dt className="text-muted">Arrives</dt><dd className="tabular-nums text-ink">{s.arrivalDatetime ? dateTime(s.arrivalDatetime) : "Embarkation"}</dd></div>

@@ -284,7 +284,7 @@ function Stepper({ step, blockers, onGo }: { step: number; blockers: (string | n
             <li key={label} className="flex-1">
               <button type="button" onClick={() => onGo(i)} disabled={!reachable} aria-current={current ? "step" : undefined}
                 className={cn("flex w-full flex-col items-start gap-1 border-t-2 pt-2 text-left transition-colors duration-(--dur-short)",
-                  current ? "border-sea" : done ? "border-navy-700" : i < step ? "border-danger" : "border-rule-strong", !reachable && "cursor-not-allowed opacity-55")}>
+                  current ? "border-sea" : done ? "border-navy-700" : i < step ? "border-danger" : "border-rule-strong", !reachable && "cursor-not-allowed text-muted")}>
                 <span className={cn("flex items-center gap-1.5 font-mono text-xs", current ? "text-sea" : done ? "text-ink-2" : "text-muted")}>{done ? <Check className="size-3.5" aria-hidden /> : null}{i + 1}</span>
                 <span className={cn("text-sm", current ? "font-medium text-ink" : "text-ink-2")}>{label}</span>
               </button>

@@ -132,7 +132,7 @@ export function CabinPage() {
         <div className="grid grid-cols-12 gap-10">
           <section className={cn(card, "col-span-4")} aria-labelledby="cab-h">
             <p className="text-sm text-muted">Cabin</p>
-            <p id="cab-h" className="font-mono text-display leading-none text-ink">{room.cabinNumber}</p>
+            <h2 id="cab-h" className="font-mono text-display leading-none text-ink">{room.cabinNumber}</h2>
             <p className="mt-3 font-display text-h3 text-ink">{type.typeName}</p>
             <KeyValues className="mt-6" items={[
               ["Deck", room.deckNumber],

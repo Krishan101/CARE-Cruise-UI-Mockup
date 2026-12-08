@@ -59,7 +59,7 @@ html.lenis body {
 @layer components {
   .marquee-track { animation: care-marquee 60s linear infinite }
   .marquee:hover .marquee-track, .marquee:focus-within .marquee-track, .marquee[data-paused="true"] .marquee-track { animation-play-state: paused }
-  .fill-slot { border: 1px dashed var(--color-rule-strong); border-radius: var(--radius-xs); padding: 0 6px; color: var(--color-muted) }
+  .fill-slot { border: 1px dashed var(--color-rule-strong); border-radius: var(--radius-xs); padding: 0 8px; color: var(--color-muted) }
 }
 @media (prefers-reduced-motion: reduce) { .marquee-track { animation: none } }
 
@@ -69,7 +69,7 @@ html.lenis body {
   body * { visibility: hidden; }
   .statement, .statement * { visibility: visible; }
   .statement { position: absolute; inset: 0 auto auto 0; width: 100%; border: 0; box-shadow: none; padding: 0; }
-  html, body { background: white; }
+  html, body { background: var(--color-surface); }
 }
 
 /* Focus rings appear instantly (Floor 3). Tailwind's transition-colors also eases outline-color, so on focus

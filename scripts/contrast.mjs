@@ -12,7 +12,7 @@ export const T = {
   paper: "oklch(98.6% 0.003 250)",
   "paper-2": "oklch(96.6% 0.005 250)",
   "paper-3": "oklch(93.8% 0.007 250)",
-  surface: "oklch(100% 0 0)",
+  surface: "oklch(99.8% 0.005 250)",
   harbor: "oklch(97.6% 0.008 232)",
   ink: "oklch(21% 0.025 258)",
   "ink-2": "oklch(42% 0.02 258)",

@@ -209,7 +209,7 @@ function CabinPeek({ cabin, wide }: { cabin?: DeckCabin; wide?: boolean }) {
   );
   return (
     <aside className="w-60 shrink-0 self-start rounded-md border border-rule bg-surface p-4" aria-live="polite">
-      <p className="font-mono text-xs text-muted">Cabin</p>
+      <p className="text-xs text-muted">Cabin</p>
       <p className="font-mono text-xl font-medium text-ink">{cabin.room.cabinNumber}</p>
       <p className="mt-1 text-base text-ink">{t.typeName}</p>
       <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">

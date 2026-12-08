@@ -7,8 +7,9 @@ import { cn } from "@/lib/cn";
 const box =
   "peer inline-flex size-4 shrink-0 items-center justify-center border border-rule-strong bg-surface text-white " +
   "transition-[background-color,border-color] duration-(--dur-micro) ease-out hover:border-ink-2 " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-55 disabled:cursor-not-allowed " +
-  "data-[state=checked]:border-navy-700 data-[state=checked]:bg-navy-700 data-[state=indeterminate]:border-navy-700 data-[state=indeterminate]:bg-navy-700";
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:border-rule disabled:bg-paper-2 " +
+  "data-[state=checked]:border-navy-700 data-[state=checked]:bg-navy-700 data-[state=indeterminate]:border-navy-700 data-[state=indeterminate]:bg-navy-700 " +
+  "disabled:data-[state=checked]:border-muted disabled:data-[state=checked]:bg-muted disabled:data-[state=indeterminate]:border-muted disabled:data-[state=indeterminate]:bg-muted";
 
 export function Checkbox({ className, ...props }: React.ComponentProps<typeof C.Root>) {
   return (
@@ -37,7 +38,7 @@ export function Switch({ className, ...props }: React.ComponentProps<typeof Sw.R
       className={cn(
         "inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-transparent bg-rule-strong p-0.5",
         "transition-colors duration-(--dur-short) ease-out data-[state=checked]:bg-navy-700",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-55 disabled:cursor-not-allowed",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:bg-paper-3 disabled:data-[state=checked]:bg-muted",
         className,
       )}
       {...props}
@@ -50,7 +51,7 @@ export function Switch({ className, ...props }: React.ComponentProps<typeof Sw.R
 /** A label row with a 44px tall hit area around a small control. */
 export function ChoiceRow({ control, children, hint, disabled }: { control: React.ReactNode; children: React.ReactNode; hint?: React.ReactNode; disabled?: boolean }) {
   return (
-    <label className={cn("flex min-h-11 cursor-pointer items-start gap-3 py-2.5", disabled && "cursor-not-allowed opacity-55")}>
+    <label className={cn("flex min-h-11 cursor-pointer items-start gap-3 py-2.5", disabled && "cursor-not-allowed text-muted")}>
       <span className="pt-0.5">{control}</span>
       <span className="flex flex-col">
         <span className="text-base text-ink">{children}</span>

@@ -14,7 +14,7 @@ export function SelectTrigger({ className, children, ...props }: React.Component
       className={cn(
         "flex h-9 w-full items-center justify-between gap-2 rounded-sm border border-rule-strong bg-surface px-3 text-base text-ink",
         "transition-[border-color] duration-(--dur-short) ease-out hover:border-ink-2 data-[placeholder]:text-muted",
-        "focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-focus disabled:opacity-55 disabled:cursor-not-allowed aria-invalid:border-danger",
+        "focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-focus disabled:cursor-not-allowed disabled:bg-paper-2 disabled:text-muted disabled:border-rule aria-invalid:border-danger",
         className,
       )}
       {...props}
@@ -45,7 +45,7 @@ export function SelectItem({ className, children, ...props }: React.ComponentPro
     <S.Item
       className={cn(
         "relative flex h-8 cursor-default items-center rounded-xs pr-8 pl-2.5 text-base text-ink outline-none select-none",
-        "data-[highlighted]:bg-paper-2 data-[disabled]:opacity-55",
+        "data-[highlighted]:bg-paper-2 data-[disabled]:text-muted data-[disabled]:cursor-not-allowed",
         className,
       )}
       {...props}

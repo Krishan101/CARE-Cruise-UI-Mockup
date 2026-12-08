@@ -100,7 +100,7 @@ export function LoginPage() {
 function DemoAccounts({ onPick }: { onPick: (login: string) => void }) {
   const [open, setOpen] = React.useState(true);
   return (
-    <section className="mt-10 border-t border-rule pt-5" aria-labelledby="demo-title">
+    <section className="mt-10 border-t border-rule pt-5" aria-label="Demo accounts">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center justify-between text-left">
         <span id="demo-title" className="text-sm font-medium text-ink">Demo accounts</span>
         <ChevronDown className={cn("size-4 text-muted transition-transform duration-(--dur-short)", open && "rotate-180")} aria-hidden />
