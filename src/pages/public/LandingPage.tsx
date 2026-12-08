@@ -1,13 +1,15 @@
-// Public marketing page (Phase 4). Expressive by decision: parallax hero, pinned voyage scroll, scroll-linked
-// stateroom strip, section reveals, pausable port marquee, Lenis smooth scroll. Every effect falls back to a
-// complete static page under prefers-reduced-motion (design.md 4.2).
+// Public marketing page. Expressive by decision: a looping ship video behind the hero with a focus-reveal headline,
+// the pinned voyage scroll, expanding stateroom cards, a deck map that opens a boarding pass, a flickable deck of
+// onboard venues, and a contact sheet with a send animation, plus a numbered section index. Interactive pieces are
+// adapted from the Thinking Gods briefs and the Veloria reference, rebuilt on our tokens and Motion. Every effect
+// falls back to a complete static page under prefers-reduced-motion (design.md 4.2).
 import * as React from "react";
 import { Link } from "react-router";
 import Lenis from "lenis";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { ArrowRight, Pause, Play } from "lucide-react";
+import { ArrowDown, ArrowRight, Pause, Play } from "lucide-react";
 import * as db from "@/mock/data";
-import { segmentsOf, tripSummary, portName, ship as shipOf } from "@/lib/derive";
+import { segmentsOf, tripSummary, portName, ship as shipOf, stateroomType } from "@/lib/derive";
 import { date as fmtDate, dateRange, money, nights as fmtNights, time } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { Logo } from "@/components/domain/logo";
@@ -16,10 +18,16 @@ import { DeckMap, type DeckCabin } from "@/components/domain/deck-map";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input, Textarea } from "@/components/ui/input";
+import { TODAY_ISO } from "@/lib/format";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Reveal } from "@/components/marketing/reveal";
-import { PhotoSlot } from "@/components/marketing/photo-slot";
-import { ChartGrid } from "@/components/marketing/chart-grid";
+import { FocusReveal } from "@/components/marketing/focus-reveal";
+import { ExpandedCards } from "@/components/marketing/expanded-cards";
+import { FlickCards } from "@/components/marketing/flick-cards";
+import { BoardingFolder } from "@/components/marketing/boarding-folder";
+import { SendHello } from "@/components/marketing/send-hello";
+import { SectionIndex } from "@/components/marketing/section-index";
+import { HERO_POSTER, HERO_VIDEO, STATEROOM_PHOTOS, VENUE_PHOTOS } from "@/components/marketing/landing-media";
 
 // ---------- data derived for the page (no invented figures) ----------
 const FEATURED = 1;
@@ -52,27 +60,30 @@ function scrollToId(id: string) {
 export function LandingPage() {
   useLenis();
   React.useEffect(() => { document.title = "CARE Cruise, voyages plotted port by port"; }, []);
+  // A cabin held from the deck map pre-fills the agent form
+  const [agentNote, setAgentNote] = React.useState("");
   return (
     <div className="bg-harbor text-ink">
       <a href="#main" onClick={(e) => { e.preventDefault(); scrollToId("main"); }} className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-(--z-tooltip) focus:rounded-sm focus:bg-surface focus:px-3 focus:py-2">Skip to content</a>
       <SiteNav />
+      <SectionIndex sections={SECTIONS} onJump={scrollToId} />
       <main id="main">
         <Hero />
         <VoyageScroll />
         <Upcoming />
         <Staterooms />
-        <DeckPreview />
+        <DeckPreview onHold={(note) => { setAgentNote(note); scrollToId("agent"); }} />
         <Onboard />
         <Packages />
-        <AgentContact />
+        <AgentSheet note={agentNote} />
       </main>
-      <Footer />
     </div>
   );
 }
 
 // ---------- nav ----------
-const navLinks: [string, string][] = [["voyages", "Voyages"], ["staterooms", "Staterooms"], ["onboard", "Onboard"], ["packages", "Packages"]];
+const navLinks: [string, string][] = [["voyages", "Voyages"], ["staterooms", "Staterooms"], ["cabin", "Pick a cabin"], ["onboard", "Onboard"], ["packages", "Packages"]];
+const SECTIONS: [string, string][] = [["top", "Home"], ["voyages", "The route"], ["upcoming", "Voyages"], ["staterooms", "Staterooms"], ["cabin", "Pick a cabin"], ["onboard", "Onboard"], ["packages", "Packages"], ["agent", "Talk to us"]];
 function SiteNav() {
   const { scrollY } = useScroll();
   const [solid, setSolid] = React.useState(false);
@@ -97,44 +108,79 @@ function SiteNav() {
   );
 }
 
-// ---------- hero: three depth layers ----------
+// ---------- hero: the ship video ----------
 function Hero() {
   const ref = React.useRef<HTMLElement>(null);
+  const video = React.useRef<HTMLVideoElement>(null);
   const reduce = useReducedMotion();
+  const [playing, setPlaying] = React.useState(!reduce);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  // Background moves at 0.3 of page speed, horizon at 0.55, content at 1.0 (design.md 4.2 rule 3)
-  const yGrid = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["0%", "70%"]);
-  const yHorizon = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["0%", "45%"]);
-  const t = tripSummary(FEATURED);
-  const from = minPrice(FEATURED);
+  // The video drifts slower than the page and the copy fades as you leave the hero (transform and opacity only)
+  const yVideo = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["0%", "18%"]);
+  const scaleVideo = useTransform(scrollYProgress, [0, 1], reduce ? [1, 1] : [1.04, 1.14]);
+  const copyOut = useTransform(scrollYProgress, [0, 0.45], reduce ? [1, 1] : [1, 0]);
+  const yCopy = useTransform(scrollYProgress, [0, 0.45], reduce ? ["0px", "0px"] : ["0px", "-60px"]);
+  // Play only while the hero is on screen, and only if the visitor has not paused it
+  React.useEffect(() => {
+    const v = video.current; if (!v) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && playing) v.play().catch(() => setPlaying(false)); else v.pause(); }, { threshold: 0.1 });
+    io.observe(v); return () => io.disconnect();
+  }, [playing]);
+  const toggle = () => { const v = video.current; if (!v) return; if (playing) { v.pause(); setPlaying(false); } else { v.play().catch(() => undefined); setPlaying(true); } };
+
+  const next = onSale.map((tr) => ({ tr, s: tripSummary(tr.tripId) })).sort((x, y) => (x.s.startDate ?? "").localeCompare(y.s.startDate ?? ""))[0];
+  const from = next ? minPrice(next.tr.tripId) : undefined;
+  const daysOut = next?.s.startDate ? dayDiff(TODAY_ISO, next.s.startDate) : undefined;
   return (
-    <section ref={ref} aria-labelledby="hero-title" className="relative isolate flex min-h-dvh flex-col overflow-hidden bg-navy-900">
-      <motion.div style={{ y: yGrid }} className="absolute inset-0 -z-10"><ChartGrid className="size-full" /></motion.div>
-      <motion.div style={{ y: yHorizon }} className="absolute inset-x-0 bottom-0 -z-10 h-1/2" aria-hidden>
-        <div className="size-full bg-linear-to-b from-transparent to-navy-800" />
-        {/* Swell lines closing toward the horizon */}
-        <div className="absolute inset-0">
-          {[0.06, 0.14, 0.25, 0.39, 0.56, 0.77].map((p) => <span key={p} className="absolute inset-x-0 h-px bg-harbor-line opacity-40" style={{ top: `${p * 100}%` }} />)}
+    <section ref={ref} id="top" aria-labelledby="hero-title" className="relative isolate flex min-h-dvh flex-col overflow-hidden bg-navy-900">
+      <motion.div style={{ y: yVideo, scale: scaleVideo }} className="absolute inset-0 -z-20" aria-hidden>
+        <video ref={video} className="size-full object-cover" src={HERO_VIDEO} poster={HERO_POSTER} muted loop playsInline preload="auto" autoPlay={!reduce} />
+      </motion.div>
+      {/* Navy scrims: top and left for the copy, bottom for the departure card */}
+      <div className="absolute inset-0 -z-10 bg-linear-to-b from-navy-900 via-navy-900/40 to-transparent" aria-hidden />
+      <div className="absolute inset-0 -z-10 bg-linear-to-r from-navy-900/70 via-transparent to-transparent" aria-hidden />
+      <div className="absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-linear-to-t from-navy-900/80 to-transparent" aria-hidden />
+
+      <motion.div style={{ opacity: copyOut, y: yCopy }} className="mx-auto flex w-full max-w-site flex-1 flex-col px-10 pt-32 pb-10">
+        <div className="max-w-3xl">
+          <FocusReveal id="hero-title" text="Every voyage, plotted port by port" className="font-display text-display text-harbor" />
+          <motion.div initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}>
+            <p className="mt-6 max-w-lg text-lead text-mist">Caribbean and Alaska cruises, booked with an agent who knows the ship.</p>
+            <div className="mt-8 flex gap-3">
+              <Button size="xl" variant="brass" onClick={() => scrollToId("agent")}>Talk to a booking agent</Button>
+              <Button size="xl" variant="on-navy" onClick={() => scrollToId("voyages")}>See voyages<ArrowRight aria-hidden /></Button>
+            </div>
+          </motion.div>
+        </div>
+
+        <div className="mt-auto flex items-end justify-between gap-10 pt-10">
+          <div className="flex items-center gap-4">
+            <button type="button" onClick={toggle} aria-label={playing ? "Pause the video" : "Play the video"}
+              className="inline-flex size-10 items-center justify-center rounded-full border border-harbor-line text-harbor transition-colors duration-(--dur-short) hover:bg-navy-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass">
+              {playing ? <Pause className="size-4" aria-hidden /> : <Play className="size-4" aria-hidden />}
+            </button>
+            <button type="button" onClick={() => scrollToId("voyages")} className="inline-flex items-center gap-2 text-sm text-mist hover:text-harbor">
+              <ArrowDown className="size-4" aria-hidden />Scroll to set sail
+            </button>
+          </div>
+          {next ? (
+            <article className="w-96 rounded-lg border border-harbor-line bg-navy-900 p-6 text-harbor shadow-overlay">
+              <div className="flex items-baseline justify-between gap-4">
+                <p className="text-sm text-mist">Next departure</p>
+                {daysOut != null ? <p className="text-sm text-mist tabular-nums">in {daysOut} days</p> : null}
+              </div>
+              <p className="mt-1 font-display text-h3">{next.tr.tripName}</p>
+              <p className="text-base text-mist tabular-nums">{shipOf(next.tr.shipId).shipName}, {dateRange(next.s.startDate, next.s.endDate)}</p>
+              <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-harbor-line pt-4 text-sm">
+                <div><dt className="text-mist">Nights</dt><dd className="text-lg tabular-nums">{next.s.nights}</dd></div>
+                <div><dt className="text-mist">Ports</dt><dd className="text-lg tabular-nums">{segmentsOf(next.tr.tripId).length}</dd></div>
+                <div><dt className="text-mist">From</dt><dd className="text-lg text-brass tabular-nums">{from ? money(from) : "Ask"}</dd></div>
+              </dl>
+              <p className="mt-1 text-xs text-mist">Cabin price per night</p>
+            </article>
+          ) : null}
         </div>
       </motion.div>
-
-      <div className="mx-auto flex w-full max-w-site flex-1 flex-col px-10 pt-28 pb-6">
-        <motion.div initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} className="max-w-3xl">
-          <h1 id="hero-title" className="font-display text-display text-harbor">Every voyage, plotted port by port</h1>
-          <p className="mt-6 max-w-lg text-lead text-mist">Caribbean and Alaska cruises, booked with an agent who knows the ship.</p>
-          <div className="mt-8 flex gap-3">
-            <Button size="xl" variant="brass" onClick={() => scrollToId("agent")}>Talk to a booking agent</Button>
-            <Button size="xl" variant="on-navy" onClick={() => scrollToId("voyages")}>See voyages<ArrowRight aria-hidden /></Button>
-          </div>
-        </motion.div>
-        <div className="mt-auto pt-6">
-          <div className="mb-2 flex items-baseline justify-between gap-6 border-t border-harbor-line pt-4">
-            <p className="text-base text-harbor"><span className="font-medium">{db.trips.find((x) => x.tripId === FEATURED)!.tripName}</span><span className="text-mist">, {shipOf(1).shipName}, {dateRange(t.startDate, t.endDate)}</span></p>
-            <p className="text-base text-mist tabular-nums">{fmtNights(t.nights)}{from ? `, cabins from ${money(from)} a night` : ""}</p>
-          </div>
-          <RouteLine stops={routeFromTrip(FEATURED)} variant="hero" tone="navy" />
-        </div>
-      </div>
     </section>
   );
 }
@@ -228,74 +274,96 @@ function Upcoming() {
   );
 }
 
-// ---------- stateroom strip: scroll-linked horizontal ----------
+// ---------- staterooms: expanding cards ----------
 function Staterooms() {
-  const ref = React.useRef<HTMLElement>(null);
-  const track = React.useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const [dist, setDist] = React.useState(0);
-  React.useLayoutEffect(() => {
-    const measure = () => { if (track.current) setDist(Math.max(0, track.current.scrollWidth - window.innerWidth + 80)); };
-    measure();
-    const ro = new ResizeObserver(measure);
-    if (track.current) ro.observe(track.current);
-    window.addEventListener("resize", measure);
-    return () => { ro.disconnect(); window.removeEventListener("resize", measure); };
-  }, []);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const x = useTransform(scrollYProgress, [0.05, 0.95], [0, -dist]);
-  const tones = ["navy", "sea", "navy", "sea", "navy", "sea", "navy"] as const;
+  const items = db.stateroomTypes.map((t) => {
+    const from = minPrice(FEATURED, t.stateroomTypeId);
+    return {
+      id: t.stateroomTypeId, title: t.typeName, image: STATEROOM_PHOTOS[t.stateroomTypeId], alt: `${t.typeName} stateroom`,
+      kicker: `${t.sizeSqft} sq ft`,
+      facts: [["Beds", String(t.numBeds)], ["Baths", String(t.numBathrooms)], ["Balcony", t.numBalconies ? String(t.numBalconies) : "None"]] as [string, string][],
+      note: from ? <>From <span className="font-medium text-brass tabular-nums">{money(from)}</span> a night</> : "Price on request",
+    };
+  });
   return (
-    <section ref={ref} id="staterooms" aria-labelledby="st-title" className={cn("relative bg-navy-900 text-harbor", reduce && "py-32")} style={reduce ? undefined : { height: "240vh" }}>
-      <div className={cn(!reduce && "sticky top-0 flex h-dvh flex-col justify-center overflow-hidden")}>
-        <div className="mx-auto w-full max-w-site px-10">
-          <div className="flex items-end justify-between gap-10">
-            <h2 id="st-title" className="font-display text-h2">Seven ways to sleep aboard</h2>
-            <p className="max-w-sm text-body text-mist">Every bed counts a guest aged 5 or over. Children under 5 share without needing one.</p>
-          </div>
+    <section id="staterooms" aria-labelledby="st-title" className="bg-navy-900 py-32 text-harbor">
+      <div className="mx-auto max-w-site px-10">
+        <div className="flex items-end justify-between gap-10">
+          <Reveal><h2 id="st-title" className="font-display text-h2">Seven ways to sleep aboard</h2></Reveal>
+          <Reveal delay={0.05}><p className="max-w-sm text-body text-mist">Point at a stateroom to open it. Every bed counts a guest aged 5 or over; children under 5 share.</p></Reveal>
         </div>
-        {/* The strip starts on the page container's left edge (the same gutter as the heading above) */}
-        <motion.div ref={track} style={{ x: reduce ? 0 : x, paddingLeft: "max(calc((100vw - var(--container-site)) / 2 + 2.5rem), 2.5rem)" }} className={cn("mt-12 flex gap-6 pr-10", reduce ? "overflow-x-auto pb-4" : "w-max")}
-          >
-          {db.stateroomTypes.map((t, i) => {
-            const from = minPrice(FEATURED, t.stateroomTypeId);
-            return (
-              <article key={t.stateroomTypeId} className="w-card shrink-0">
-                <PhotoSlot label={t.typeName} tone={tones[i]} drift={false} className="aspect-4/3 rounded-md" />
-                <h3 className="mt-5 font-display text-h3 text-harbor">{t.typeName}</h3>
-                <dl className="mt-3 grid grid-cols-4 gap-3 border-t border-harbor-line pt-3 text-sm">
-                  <div><dt className="text-mist">Size</dt><dd className="tabular-nums">{t.sizeSqft} sq ft</dd></div>
-                  <div><dt className="text-mist">Beds</dt><dd className="tabular-nums">{t.numBeds}</dd></div>
-                  <div><dt className="text-mist">Baths</dt><dd className="tabular-nums">{t.numBathrooms}</dd></div>
-                  <div><dt className="text-mist">Balcony</dt><dd className="tabular-nums">{t.numBalconies || "None"}</dd></div>
-                </dl>
-                {from ? <p className="mt-3 text-base text-mist">From <span className="font-medium text-brass tabular-nums">{money(from)}</span> a night</p> : null}
-              </article>
-            );
-          })}
-        </motion.div>
+        <Reveal delay={0.1} className="mt-12"><ExpandedCards items={items} label="Stateroom types" /></Reveal>
       </div>
     </section>
   );
 }
 
-// ---------- deck map preview (the real product) ----------
-function DeckPreview() {
+// ---------- pick a cabin: the deck map opens a boarding pass ----------
+const DECKS = [...new Set(db.staterooms.filter((r) => r.shipId === 1).map((r) => r.deckNumber))].sort((x, y) => x - y);
+function DeckPreview({ onHold }: { onHold: (note: string) => void }) {
+  const [deck, setDeck] = React.useState(DECKS.includes(9) ? 9 : DECKS[0]);
+  const [picked, setPicked] = React.useState<number | null>(null);
+  const trip = db.trips.find((x) => x.tripId === FEATURED)!;
+  const s = tripSummary(FEATURED);
+  const segs = segmentsOf(FEATURED);
   const booked = new Set(db.stateroomBookings.filter((b) => b.tripId === FEATURED && b.status === "ACTIVE").map((b) => b.stateroomId));
   const prices = new Map(db.tripStaterooms.filter((p) => p.tripId === FEATURED).map((p) => [p.stateroomId, p]));
-  const cabins: DeckCabin[] = db.staterooms.filter((s) => s.shipId === 1 && s.deckNumber === 9).map((room) => ({
-    room, status: booked.has(room.stateroomId) ? "booked" : "available", price: prices.get(room.stateroomId)?.pricePerNightUsd, extra: prices.get(room.stateroomId)?.extraPricePerPaxNight,
+  const cabins: DeckCabin[] = db.staterooms.filter((r) => r.shipId === 1 && r.deckNumber === deck).map((room) => ({
+    room, status: room.stateroomId === picked ? "selected" : booked.has(room.stateroomId) ? "booked" : prices.has(room.stateroomId) ? "available" : "unpriced",
+    price: prices.get(room.stateroomId)?.pricePerNightUsd, extra: prices.get(room.stateroomId)?.extraPricePerPaxNight,
   }));
+  const room = picked != null ? db.staterooms.find((r) => r.stateroomId === picked) : undefined;
+  const type = room ? stateroomType(room.stateroomTypeId) : undefined;
+  const price = room ? prices.get(room.stateroomId) : undefined;
+  const first = segs[0], last = segs[segs.length - 1];
   return (
-    <section aria-labelledby="deck-title" className="bg-harbor py-32">
+    <section id="cabin" aria-labelledby="deck-title" className="bg-harbor py-32">
       <div className="mx-auto max-w-site px-10">
         <div className="flex items-end justify-between gap-10">
-          <Reveal><h2 id="deck-title" className="font-display text-h2 text-ink">Choose your side of the ship</h2></Reveal>
-          <Reveal delay={0.05}><p className="max-w-md text-body text-ink-2">Forward cabins cost the least and the right side the most. Your agent books the exact cabin you point to.</p></Reveal>
+          <Reveal><h2 id="deck-title" className="font-display text-h2 text-ink">Pick your cabin on the deck plan</h2></Reveal>
+          <Reveal delay={0.05}><p className="max-w-md text-body text-ink-2">Forward cabins cost the least and the right side the most. Choose an open cabin and its boarding pass opens beside the plan.</p></Reveal>
         </div>
-        <Reveal delay={0.1} className="mt-12 rounded-lg border border-rule bg-surface p-8 shadow-card">
-          <DeckMap cabins={cabins} surface="portal" selectable={false} title={<p className="text-md font-medium text-ink">Deck 9, {shipOf(1).shipName}, Caribbean Loop prices</p>} />
-        </Reveal>
+        <div className="mt-12 grid grid-cols-12 items-start gap-8">
+          <Reveal delay={0.1} className="col-span-8 rounded-lg border border-rule bg-surface p-8 shadow-card">
+            <div role="tablist" aria-label="Deck" className="mb-6 inline-flex gap-1 rounded-sm bg-paper-2 p-1">
+              {DECKS.map((d) => (
+                <button key={d} type="button" role="tab" aria-selected={d === deck} onClick={() => setDeck(d)}
+                  className={cn("h-8 rounded-xs px-3 text-base whitespace-nowrap transition-colors duration-(--dur-short)", d === deck ? "bg-surface text-ink shadow-card" : "text-ink-2 hover:text-ink")}>Deck {d}</button>
+              ))}
+            </div>
+            <DeckMap cabins={cabins} surface="portal" onToggle={(id) => setPicked((p) => (p === id ? null : id))} selectedLabel="Your pick"
+              title={<p className="text-md font-medium text-ink">Deck {deck}, {shipOf(1).shipName}, {trip.tripName} prices</p>} />
+          </Reveal>
+          <Reveal delay={0.15} className="col-span-4">
+            <BoardingFolder open={!!room} label={`Boarding pass, ${trip.tripName}`}
+              empty={<p className="text-base text-mist">Choose any open cabin on the plan. Its boarding pass opens here.</p>}>
+              {room && type ? (
+                <div className="flex h-full flex-col rounded-md bg-harbor p-5 text-ink">
+                  <div className="flex items-center justify-between"><Logo size="sm" variant="navy" /><span className="text-sm text-muted">Boarding pass</span></div>
+                  <div className="mt-4 border-t border-dashed border-rule-strong pt-4">
+                    <p className="text-sm text-muted">Cabin</p>
+                    <p className="font-mono text-2xl text-ink">{room.cabinNumber}</p>
+                    <p className="mt-1 font-display text-h3 text-ink">{type.typeName}</p>
+                  </div>
+                  <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
+                    <div><dt className="text-muted">Deck and side</dt><dd className="text-ink">{room.deckNumber}, {room.location.toLowerCase()}</dd></div>
+                    <div><dt className="text-muted">Beds</dt><dd className="text-ink tabular-nums">{type.numBeds}</dd></div>
+                    <div><dt className="text-muted">Embark</dt><dd className="text-ink tabular-nums">{portName(first.portId)}, {fmtDate(s.startDate).replace(/ \d{4}$/, "")}</dd></div>
+                    <div><dt className="text-muted">Return</dt><dd className="text-ink tabular-nums">{portName(last.portId)}, {fmtDate(s.endDate).replace(/ \d{4}$/, "")}</dd></div>
+                  </dl>
+                  <div className="mt-auto flex items-end justify-between border-t border-dashed border-rule-strong pt-4">
+                    <div><p className="text-sm text-muted">{fmtNights(s.nights)} at {price ? money(price.pricePerNightUsd) : "a price on request"}</p>
+                      <p className="text-xl font-medium text-ink tabular-nums">{price ? money(price.pricePerNightUsd * s.nights) : "Ask an agent"}</p></div>
+                  </div>
+                  <div className="mt-4 flex gap-2">
+                    <Button variant="primary" className="flex-1" onClick={() => onHold(`I would like cabin ${room.cabinNumber} (${type.typeName}, deck ${room.deckNumber}) on the ${trip.tripName}.`)}>Ask an agent to hold it</Button>
+                    <Button variant="ghost" onClick={() => setPicked(null)}>Clear</Button>
+                  </div>
+                </div>
+              ) : <div />}
+            </BoardingFolder>
+          </Reveal>
+        </div>
       </div>
     </section>
   );
@@ -307,19 +375,36 @@ function Onboard() {
   const ents = db.entertainment;
   const nWords = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
   const hours = (o: string, c: string) => (o === "00:00:00" && c === "23:59:59" ? "Open 24 hours" : `${time(o)} to ${time(c)}`);
+  const unitDeck = (name: string) => {
+    const e = ents.find((x) => x.entertainmentName === name);
+    const u = e && db.entertainmentUnits.find((x) => x.shipId === 1 && x.entertainmentId === e.entertainmentId);
+    return u ? `Deck ${u.floorNumber}` : undefined;
+  };
+  const rest = (name: string) => venues.find((v) => v.restaurantName === name);
+  const ent = (name: string) => ents.find((e) => e.entertainmentName === name);
+  const fee = (name: string) => { const e = ent(name); return e ? (e.feeUsd ? `${money(e.feeUsd)} a guest` : "Included") : undefined; };
+  const venueCards = [
+    { id: "dining", title: "Trattoria", meta: rest("Trattoria") ? `Deck ${rest("Trattoria")!.floorNumber}, Italian` : undefined, detail: rest("Trattoria") ? hours(rest("Trattoria")!.openTime, rest("Trattoria")!.closeTime) : undefined, image: VENUE_PHOTOS.dining },
+    { id: "pool", title: "Outdoor pool", meta: unitDeck("Outdoor pool"), detail: fee("Outdoor pool"), image: VENUE_PHOTOS.pool },
+    { id: "theatre", title: "Theater", meta: unitDeck("Theater"), detail: fee("Theater"), image: VENUE_PHOTOS.theatre },
+    { id: "spa", title: "Spa", meta: unitDeck("Spa"), detail: fee("Spa"), image: VENUE_PHOTOS.spa },
+    { id: "bar", title: "Lido Bar", meta: rest("Lido Bar") ? `Deck ${rest("Lido Bar")!.floorNumber}, poolside` : undefined, detail: rest("Lido Bar") ? hours(rest("Lido Bar")!.openTime, rest("Lido Bar")!.closeTime) : undefined, image: VENUE_PHOTOS.bar },
+    { id: "kids", title: "Kids club", meta: unitDeck("Kids club"), detail: fee("Kids club"), image: VENUE_PHOTOS.kids },
+  ];
   return (
-    <section id="onboard" aria-labelledby="ob-title" className="bg-harbor pb-32">
+    <section id="onboard" aria-labelledby="ob-title" className="bg-harbor py-32">
       <div className="mx-auto max-w-site px-10">
         <Reveal><h2 id="ob-title" className="max-w-xl font-display text-h2 text-ink">{nWords[venues.length] ?? venues.length} places to eat, {(nWords[ents.length] ?? String(ents.length)).toLowerCase()} ways to play</h2></Reveal>
-        <div className="mt-12 grid grid-cols-12 gap-10">
-          <PhotoSlot label="Trattoria dining room, deck 6" tone="navy" className="col-span-5 min-h-136" />
-          <div className="col-span-7 grid grid-cols-2 gap-10">
+        {/* The fanned deck needs the full width; the venue lists sit below it */}
+        <Reveal className="mx-auto mt-12 max-w-4xl"><FlickCards cards={venueCards} label="Venues on board" actionLabel="Ask about it" onAction={() => scrollToId("agent")} /></Reveal>
+        <div className="mt-16 grid grid-cols-12 gap-10">
+          <div className="col-span-10 col-start-2 grid grid-cols-2 gap-16">
             <Reveal>
               <h3 className="text-md font-medium text-ink">Dining</h3>
               <ul className="mt-3 list-none border-t border-rule p-0">
                 {venues.map((v) => (
                   <li key={v.restaurantId} className="border-b border-rule py-2.5">
-                    <div className="flex items-baseline justify-between gap-3"><span className="text-base text-ink">{v.restaurantName}</span><span className="font-mono text-xs text-muted">Deck {v.floorNumber}</span></div>
+                    <div className="flex items-baseline justify-between gap-3"><span className="text-base text-ink">{v.restaurantName}</span><span className="text-sm text-muted tabular-nums">Deck {v.floorNumber}</span></div>
                     <p className="text-sm text-ink-2">{[v.cuisine ?? v.servesDesc, hours(v.openTime, v.closeTime)].filter((x, i, a) => a.indexOf(x) === i).join(", ")}</p>
                   </li>
                 ))}
@@ -378,82 +463,78 @@ function Packages() {
   );
 }
 
-// ---------- agent contact (form posts nowhere yet, and says so) ----------
-function AgentContact() {
-  const [sent, setSent] = React.useState(false);
-  return (
-    <section id="agent" aria-labelledby="ag-title" className="bg-navy-900 py-32 text-harbor">
-      <div className="mx-auto grid max-w-site grid-cols-12 gap-10 px-10">
-        <Reveal className="col-span-5">
-          <h2 id="ag-title" className="font-display text-h2">Talk to a CARE booking agent</h2>
-          <p className="mt-4 text-body text-mist">Tell us the voyage and who is sailing. An agent books your cabins, then sends a portal login to the group lead.</p>
-          <dl className="mt-10 grid gap-5 border-t border-harbor-line pt-6 text-base">
-            <div><dt className="text-sm text-mist">Phone</dt><dd><span className="fill-slot border-harbor-line text-mist" data-fill="agent-phone">Phone number to be announced</span></dd></div>
-            <div><dt className="text-sm text-mist">Hours</dt><dd><span className="fill-slot border-harbor-line text-mist" data-fill="agent-hours">Opening hours to be announced</span></dd></div>
-          </dl>
-        </Reveal>
-        <Reveal delay={0.1} className="col-span-6 col-start-7 rounded-lg bg-surface p-8 text-ink">
-          <form data-endpoint="" onSubmit={(e) => { e.preventDefault(); setSent(true); }} className="grid grid-cols-2 gap-x-4 gap-y-2">
-            <Field id="c-name" label="Your name"><Input name="name" autoComplete="name" required /></Field>
-            <Field id="c-email" label="Email"><Input name="email" type="email" inputMode="email" autoComplete="email" required /></Field>
-            <Field id="c-voyage" label="Voyage">
-              <Select name="voyage" defaultValue={String(FEATURED)}>
-                <SelectTrigger id="c-voyage"><SelectValue /></SelectTrigger>
-                <SelectContent>{onSale.map((t) => <SelectItem key={t.tripId} value={String(t.tripId)}>{t.tripName}, {dateRange(tripSummary(t.tripId).startDate, tripSummary(t.tripId).endDate).replace(/ \d{4}$/, "")}</SelectItem>)}</SelectContent>
-              </Select>
-            </Field>
-            <Field id="c-guests" label="Guests sailing"><Input name="guests" type="number" inputMode="numeric" min={1} defaultValue={2} className="tabular-nums" /></Field>
-            <Field id="c-msg" label="Anything we should know" optional className="col-span-2"><Textarea name="message" placeholder="Ages of children, cabin preferences, accessibility needs" /></Field>
-            <div className="col-span-2 mt-2 flex items-center gap-4">
-              <Button type="submit" size="lg" variant="primary">Send to an agent</Button>
-              <p className="text-sm text-muted" aria-live="polite">{sent ? "This mockup does not send messages yet. Nothing was sent." : "An agent replies by email."}</p>
-            </div>
-          </form>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
-// ---------- footer with pausable port marquee ----------
-function Footer() {
+// ---------- agent sheet: rises over the page, with the footer inside (Veloria reference) ----------
+function AgentSheet({ note }: { note: string }) {
+  const reduce = useReducedMotion();
+  const [message, setMessage] = React.useState(note);
+  React.useEffect(() => { if (note) setMessage(note); }, [note]);
   const [paused, setPaused] = React.useState(false);
   const names = [...new Set(db.ports.map((p) => p.city))];
   const row = names.map((n) => <span key={n} className="font-display text-h2 text-navy-700">{n}</span>);
   return (
-    <footer className="bg-harbor">
-      <div className="marquee relative overflow-hidden border-y border-rule py-8" data-paused={paused}>
-        <div className="marquee-track flex w-max gap-16 pr-16" aria-hidden>{row}{row}</div>
-        <div className="absolute inset-y-0 right-0 flex items-center border-l border-rule bg-harbor pr-10 pl-6">
-          <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Play port names" : "Pause port names"}
-            className="inline-flex size-9 items-center justify-center rounded-full border border-rule-strong bg-surface text-ink-2 hover:text-ink">
-            {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
-          </button>
+    <section id="agent" aria-labelledby="ag-title" className="bg-paper-2 px-6 pt-8">
+      <motion.div initial={reduce ? false : { y: 96 }} whileInView={{ y: 0 }} viewport={{ once: true, amount: 0.05 }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+        className="rounded-t-lg bg-navy-900 text-harbor shadow-overlay">
+        <div className="mx-auto grid max-w-site grid-cols-12 gap-10 px-10 pt-24 pb-20">
+          <div className="col-span-5">
+            <h2 id="ag-title" className="font-display text-h2">Talk to a CARE booking agent</h2>
+            <p className="mt-4 text-body text-mist">Tell us the voyage and who is sailing. An agent books your cabins, then sends a portal login to the group lead.</p>
+            <dl className="mt-10 grid gap-5 border-t border-harbor-line pt-6 text-base">
+              <div><dt className="text-sm text-mist">Phone</dt><dd><span className="fill-slot border-harbor-line text-mist" data-fill="agent-phone">Phone number to be announced</span></dd></div>
+              <div><dt className="text-sm text-mist">Hours</dt><dd><span className="fill-slot border-harbor-line text-mist" data-fill="agent-hours">Opening hours to be announced</span></dd></div>
+            </dl>
+          </div>
+          <form data-endpoint="" onSubmit={(e) => e.preventDefault()} className="col-span-6 col-start-7 grid grid-cols-2 gap-x-4 gap-y-2 [&_label]:text-mist">
+            <Field id="c-name" label="Your name"><Input name="name" autoComplete="name" className="border-harbor-line bg-navy-800 text-harbor" /></Field>
+            <Field id="c-guests" label="Guests sailing"><Input name="guests" type="number" inputMode="numeric" min={1} defaultValue={2} className="border-harbor-line bg-navy-800 text-harbor tabular-nums" /></Field>
+            <Field id="c-voyage" label="Voyage" className="col-span-2">
+              <Select name="voyage" defaultValue={String(FEATURED)}>
+                <SelectTrigger id="c-voyage" className="border-harbor-line bg-navy-800 text-harbor"><SelectValue /></SelectTrigger>
+                <SelectContent>{onSale.map((t) => <SelectItem key={t.tripId} value={String(t.tripId)}>{t.tripName}, {dateRange(tripSummary(t.tripId).startDate, tripSummary(t.tripId).endDate).replace(/ \d{4}$/, "")}</SelectItem>)}</SelectContent>
+              </Select>
+            </Field>
+            <Field id="c-msg" label="Anything we should know" optional className="col-span-2"><Textarea name="message" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Ages of children, cabin preferences, accessibility needs" className="border-harbor-line bg-navy-800 text-harbor placeholder:text-mist" /></Field>
+            <div className="col-span-2 mt-2">
+              <SendHello label="Your email" placeholder="Your email, then send"
+                onSend={(email) => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? null : "Enter an email like name@example.com.")} />
+            </div>
+          </form>
         </div>
-        <p className="sr-only">Ports CARE sails to: {names.join(", ")}</p>
-      </div>
-      <div className="mx-auto grid max-w-site grid-cols-12 gap-10 px-10 py-16">
-        <div className="col-span-4">
-          <Logo variant="navy" />
-          <p className="mt-4 max-w-card text-base text-ink-2">Cruise Anytime Recreation Excellence. Voyages across the Caribbean, Mexico, Canada and Alaska.</p>
+
+        <div className="marquee relative overflow-hidden border-y border-harbor-line py-8" data-paused={paused}>
+          <div className="marquee-track flex w-max gap-16 pr-16 [&_span]:text-navy-700" aria-hidden>{row}{row}</div>
+          <div className="absolute inset-y-0 right-0 flex items-center border-l border-harbor-line bg-navy-900 pr-10 pl-6">
+            <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Play port names" : "Pause port names"}
+              className="inline-flex size-9 items-center justify-center rounded-full border border-harbor-line text-mist hover:text-harbor">
+              {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
+            </button>
+          </div>
+          <p className="sr-only">Ports CARE sails to: {names.join(", ")}</p>
         </div>
-        <nav aria-label="Footer" className="col-span-2 col-start-7">
-          <p className="text-sm text-muted">Explore</p>
-          <ul className="mt-3 list-none space-y-2 p-0">{navLinks.map(([id, label]) => <li key={id}><button type="button" onClick={() => scrollToId(id)} className="text-base text-ink-2 hover:text-ink">{label}</button></li>)}</ul>
-        </nav>
-        <div className="col-span-2">
-          <p className="text-sm text-muted">Account</p>
-          <ul className="mt-3 list-none space-y-2 p-0">
-            <li><Link to="/login" className="text-base text-ink-2 hover:text-ink">Guest sign in</Link></li>
-            <li><Link to="/login" className="text-base text-ink-2 hover:text-ink">Staff sign in</Link></li>
-          </ul>
-        </div>
-        <div className="col-span-2">
-          <p className="text-sm text-muted">Booking</p>
-          <ul className="mt-3 list-none space-y-2 p-0"><li><button type="button" onClick={() => scrollToId("agent")} className="text-base text-ink-2 hover:text-ink">Talk to an agent</button></li></ul>
-        </div>
-      </div>
-      <div className="mx-auto max-w-site px-10"><p className="border-t border-rule py-6 text-sm text-muted">© 2026 CARE Cruise. Sample voyages and prices for the UI mockup.</p></div>
-    </footer>
+
+        <footer className="mx-auto grid max-w-site grid-cols-12 gap-10 px-10 py-16">
+          <div className="col-span-4">
+            <Logo variant="white" />
+            <p className="mt-4 max-w-card text-base text-mist">Cruise Anytime Recreation Excellence. Voyages across the Caribbean, Mexico, Canada and Alaska.</p>
+          </div>
+          <nav aria-label="Footer" className="col-span-2 col-start-7">
+            <p className="text-sm text-mist">Explore</p>
+            <ul className="mt-3 list-none space-y-2 p-0">{navLinks.map(([id, label]) => <li key={id}><button type="button" onClick={() => scrollToId(id)} className="text-base text-harbor hover:text-white">{label}</button></li>)}</ul>
+          </nav>
+          <div className="col-span-2">
+            <p className="text-sm text-mist">Account</p>
+            <ul className="mt-3 list-none space-y-2 p-0">
+              <li><Link to="/login" className="text-base text-harbor hover:text-white">Guest sign in</Link></li>
+              <li><Link to="/login" className="text-base text-harbor hover:text-white">Staff sign in</Link></li>
+            </ul>
+          </div>
+          <div className="col-span-2">
+            <p className="text-sm text-mist">Booking</p>
+            <ul className="mt-3 list-none space-y-2 p-0"><li><button type="button" onClick={() => scrollToId("agent")} className="text-base text-harbor hover:text-white">Talk to an agent</button></li></ul>
+          </div>
+        </footer>
+        <div className="mx-auto max-w-site px-10"><p className="border-t border-harbor-line py-6 text-sm text-mist">© 2026 CARE Cruise. Sample voyages and prices for the UI mockup. Hero footage from Pexels, edited.</p></div>
+      </motion.div>
+    </section>
   );
 }

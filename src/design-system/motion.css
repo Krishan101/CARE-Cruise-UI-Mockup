@@ -77,3 +77,11 @@ html.lenis body {
 :focus-visible {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform;
 }
+
+/* Send Hello: the text lifts off as a paper plane (landing contact sheet) */
+@keyframes send-flight {
+  0% { opacity: 0; transform: translate(0, -50%) scale(0.7); }
+  18% { opacity: 1; }
+  100% { opacity: 0; transform: translate(240%, -190%) scale(1.15) rotate(12deg); }
+}
+.send-flight { animation: send-flight 0.62s cubic-bezier(0.4, 0, 0.2, 1) both; }

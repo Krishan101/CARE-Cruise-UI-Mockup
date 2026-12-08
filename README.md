@@ -6,7 +6,7 @@ A high-fidelity, interactive UI mockup of the **CARE (Cruise Anytime Recreation 
 
 It covers the public marketing site, login, three staff role areas (admin, trip planning, booking desk) and the passenger self-service portal, all running on mock data shaped exactly like the Part 1 `AK_` database schema.
 
-> **Status:** Phases 0 to 9 approved (every screen built and reviewed); landing fixes, then polish and packaging next. Progress is tracked in [docs/checklist.md](docs/checklist.md).
+> **Status:** Phases 0 to 9 approved (every screen built and reviewed); landing page rebuilt (photos to come), then polish and packaging next. Progress is tracked in [docs/checklist.md](docs/checklist.md).
 
 ## Open it
 
@@ -30,7 +30,7 @@ It covers the public marketing site, login, three staff role areas (admin, trip 
 | CARE components (route line, deck map, itinerary, bed meter, stats, states) | Done | `src/components/domain/` |
 | Living style guide | Done | `#/design-system` |
 | Provisional data, derived values, business rules | Done (real sample data pending) | `src/mock/`, `src/lib/` |
-| Landing page (parallax, pinned voyage scroll, stateroom strip) | Done | `#/` |
+| Landing page (video hero, pinned voyage scroll, stateroom rail, deck plan boarding pass, venue cards, agent form) | Done, photos pending | `#/` |
 | Sign in, forgot password, forced password change | Done | `#/login`, `#/set-password` |
 | Staff shell (role-filtered sidebar, command menu, account menu) and passenger portal shell | Done | `#/staff`, `#/portal` |
 | 403 and 404 pages | Done | try `#/staff/ships` as Bookings only |
@@ -80,7 +80,7 @@ src/
   mock/            types.ts (AK_ schema) and data.ts (provisional rows)
   lib/             derive.ts (computed values), rules.ts (business rules, permissions), format.ts
   app/             router, mock session, nav config, guards, staff and portal shells
-  components/marketing/  reveal, photo slot, chart grid (landing only)
+  components/marketing/  landing-only pieces: reveal, focus reveal, expanded cards, flick cards, boarding folder, send hello, section index, media paths
   pages/public/    landing, login, set password
   pages/staff/admin/    admin dashboard, staff accounts, passenger logins, catalogs, ships
   pages/staff/planner/  trips, trip editor, cabin pricing
