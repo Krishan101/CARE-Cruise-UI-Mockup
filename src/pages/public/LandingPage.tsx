@@ -394,7 +394,10 @@ function Onboard() {
   return (
     <section id="onboard" aria-labelledby="ob-title" className="bg-harbor py-32">
       <div className="mx-auto max-w-site px-10">
-        <Reveal><h2 id="ob-title" className="max-w-xl font-display text-h2 text-ink">{nWords[venues.length] ?? venues.length} places to eat, {(nWords[ents.length] ?? String(ents.length)).toLowerCase()} ways to play</h2></Reveal>
+        <div className="flex items-end justify-between gap-10">
+          <Reveal><h2 id="ob-title" className="font-display text-h2 text-ink">Between ports</h2></Reveal>
+          <Reveal delay={0.05}><p className="max-w-sm text-body text-ink-2">The ship has {(nWords[venues.length] ?? String(venues.length)).toLowerCase()} restaurants and bars, and {(nWords[ents.length] ?? String(ents.length)).toLowerCase()} things to do at sea. Flick through a few here; the full list is below.</p></Reveal>
+        </div>
         {/* The fanned deck needs the full width; the venue lists sit below it */}
         <Reveal className="mx-auto mt-12 max-w-4xl"><FlickCards cards={venueCards} label="Venues on board" actionLabel="Ask about it" onAction={() => scrollToId("agent")} /></Reveal>
         <div className="mt-16 grid grid-cols-12 gap-10">
