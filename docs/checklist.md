@@ -140,12 +140,12 @@ An independent reviewer that had not seen the work audited every Phase 6 to 9 sc
 - [x] Accessibility pass: axe-core on all 34 screens at 3 widths, zero violations (fixed: deck plan roles and cabin names, logo link names, empty action headers, heading order on group tabs, ship builder and statement, style guide loading region, “Optional” contrast on the agent form); contrast 32 of 32 with the tinted surface; Tab walk on 8 key pages, every stop shows a focus ring (fixed: tab panels, stateroom cards, agent email pill)
 - [x] Empty, loading, error states: every list shows a specific empty state when a search finds nothing (wording and quotes made consistent); data is in memory so there is no loading wait in the mockup (skeletons live in the style guide for the developer)
 - [x] Visual QA fixes: dashboard fleet table no longer wraps at 1280, passenger phone numbers on one line; typographic apostrophes and quotes in all copy
-- [ ] **Review gate**
+- [x] **Review gate: approved 7 Dec 2026**
 
 ## Phase 11: Packaging
-- [ ] Production build to `dist/`
-- [ ] `docs/screen-index.html`
-- [ ] `docs/db-assumptions.md`
-- [ ] README (run, navigate, roles)
-- [ ] Zip and deliver
+- [x] Production build to `dist/` (single `index.html` with fonts and code inlined, plus `media/` for the video and photos)
+- [x] `docs/screen-index.html`: 37 screens with thumbnails, routes and the account to sign in as, linked into the live mockup
+- [x] `docs/db-assumptions.md`: columns to add with suggested types, the booking key issue, rules to enforce in the database, derived values, accounts and roles
+- [x] README: status, how to run, routes, roles and demo accounts, docs, project layout, credits
+- [x] Zip and deliver: `CARE-Cruise-UI-Mockup.zip` (source, docs, brand and the ready-to-open build, without `node_modules`)
 - [ ] **Final review**

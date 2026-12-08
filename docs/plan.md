@@ -188,7 +188,7 @@ Behavior:
 
 Note on `AK_STATEROOM_BOOKING`: its primary key (trip, stateroom) cannot hold a cancelled row and a new booking of the same cabin at once. Either add `STATUS` to the key, or move released rows to a history table. The mockup deletes a released cabin's row and keeps cancelled rows only when a whole group is cancelled.
 
-This list will be handed to the developer alongside the mockup.
+This list, with suggested types and the rules to enforce, is handed over as [db-assumptions.md](db-assumptions.md).
 
 ---
 

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CARE Cruise UI mockup: screen index</title>
+<link rel="icon" href="favicon.svg">
+<style>
+  :root { --paper:#f9fbfc; --surface:#fbfdff; --ink:#111924; --ink2:#464e58; --muted:#60676f; --rule:#e3e6ea; --navy:#1e3a64; --sea:#0b5e8e; --focus:#0b5e8e; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.5 "Hanken Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:1360px; margin:0 auto; padding:56px 40px 96px; }
+  h1 { font:400 40px/1.15 Castoro, Georgia, serif; margin:0 0 12px; }
+  .lede { max-width:68ch; color:var(--ink2); margin:0 0 8px; }
+  .lede a { color:var(--sea); }
+  section { margin-top:56px; }
+  h2 { font-size:20px; font-weight:500; margin:0; }
+  .count { color:var(--muted); font-weight:400; font-variant-numeric:tabular-nums; margin-left:6px; }
+  .intro { color:var(--ink2); margin:4px 0 20px; }
+  ul { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:24px; }
+  a { color:inherit; text-decoration:none; }
+  li a { display:flex; flex-direction:column; gap:4px; border-radius:8px; }
+  li img { display:block; width:100%; height:auto; aspect-ratio:16/10; object-fit:cover; object-position:top; border:1px solid var(--rule); border-radius:8px; background:var(--surface); transition:border-color 160ms ease-out; }
+  li a:hover img { border-color:var(--ink2); }
+  li a:focus-visible { outline:2px solid var(--focus); outline-offset:4px; }
+  .name { margin-top:8px; font-weight:500; }
+  .meta { color:var(--muted); font-size:13px; }
+  code { font-family:"JetBrains Mono", ui-monospace, monospace; font-size:12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Screen index</h1>
+  <p class="lede">Every screen in the CARE Cruise UI mockup, captured at 1440 by 900. Select one to open it in the <a href="index.html">live mockup</a>. Staff and portal screens ask you to sign in first; the password for every demo account is <code>care2027</code> unless noted. Once signed in, the dashed <strong>Mockup: view as</strong> control switches roles without signing out.</p>
+  <p class="lede">Also see the <a href="index.html#/design-system">style guide</a>, <a href="https://github.com/Krishan101/CARE-Cruise-UI-Mockup/blob/master/docs/db-assumptions.md">database assumptions</a> and <a href="https://github.com/Krishan101/CARE-Cruise-UI-Mockup/blob/master/docs/checklist.md">checklist</a>.</p>
+  <section aria-labelledby="g-public">
+    <h2 id="g-public">Public <span class="count">3</span></h2>
+    <p class="intro">Marketing site and sign-in. No account needed.</p>
+    <ul>
+      <li><a href="index.html#/"><img src="screens/landing.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Landing page</span><span class="meta"><code>#/</code> · No sign-in</span></a></li>
+      <li><a href="index.html#/login"><img src="screens/login.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Sign in</span><span class="meta"><code>#/login</code> · No sign-in</span></a></li>
+      <li><a href="index.html#/set-password"><img src="screens/set-password.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Set a new password</span><span class="meta"><code>#/set-password</code> · Sign in as sam.whitfield / Temp-2026</span></a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="g-admin">
+    <h2 id="g-admin">Admin <span class="count">9</span></h2>
+    <p class="intro">Sign in as maya.brooks (Admin). Admins can also open every trip and booking screen.</p>
+    <ul>
+      <li><a href="index.html#/staff"><img src="screens/admin-dashboard.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Admin dashboard</span><span class="meta"><code>#/staff</code> · Sign in as maya.brooks</span></a></li>
+      <li><a href="index.html#/staff/accounts/staff"><img src="screens/staff-accounts.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Staff accounts</span><span class="meta"><code>#/staff/accounts/staff</code> · Sign in as maya.brooks</span></a></li>
+      <li><a href="index.html#/staff/accounts/passengers"><img src="screens/passenger-logins.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Passenger logins</span><span class="meta"><code>#/staff/accounts/passengers</code> · Sign in as maya.brooks</span></a></li>
+      <li><a href="index.html#/staff/catalogs/ports"><img src="screens/ports.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Ports</span><span class="meta"><code>#/staff/catalogs/ports</code> · Sign in as maya.brooks</span></a></li>
+      <li><a href="index.html#/staff/catalogs/stateroom-types"><img src="screens/stateroom-types.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Stateroom types</span><span class="meta"><code>#/staff/catalogs/stateroom-types</code> · Sign in as maya.brooks</span></a></li>
+      <li><a href="index.html#/staff/catalogs/entertainment"><img src="screens/entertainment.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Entertainment</span><span class="meta"><code>#/staff/catalogs/entertainment</code> · Sign in as maya.brooks</span></a></li>
+      <li><a href="index.html#/staff/catalogs/packages"><img src="screens/packages.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Packages</span><span class="meta"><code>#/staff/catalogs/packages</code> · Sign in as maya.brooks</span></a></li>
+      <li><a href="index.html#/staff/ships"><img src="screens/ships.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Ships</span><span class="meta"><code>#/staff/ships</code> · Sign in as maya.brooks</span></a></li>
+      <li><a href="index.html#/staff/ships/3"><img src="screens/ship-builder.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Ship builder</span><span class="meta"><code>#/staff/ships/3</code> · Sign in as maya.brooks</span></a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="g-trip-planner">
+    <h2 id="g-trip-planner">Trip planner <span class="count">4</span></h2>
+    <p class="intro">Sign in as daniel.ortiz (Trips and bookings).</p>
+    <ul>
+      <li><a href="index.html#/staff/trips"><img src="screens/trips.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Trips</span><span class="meta"><code>#/staff/trips</code> · Sign in as daniel.ortiz</span></a></li>
+      <li><a href="index.html#/staff/trips/1"><img src="screens/trip-editor.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Itinerary editor</span><span class="meta"><code>#/staff/trips/1</code> · Sign in as daniel.ortiz</span></a></li>
+      <li><a href="index.html#/staff/trips/new"><img src="screens/trip-new.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">New trip</span><span class="meta"><code>#/staff/trips/new</code> · Sign in as daniel.ortiz</span></a></li>
+      <li><a href="index.html#/staff/pricing"><img src="screens/cabin-pricing.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Cabin pricing</span><span class="meta"><code>#/staff/pricing</code> · Sign in as daniel.ortiz</span></a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="g-booking-desk">
+    <h2 id="g-booking-desk">Booking desk <span class="count">12</span></h2>
+    <p class="intro">Sign in as priya.raman (Bookings only).</p>
+    <ul>
+      <li><a href="index.html#/staff"><img src="screens/booking-dashboard.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Booking dashboard</span><span class="meta"><code>#/staff</code> · Sign in as priya.raman</span></a></li>
+      <li><a href="index.html#/staff/passengers"><img src="screens/passengers.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Passengers</span><span class="meta"><code>#/staff/passengers</code> · Sign in as priya.raman</span></a></li>
+      <li><a href="index.html#/staff/bookings/new"><img src="screens/new-booking.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">New booking wizard</span><span class="meta"><code>#/staff/bookings/new</code> · Sign in as priya.raman</span></a></li>
+      <li><a href="index.html#/staff/groups"><img src="screens/groups.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Groups</span><span class="meta"><code>#/staff/groups</code> · Sign in as priya.raman</span></a></li>
+      <li><a href="index.html#/staff/groups/1"><img src="screens/group-overview.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Group overview</span><span class="meta"><code>#/staff/groups/1</code> · Sign in as priya.raman</span></a></li>
+      <li><a href="index.html#/staff/groups/1?tab=members"><img src="screens/group-members.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Group members</span><span class="meta"><code>#/staff/groups/1?tab=members</code> · Sign in as priya.raman</span></a></li>
+      <li><a href="index.html#/staff/groups/1?tab=cabins"><img src="screens/group-cabins.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Cabins and occupancy</span><span class="meta"><code>#/staff/groups/1?tab=cabins</code> · Sign in as priya.raman</span></a></li>
+      <li><a href="index.html#/staff/groups/1?tab=packages"><img src="screens/group-packages.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Packages matrix</span><span class="meta"><code>#/staff/groups/1?tab=packages</code> · Sign in as priya.raman</span></a></li>
+      <li><a href="index.html#/staff/groups/1?tab=entertainment"><img src="screens/group-entertainment.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Entertainment reservations</span><span class="meta"><code>#/staff/groups/1?tab=entertainment</code> · Sign in as priya.raman</span></a></li>
+      <li><a href="index.html#/staff/groups/1?tab=payments"><img src="screens/group-payments.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Payments</span><span class="meta"><code>#/staff/groups/1?tab=payments</code> · Sign in as priya.raman</span></a></li>
+      <li><a href="index.html#/staff/groups/1?tab=statement"><img src="screens/group-statement.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Statement</span><span class="meta"><code>#/staff/groups/1?tab=statement</code> · Sign in as priya.raman</span></a></li>
+      <li><a href="index.html#/staff/check-in"><img src="screens/check-in.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Check-in</span><span class="meta"><code>#/staff/check-in</code> · Sign in as priya.raman</span></a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="g-passenger-portal">
+    <h2 id="g-passenger-portal">Passenger portal <span class="count">6</span></h2>
+    <p class="intro">Sign in as anika.patel@example.com (passenger with two voyages).</p>
+    <ul>
+      <li><a href="index.html#/portal"><img src="screens/portal-voyage.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">My voyage</span><span class="meta"><code>#/portal</code> · Sign in as anika.patel@example.com</span></a></li>
+      <li><a href="index.html#/portal/cabin"><img src="screens/portal-cabin.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Cabin</span><span class="meta"><code>#/portal/cabin</code> · Sign in as anika.patel@example.com</span></a></li>
+      <li><a href="index.html#/portal/packages"><img src="screens/portal-packages.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Packages and dining</span><span class="meta"><code>#/portal/packages</code> · Sign in as anika.patel@example.com</span></a></li>
+      <li><a href="index.html#/portal/entertainment"><img src="screens/portal-entertainment.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Entertainment</span><span class="meta"><code>#/portal/entertainment</code> · Sign in as anika.patel@example.com</span></a></li>
+      <li><a href="index.html#/portal/statement"><img src="screens/portal-statement.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Statement</span><span class="meta"><code>#/portal/statement</code> · Sign in as anika.patel@example.com</span></a></li>
+      <li><a href="index.html#/portal/profile"><img src="screens/portal-profile.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Profile</span><span class="meta"><code>#/portal/profile</code> · Sign in as anika.patel@example.com</span></a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="g-system">
+    <h2 id="g-system">System <span class="count">3</span></h2>
+    <p class="intro">Style guide, and what staff see when a page is off limits or missing.</p>
+    <ul>
+      <li><a href="index.html#/design-system"><img src="screens/style-guide.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Style guide</span><span class="meta"><code>#/design-system</code> · No sign-in</span></a></li>
+      <li><a href="index.html#/staff/ships"><img src="screens/403.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">No access (403)</span><span class="meta"><code>#/staff/ships</code> · Sign in as priya.raman</span></a></li>
+      <li><a href="index.html#/staff/nope"><img src="screens/404.jpg" alt="" loading="lazy" width="960" height="600"><span class="name">Not found (404)</span><span class="meta"><code>#/staff/nope</code> · Sign in as maya.brooks</span></a></li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

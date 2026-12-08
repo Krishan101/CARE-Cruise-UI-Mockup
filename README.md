@@ -6,12 +6,14 @@ A high-fidelity, interactive UI mockup of the **CARE (Cruise Anytime Recreation 
 
 It covers the public marketing site, login, three staff role areas (admin, trip planning, booking desk) and the passenger self-service portal, all running on mock data shaped exactly like the Part 1 `AK_` database schema.
 
-> **Status:** Phases 0 to 9 approved (every screen built and reviewed); landing page rebuilt with photos; Phase 10 polish done and awaiting review, packaging next. Progress is tracked in [docs/checklist.md](docs/checklist.md).
+> **Status:** complete on demo data. Phases 0 to 10 approved; Phase 11 (packaging) delivered for final review. The only open item is swapping in the real Part 1 sample rows when the SQL file arrives (Phase 2). Progress is tracked in [docs/checklist.md](docs/checklist.md).
+
+**Start here:** the [screen index](https://krishan101.github.io/CARE-Cruise-UI-Mockup/screen-index.html) shows every screen with the account to sign in as.
 
 ## Open it
 
 - **Live:** https://krishan101.github.io/CARE-Cruise-UI-Mockup/ (GitHub Pages, served from `docs/index.html`)
-- **No install:** open [`dist/index.html`](dist/index.html) in Chrome, Edge or Safari. Fonts and code are inlined, so it works straight from disk.
+- **No install:** open [`dist/index.html`](dist/index.html) in Chrome, Edge or Safari. Fonts and code are inlined, so it works straight from disk; keep the `media/` folder next to it for the landing video and photos.
 - **Develop:**
   ```bash
   npm install
@@ -20,7 +22,7 @@ It covers the public marketing site, login, three staff role areas (admin, trip 
   npm run contrast   # re-runs the 32 color contrast checks
   ```
 
-## What's in it so far
+## What’s in it
 
 | Area | Status | Where |
 |---|---|---|
@@ -39,7 +41,7 @@ It covers the public marketing site, login, three staff role areas (admin, trip 
 | Booking desk: dashboard, passengers, 9-step booking wizard, group workspace, check-in, statement | Done | sign in as `priya.raman`, `#/staff/bookings/new` |
 | Passenger portal: my voyage with trip switcher, cabin, packages and dining, entertainment, statement, profile | Done | sign in as `anika.patel@example.com` |
 
-## Routes and demo accounts
+## Routes, roles and demo accounts
 
 | Route | Screen |
 |---|---|
@@ -51,6 +53,14 @@ It covers the public marketing site, login, three staff role areas (admin, trip 
 | `#/staff/bookings/new` | New booking wizard |
 | `#/staff/groups/1` | Group workspace (Patel family) |
 | `#/portal/...` | Passenger portal |
+
+| Account | Role | What it shows |
+|---|---|---|
+| `maya.brooks` | Admin | Admin dashboard, accounts, catalogs, ships, plus every trip and booking screen |
+| `daniel.ortiz` | Trips and bookings | Trips, itinerary editor, cabin pricing, plus booking screens |
+| `priya.raman` | Bookings only | Booking dashboard, passengers, new booking, groups, check-in |
+| `anika.patel@example.com` | Passenger | Portal, with two voyages (trip switcher in the header) |
+| `hana.nguyen@example.com` | Passenger | Portal on the Alaska voyage |
 
 Demo password is `care2027`. Accounts that must change password use their initial one: `chidi.okafor@example.com` (passenger, date of birth `14021992`) and `sam.whitfield` (staff, `Temp-2026`). `jon.amari` is turned off to show that error. Once signed in, the dashed **Mockup: view as** control in the top bar switches between Admin, Trips and bookings, Bookings only and Passenger without signing out.
 
@@ -66,6 +76,8 @@ Composed, exact, quietly warm. The world is the chart room and the deck plan: co
 | [docs/direction.md](docs/direction.md) | Creative brief: character, world, signature, voice, imagery, motion, logo |
 | [docs/design.md](docs/design.md) | The locked design system: tokens, components, patterns, screen rules, accessibility, library choices |
 | [docs/checklist.md](docs/checklist.md) | Phase-by-phase build plan and progress |
+| [docs/screen-index.html](docs/screen-index.html) | Thumbnail of every screen, with its route and the account to sign in as ([live](https://krishan101.github.io/CARE-Cruise-UI-Mockup/screen-index.html)) |
+| [docs/db-assumptions.md](docs/db-assumptions.md) | Columns to add to the database, the booking key issue, rules to enforce, derived values, accounts and roles |
 | [docs/index.html](docs/index.html) | The live mockup served by GitHub Pages (a copy of `dist/index.html`, written by `npm run build`) |
 | [docs/phase1-review.html](docs/phase1-review.html) | Phase 1 review sheet: palette, contrast results, type pairings, logo concepts |
 | [brand/logo/README.md](brand/logo/README.md) | Logo files and usage rules |
@@ -84,11 +96,15 @@ src/
   pages/public/    landing, login, set password
   pages/staff/admin/    admin dashboard, staff accounts, passenger logins, catalogs, ships
   pages/staff/planner/  trips, trip editor, cabin pricing
+  pages/staff/booking/  booking dashboard, passengers, groups, check-in, new booking wizard, group workspace
+  components/booking/   cabin picker, occupancy board, package matrix, reservation form, statement, passenger drawer
+  pages/portal/    my voyage, cabin, packages and dining, entertainment, statement, profile
   pages/system/    style guide, 403, 404, placeholders
 brand/logo/        outlined SVG logos, favicons, app icons
-docs/              plan, direction, design, checklist
+docs/              plan, direction, design, checklist, db assumptions, screen index, live copy for GitHub Pages
 dist/              single-file build
-scripts/           contrast checker
+public/media/      hero video and landing photos (copied next to index.html on build)
+scripts/           contrast checker, GitHub Pages publisher
 ```
 
 ## Business rules implemented
@@ -97,8 +113,8 @@ From the handoff, section 7, in `src/lib/rules.ts`: one group per passenger per 
 
 ## Data
 
-`src/mock/data.ts` is **provisional**: written from the handoff while the Part 1 sample SQL (`AK_Project_Part1_data_mysql.sql`, 771 rows) is pending. When it arrives, only that file changes. Columns the UI assumes but the Part 1 schema does not have yet (trip status, cancellation, check-in, refunds) are listed in [docs/plan.md](docs/plan.md), section 8.
+`src/mock/data.ts` is **provisional**: written from the handoff while the Part 1 sample SQL (`AK_Project_Part1_data_mysql.sql`, 771 rows) is pending. When it arrives, only that file changes. Columns the UI assumes but the Part 1 schema does not have yet (trip status, cancellation, check-in, refunds) are listed with suggested types in [docs/db-assumptions.md](docs/db-assumptions.md).
 
 ## Credits
 
-Practices adapted from Hallmark (Nutlope), unslop (Damir Sokolovsky, CC BY 4.0), Astryx (Meta) and 21st MCP. Components adapted from shadcn/ui and Origin UI (MIT). Motion by Motion (MIT).
+Practices adapted from Hallmark (Nutlope), unslop (Damir Sokolovsky, CC BY 4.0), Astryx (Meta) and 21st MCP. Components adapted from shadcn/ui and Origin UI (MIT). Motion by Motion (MIT). Landing components adapted from Thinking Gods prompts. Hero footage: aerial cruise ship clip by Andre Palitot on Pexels, edited to remove the ship’s branding. Stateroom and venue photos generated with Gemini.
