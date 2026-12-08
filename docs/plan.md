@@ -1,9 +1,9 @@
 # CARE Cruise UI Mockup: Plan
 
-**Status:** Draft v1, awaiting approval. Nothing is built yet.
+**Status:** Approved 7 Dec 2026 and built (Phases 0 to 11, see `checklist.md`). Where this plan and `design.md` differ, `design.md` describes what was built.
 **Inputs:** `CARE_Part2_Handoff.md`, `ak_project_part1.pdf` (schema, DDL, assumptions).
 **Companion docs:** `direction.md` (creative brief), `design.md` (locked system), `checklist.md` (phases).
-**Pending inputs:** sample data SQL (`AK_Project_Part1_data_mysql.sql`, requested at Phase 2).
+**Pending inputs:** sample data SQL (`AK_Project_Part1_data_mysql.sql`); the mockup runs on provisional data until it arrives.
 
 ---
 
@@ -29,7 +29,7 @@ Quality bar: industry-grade, current-trend product design (personal portfolio pi
 | Logo | New horizontal logo: cruise ship icon combined with a "care" motif (e.g. heart or wave formed in the hull/bow line), plus "CARE Cruise" wordmark. |
 | Landing | Full marketing page. Booking CTA is "Contact us / Speak to an agent" (no self-booking). |
 | Dashboards | Operations only. No revenue, salary or cost figures anywhere. |
-| Cabin selection | Visual deck map (grid by deck, colored by location and status). Table view as a toggle. |
+| Cabin selection | Visual deck map (grid by deck, colored by location and status). The table view toggle was not built: the deck map is fully keyboard operable and booked cabins also appear in tables. |
 | Entertainment fee | Defaults to `AK_ENTERTAINMENT.FEE_USD`; staff can override at check-in. |
 | Passenger self-booking | No. Portal is read-mostly. |
 | Statement | Printable statement page (print CSS). |
@@ -38,7 +38,7 @@ Quality bar: industry-grade, current-trend product design (personal portfolio pi
 | Check-in | Included in UI. Assumes columns will be added later (see section 8). |
 | Trip dates | Derived from segments; trip status shown in UI, column to be added later. |
 
-**Conflict to confirm:** Gap 5 says "keep cancelled", Q12 says "cancellation [skip]". This plan follows gap 5 (cancellation included). Say so if you meant otherwise.
+**Resolved:** Gap 5 ("keep cancelled") and Q12 ("cancellation [skip]") conflicted; cancellation was included as soft statuses, per gap 5.
 
 ---
 
