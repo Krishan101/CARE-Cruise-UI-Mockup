@@ -49,6 +49,7 @@ First sign-in and error cases: `sam.whitfield` (password `Temp-2026`) and `chidi
 |---|---|
 | [docs/design.md](docs/design.md) | The design system: tokens, components and states, landing interactions (5.8), screen rules, accessibility, developer notes |
 | [docs/direction.md](docs/direction.md) | Creative direction: character, voice, imagery, motion |
+| [docs/deck-style-guide.md](docs/deck-style-guide.md) | Design practices in one page, with hex values and card patterns for slides |
 | [docs/db-assumptions.md](docs/db-assumptions.md) | Columns the UI needs that the schema lacks, rules to enforce, derived values, roles |
 | [docs/plan.md](docs/plan.md) | Original scope, decisions, screen list and flows |
 | [docs/checklist.md](docs/checklist.md) | Build phases and what each delivered |
